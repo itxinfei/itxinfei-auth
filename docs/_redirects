@@ -1,0 +1,5 @@
+# 白名单外的内部资料一律 302 回首页（防公网下载）
+/品达通用权限系统讲义.md 302 /index.html
+/img/* 302 /index.html
+/bce-java-sdk-0.10.181.jar 302 /index.html
+/fastdfs-client-1.26.6-SNAPSHOT.jar 302 /index.html

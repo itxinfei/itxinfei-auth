@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>品达通用权限系统 xfqx · Spring Cloud 权限脚手架</title>
+<meta name="description" content="xfqx：一套 Spring Cloud 权限脚手架，用户、部门、岗位、角色、菜单管理，网关统一鉴权，JWT 令牌，XSS 防护。本仓库为个人学习归档，不授予任何许可，请勿用于商业用途。">
+<link rel="stylesheet" href="site/style.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="container nav-inner">
+    <div class="nav-logo">品达权限 <span class="nav-logo-sub">XFQX</span></div>
+    <nav class="nav-links">
+      <a href="#why">定位</a>
+      <a href="#stack">技术栈</a>
+      <a href="#modules">模块结构</a>
+      <a href="#run">服务与端口</a>
+      <a href="#license">许可</a>
+    </nav>
+    <div class="nav-actions">
+      <a class="btn btn-primary" href="https://gitee.com/itxinfei/xfqx">Gitee 仓库</a>
+      <a class="btn btn-outline" href="https://github.com/itxinfei/xfqx">GitHub 镜像</a>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="container">
+    <div class="badges">
+      <span class="tag">Spring Boot 2.2.2</span>
+      <span class="tag">Spring Cloud Hoxton.SR1</span>
+      <span class="tag">Zuul</span>
+      <span class="tag">Nacos 1.1.4</span>
+      <span class="tag">JWT（RSA）</span>
+      <span class="tag">Vue 2</span>
+    </div>
+    <h1>用户权限这件重复的活，抽成一套通用能力</h1>
+    <p class="lead">一套 Spring Cloud 权限脚手架：用户、部门、岗位、角色、菜单管理，网关统一鉴权，JWT 令牌，XSS 防护。同一套底座可以挂多个业务系统并行开发。</p>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="https://gitee.com/itxinfei/xfqx">查看源码</a>
+      <a class="btn btn-outline" href="doc.html?p=README.md">阅读文档</a>
+    </div>
+    <div class="stats">
+      <div><div class="num">5</div><div class="lab">权限对象</div></div>
+      <div><div class="num">11</div><div class="lab">公共组件</div></div>
+      <div><div class="num">3</div><div class="lab">服务与端口</div></div>
+    </div>
+    <div class="notice notice-danger">
+      本仓库为<strong>个人学习归档</strong>，代码著作权归原作者／原课程机构所有。<strong>本仓库不授予任何许可，请勿用于商业用途。</strong>归属说明见仓库 NOTICE。
+    </div>
+  </div>
+</section>
+
+<section class="section" id="why">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">WHY</span>
+      <h2>两件事同时成立</h2>
+      <p>企业项目几乎都要做一遍用户权限、认证鉴权、加解密、XSS 防跨站，思路差不多但每个项目都重写一遍。这个项目把这部分抽成通用能力：既可以当权限中台，也可以当微服务开发脚手架。</p>
+    </div>
+    <div class="card-grid">
+      <div class="card">
+        <h3>权限管理</h3>
+        <p>用户、部门、岗位、角色、菜单，全部经网关统一鉴权。</p>
+      </div>
+      <div class="card">
+        <h3>开发框架</h3>
+        <p>数据库、缓存、日志、表单验证、对象转换、防注入、接口文档等公共组件已封装。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="stack">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">STACK</span>
+      <h2>技术栈与环境要求</h2>
+      <p>版本按 README「四、技术栈」「五、环境要求」原样列出。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>层</th><th>选型</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>框架</td><td>Spring Boot 2.2.2 + Spring Cloud Hoxton.SR1</td></tr>
+          <tr><td>网关</td><td>Zuul</td></tr>
+          <tr><td>注册与配置</td><td>Nacos 1.1.4</td></tr>
+          <tr><td>持久层</td><td>MyBatis-Plus</td></tr>
+          <tr><td>令牌</td><td>JWT（RSA 非对称签名）</td></tr>
+          <tr><td>缓存</td><td>Redis + J2Cache</td></tr>
+          <tr><td>接口文档</td><td>Swagger2 + Knife4j</td></tr>
+          <tr><td>前端</td><td>Vue 2 + vue-cli（<code>pd-authority-ui</code>）</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>环境项</th><th>要求</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>JDK</td><td>1.8+</td></tr>
+          <tr><td>Maven</td><td>3.3+</td></tr>
+          <tr><td>MySQL</td><td>5.6+</td></tr>
+          <tr><td>Redis</td><td>4.0+</td></tr>
+          <tr><td>Nacos</td><td>1.1.4（单机即可）</td></tr>
+          <tr><td>Node</td><td>11.3+（自带 npm）</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="modules">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">MODULES</span>
+      <h2>模块结构</h2>
+      <p>聚合工程分五块：父工程、应用、公共组件、管理端前端、组件示例。</p>
+    </div>
+    <pre class="code-block"><code>xfqx                       # 聚合工程（仓库 xfqx，历史名称 pinda-authority）
+├── pd-parent                # 父工程：依赖与 Nacos 参数管理
+├── pd-apps                  # 应用
+│   ├── pd-auth              # 权限服务（entity + server）
+│   ├── pd-gateway           # 网关服务
+│   └── pd-goods             # 商品服务（示例业务）
+├── pd-tools                 # 公共组件
+│   ├── pd-tools-common      # 基础配置、统一异常、常量
+│   ├── pd-tools-core        # 基础实体、上下文、分布式锁、树
+│   ├── pd-tools-databases   # 数据源、数据权限、查询条件
+│   ├── pd-tools-dozer       # 对象转换
+│   ├── pd-tools-j2cache     # 缓存
+│   ├── pd-tools-jwt         # JWT 签发与验签
+│   ├── pd-tools-log         # 日志实体、事件、拦截器
+│   ├── pd-tools-swagger2    # Knife4j 文档
+│   ├── pd-tools-user        # 当前登录用户上下文
+│   ├── pd-tools-validator   # 表单校验
+│   └── pd-tools-xss         # XSS 防注入
+├── pd-authority-ui          # 管理端前端
+└── pd-demo                  # 组件示例（j2cache / knife4j / swagger）</code></pre>
+  </div>
+</section>
+
+<section class="section" id="quickstart">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">QUICK START</span>
+      <h2>本地起起来的四步</h2>
+      <p>Nacos 是唯一必需的中间件，服务端口、数据源、JWT 密钥路径都在配置中心里。</p>
+    </div>
+    <ol class="steps">
+      <li>
+        <strong>起 Nacos 并导入配置</strong>
+        <p>启动 Nacos 1.1.4（<code>http://127.0.0.1:8848/nacos</code>），新建命名空间记下命名空间 ID，导入仓库根目录 <code>nacos_config.zip</code> 中的配置集，再改 <code>pd-parent/pom.xml</code> 里三个 Nacos 属性。</p>
+      </li>
+      <li>
+        <strong>生成 RSA 密钥对</strong>
+        <p><code>openssl genrsa -out pri.key 2048</code> 与 <code>openssl rsa -in pri.key -pubout -out pub.key</code>；私钥签发、公钥验签，网关另用一对密钥解密前端加密密码。密钥不入库，按 README 表格放到三个指定目录。</p>
+      </li>
+      <li>
+        <strong>建库导数据</strong>
+        <p>库名 <code>pd-auth</code>（带连字符，建库语句要加反引号），导入 <code>pd_auth.sql</code> 与 <code>pd_goods_info.sql</code>。</p>
+      </li>
+      <li>
+        <strong>编译、启动、开前端</strong>
+        <p><code>mvn clean package -DskipTests</code>；先起 <code>pd-auth-server.jar</code>，再起 <code>pd-gateway.jar</code>；前端进 <code>pd-authority-ui</code> 执行 <code>npm install</code> 与 <code>npm run dev</code>。</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="section" id="run">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">SERVICES</span>
+      <h2>服务与端口</h2>
+      <p>两个后端服务加一个管理端，配置从 Nacos 拉取。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>应用</th><th>端口</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>pd-gateway</code></td><td><code>8760</code></td><td>网关，统一入口，上下文路径 <code>/api</code></td></tr>
+          <tr><td><code>pd-auth-server</code></td><td><code>8764</code></td><td>权限服务</td></tr>
+          <tr><td><code>pd-authority-ui</code></td><td><code>8080</code></td><td>管理端（vue-cli dev 默认端口）</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="notice notice-warning">
+      演示账号 <code>pinda / pinda123</code>：本地环境初始化后可用，仅用于本地联调，不要带到任何公网环境。
+    </div>
+  </div>
+</section>
+
+<section class="section" id="license">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">LICENSE</span>
+      <h2>许可：个人学习归档，不授予任何许可</h2>
+      <p>这不是一个可以拿去商用的开源项目，站点先把这条说清楚。</p>
+    </div>
+    <div class="card-grid">
+      <div class="card card-danger">
+        <h3>仓库性质</h3>
+        <p>本仓库为个人学习归档，<strong>不授予任何许可</strong>，请勿用于商业用途。原始代码著作权归原作者／原课程机构，归属声明见仓库 NOTICE。</p>
+      </div>
+      <div class="card">
+        <h3>关联仓库</h3>
+        <p>品达物流：<a href="https://gitee.com/itxinfei/pinda-tms">gitee.com/itxinfei/pinda-tms</a>。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div>
+      仓库：<a href="https://gitee.com/itxinfei/xfqx">gitee.com/itxinfei/xfqx</a>
+      　镜像：<a href="https://github.com/itxinfei/xfqx">github.com/itxinfei/xfqx</a>
+      　关联：<a href="https://gitee.com/itxinfei/pinda-tms">pinda-tms</a>
+    </div>
+    <div>文档站：<a href="doc.html?p=README.md">doc.html</a> · <a href="api.html">api.html</a> ｜ GitHub Pages <a href="https://itxinfei.github.io/xfqx/">itxinfei.github.io/xfqx</a> · Cloudflare Pages 项目名 <code>xfqx</code></div>
+    <div>作者：心飞为你飞（itxinfei） · 个人学习归档，不授予任何许可</div>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,10 +1,24 @@
-# 品达通用权限系统（pinda-authority）
+# 品达通用权限系统（xfqx）
 
 > ⚠️ 本仓库为个人学习归档，代码著作权归原作者／原课程机构所有。本仓库不授予任何许可，请勿用于商业用途。归属说明见 [NOTICE](NOTICE)。
 
 一套 Spring Cloud 权限脚手架：用户、部门、岗位、角色、菜单管理，网关统一鉴权，JWT 令牌，XSS 防护。同一套底座可以挂多个业务系统并行开发。
 
 关联仓库：品达物流 <https://gitee.com/itxinfei/pinda-tms>
+
+<p align="center">
+项目官网（两个站内容一致，按自己的网络选一个打得开的）<br>
+<a href="https://itxinfei.github.io/xfqx/"><b>itxinfei.github.io/xfqx</b></a>（GitHub Pages · 海外更稳）　·　Cloudflare Pages · 项目名 <code>xfqx</code>（域名部署后回填）
+<br>
+<sub>模块与接口 <a href="https://itxinfei.github.io/xfqx/api.html">api.html</a>、文档站 <a href="https://itxinfei.github.io/xfqx/doc.html">doc.html</a> 两个站同路径都有</sub>
+</p>
+
+```bash
+git clone https://gitee.com/itxinfei/xfqx.git
+# GitHub 镜像：https://github.com/itxinfei/xfqx
+```
+
+<sub>Gitee 与 GitHub 仓名统一为 <code>xfqx</code>（历史名称 pinda-authority，仓库内模块前缀仍为 <code>pd-</code>）；Cloudflare Pages 项目名同为 <code>xfqx</code>，域名 xfqx.pages.dev。</sub>
 
 ## 一、它解决什么问题
 
@@ -127,7 +141,7 @@ npm run dev
 ## 八、模块结构
 
 ```
-pinda-authority              # 聚合工程
+xfqx                       # 聚合工程（仓库 xfqx，历史名称 pinda-authority）
 ├── pd-parent                # 父工程：依赖与 Nacos 参数管理
 ├── pd-apps                  # 应用
 │   ├── pd-auth              # 权限服务（entity + server）

@@ -3,15 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>品达通用权限系统 pinda-authority · Spring Cloud 权限脚手架</title>
-<meta name="description" content="pinda-authority：一套 Spring Cloud 权限脚手架，用户、部门、岗位、角色、菜单管理，网关统一鉴权，JWT 令牌，XSS 防护。本仓库为个人学习归档，不授予任何许可，请勿用于商业用途。">
-<link rel="stylesheet" href="style.css">
+<title>品达通用权限系统 xfqx · Spring Cloud 权限脚手架</title>
+<meta name="description" content="xfqx：一套 Spring Cloud 权限脚手架，用户、部门、岗位、角色、菜单管理，网关统一鉴权，JWT 令牌，XSS 防护。本仓库为个人学习归档，不授予任何许可，请勿用于商业用途。">
+<link rel="stylesheet" href="site/style.css">
 </head>
 <body>
 
 <header class="nav">
   <div class="container nav-inner">
-    <div class="nav-logo">品达权限 <span class="nav-logo-sub">PINDA AUTHORITY</span></div>
+    <div class="nav-logo">品达权限 <span class="nav-logo-sub">XFQX</span></div>
     <nav class="nav-links">
       <a href="#why">定位</a>
       <a href="#stack">技术栈</a>
@@ -20,7 +20,8 @@
       <a href="#license">许可</a>
     </nav>
     <div class="nav-actions">
-      <a class="btn btn-primary" href="https://gitee.com/itxinfei/pinda-authority">Gitee 仓库</a>
+      <a class="btn btn-primary" href="https://gitee.com/itxinfei/xfqx">Gitee 仓库</a>
+      <a class="btn btn-outline" href="https://github.com/itxinfei/xfqx">GitHub 镜像</a>
     </div>
   </div>
 </header>
@@ -38,8 +39,8 @@
     <h1>用户权限这件重复的活，抽成一套通用能力</h1>
     <p class="lead">一套 Spring Cloud 权限脚手架：用户、部门、岗位、角色、菜单管理，网关统一鉴权，JWT 令牌，XSS 防护。同一套底座可以挂多个业务系统并行开发。</p>
     <div class="hero-cta">
-      <a class="btn btn-primary" href="https://gitee.com/itxinfei/pinda-authority">查看源码</a>
-      <a class="btn btn-outline" href="#license">先读许可说明</a>
+      <a class="btn btn-primary" href="https://gitee.com/itxinfei/xfqx">查看源码</a>
+      <a class="btn btn-outline" href="doc.html?p=README.md">阅读文档</a>
     </div>
     <div class="stats">
       <div><div class="num">5</div><div class="lab">权限对象</div></div>
@@ -121,7 +122,7 @@
       <h2>模块结构</h2>
       <p>聚合工程分五块：父工程、应用、公共组件、管理端前端、组件示例。</p>
     </div>
-    <pre class="code-block"><code>pinda-authority              # 聚合工程
+    <pre class="code-block"><code>xfqx                       # 聚合工程（仓库 xfqx，历史名称 pinda-authority）
 ├── pd-parent                # 父工程：依赖与 Nacos 参数管理
 ├── pd-apps                  # 应用
 │   ├── pd-auth              # 权限服务（entity + server）
@@ -220,9 +221,11 @@
 <footer>
   <div class="container">
     <div>
-      仓库：<a href="https://gitee.com/itxinfei/pinda-authority">gitee.com/itxinfei/pinda-authority</a>
+      仓库：<a href="https://gitee.com/itxinfei/xfqx">gitee.com/itxinfei/xfqx</a>
+      　镜像：<a href="https://github.com/itxinfei/xfqx">github.com/itxinfei/xfqx</a>
       　关联：<a href="https://gitee.com/itxinfei/pinda-tms">pinda-tms</a>
     </div>
+    <div>文档站：<a href="doc.html?p=README.md">doc.html</a> · <a href="api.html">api.html</a> ｜ GitHub Pages <a href="https://itxinfei.github.io/xfqx/">itxinfei.github.io/xfqx</a> · Cloudflare Pages 项目名 <code>xfqx</code></div>
     <div>作者：心飞为你飞（itxinfei） · 个人学习归档，不授予任何许可</div>
   </div>
 </footer>

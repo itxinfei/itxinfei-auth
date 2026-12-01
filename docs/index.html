@@ -1,234 +1,585 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>心飞通用权限系统 xfqx · Spring Cloud 权限脚手架</title>
-<meta name="description" content="xfqx：一套 Spring Cloud 权限脚手架，用户、部门、岗位、角色、菜单管理，网关统一鉴权，JWT 令牌，XSS 防护。本仓库为个人学习归档，不授予任何许可，请勿用于商业用途。">
-<link rel="stylesheet" href="site/style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>心飞通用权限 · xfqx — Spring Cloud 权限脚手架，网关统一鉴权</title>
+<meta name="description" content="心飞通用权限（xfqx）：一套 Spring Cloud 权限脚手架，用户、部门、岗位、角色、菜单五项管理，网关统一鉴权，JWT（RSA 非对称签名），XSS 防护。Spring Boot 2.2.2 + Spring Cloud Hoxton.SR1 + Zuul + Nacos 1.1.4，Vue 2 管理端。本仓库为个人学习归档，不授予任何许可。">
+<style>
+:root{
+  --brand:#2F80ED;
+  --brand-deep:#6FA8F5;
+  --bg:#1B2429;
+  --surface:#243138;
+  --panel:#2B3A42;
+  --panel-2:#33454E;
+  --ink:#E9F1F5;
+  --muted:#9DB0BA;
+  --line:#3B4C56;
+  --line-strong:#4C606C;
+  --code-bg:#141C20;
+  --code-ink:#DCEAF2;
+  --danger:#E57373;
+  --radius-lg:12px;
+  --radius-md:6px;
+  --radius-sm:4px;
+  --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;--space-8:32px;--space-12:48px;--space-16:64px;--space-24:96px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-size:16px;line-height:1.7}
+img{max-width:100%;display:block}
+a{color:var(--brand-deep);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+code,pre,.mono{font-family:ui-monospace,"JetBrains Mono",Consolas,monospace}
+.container{width:100%;max-width:1120px;margin:0 auto;padding-left:var(--space-4);padding-right:var(--space-4)}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px;border-radius:var(--radius-sm)}
+
+/* ---------- 顶栏 ---------- */
+.nav{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.nav-inner{display:flex;align-items:center;gap:var(--space-4);min-height:64px;flex-wrap:wrap;padding-top:var(--space-2);padding-bottom:var(--space-2)}
+.brand{display:flex;align-items:center;gap:var(--space-3);font-weight:700;font-size:17px;color:var(--ink)}
+.brand:hover{text-decoration:none}
+.brand-mark{width:28px;height:28px;flex:0 0 auto;border:2px solid var(--brand);border-radius:var(--radius-sm);
+  display:inline-flex;align-items:center;justify-content:center}
+.brand-mark::after{content:"";display:block;width:8px;height:8px;
+  background:var(--brand);border-radius:2px}
+.brand-sub{font-size:12px;font-weight:600;letter-spacing:.16em;color:var(--brand-deep)}
+.nav-links{display:flex;gap:var(--space-4);margin-left:auto;flex-wrap:wrap}
+.nav-links a{color:var(--muted);font-size:15px}
+.nav-links a:hover{color:var(--ink);text-decoration:none}
+.nav-actions{display:flex;gap:var(--space-2)}
+
+/* ---------- 按钮 ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);
+  padding:var(--space-2) var(--space-4);border-radius:var(--radius-md);
+  font-size:15px;font-weight:600;line-height:1.4;border:1px solid transparent}
+.btn:hover{text-decoration:none}
+.btn-primary{background:var(--brand);color:#FFFFFF}
+.btn-primary:hover{background:#1F6FD6}
+.btn-outline{background:transparent;color:var(--ink);border-color:var(--line-strong)}
+.btn-outline:hover{background:var(--panel)}
+.btn-sm{padding:var(--space-1) var(--space-3);font-size:14px}
+
+/* ---------- Hero ---------- */
+.hero{border-bottom:1px solid var(--line);
+  background-image:linear-gradient(rgba(47,128,237,.06) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(47,128,237,.06) 1px,transparent 1px);
+  background-size:48px 48px,48px 48px}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:var(--space-12);align-items:center;
+  padding-top:var(--space-16);padding-bottom:var(--space-16)}
+.eyebrow{margin:0 0 var(--space-3);font-size:13px;font-weight:700;letter-spacing:.18em;color:var(--brand-deep)}
+h1{margin:0 0 var(--space-4);font-size:38px;line-height:1.28;font-weight:800;letter-spacing:-.01em}
+.lead{margin:0 0 var(--space-6);font-size:17px;color:var(--muted);max-width:58ch}
+.badges{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-bottom:var(--space-6)}
+.tag{display:inline-flex;align-items:center;gap:var(--space-1);font-size:13px;font-weight:600;
+  color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-sm);
+  padding:var(--space-1) var(--space-3)}
+.tag-accent{background:rgba(47,128,237,.16);border-color:#3D6EA8;color:var(--brand-deep)}
+.cta-row{display:flex;flex-wrap:wrap;gap:var(--space-3);margin-bottom:var(--space-8)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-4);
+  border-top:1px solid var(--line-strong);padding-top:var(--space-6)}
+.stat-num{font-size:32px;font-weight:800;line-height:1.1;color:var(--brand-deep)}
+.stat-lab{font-size:13px;color:var(--muted);margin-top:var(--space-1)}
+.tree-card{background:var(--panel);border:1px solid var(--line-strong);border-radius:var(--radius-lg);padding:var(--space-6)}
+.tree-flat{margin:0}
+.tree-card svg{width:100%;height:auto;display:block}
+.tree-cap{margin:var(--space-3) 0 0;font-size:13px;color:var(--muted);text-align:center}
+
+/* ---------- 提示 ---------- */
+.notice{border:1px solid var(--line-strong);border-radius:var(--radius-md);background:rgba(229,115,115,.08);
+  padding:var(--space-4);font-size:14px;color:var(--ink);margin-bottom:var(--space-8)}
+.notice strong{color:var(--danger)}
+.notice-tight{margin-top:var(--space-6);margin-bottom:0}
+
+/* ---------- 区块 ---------- */
+.section{padding-top:var(--space-16);padding-bottom:var(--space-16);border-bottom:1px solid var(--line)}
+.sec-head{max-width:720px;margin-bottom:var(--space-12)}
+.sec-eyebrow{margin:0 0 var(--space-2);font-size:13px;font-weight:700;letter-spacing:.18em;color:var(--brand-deep)}
+.sec-head h2{margin:0 0 var(--space-3);font-size:28px;line-height:1.3;font-weight:800}
+.sec-head p{margin:0;color:var(--muted)}
+
+/* ---------- 能力卡 ---------- */
+.card-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-6)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);padding:var(--space-6)}
+.card h3{margin:0 0 var(--space-2);font-size:17px;font-weight:700;display:flex;align-items:center;gap:var(--space-2)}
+.card p{margin:0;color:var(--muted);font-size:14px;line-height:1.7}
+.card-ico{flex:0 0 auto;width:20px;height:20px;color:var(--brand)}
+
+/* ---------- 链路 ---------- */
+.flow{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--space-4);counter-reset:step}
+.flow li{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-md);padding:var(--space-4)}
+.flow li::before{counter-increment:step;content:counter(step);
+  display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;
+  background:var(--brand);color:#FFFFFF;font-size:14px;font-weight:700;margin-bottom:var(--space-3)}
+.flow h3{margin:0 0 var(--space-2);font-size:15px;font-weight:700}
+.flow p{margin:0;font-size:13px;color:var(--muted);line-height:1.6}
+
+/* ---------- 表格 ---------- */
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius-lg);background:var(--surface)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+caption{text-align:left;padding:var(--space-3) var(--space-4);color:var(--muted);font-size:13px;border-bottom:1px solid var(--line)}
+th,td{text-align:left;padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--line);vertical-align:top;word-break:break-word}
+thead th{color:var(--brand-deep);font-size:13px;letter-spacing:.06em;background:var(--panel)}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover{background:rgba(47,128,237,.05)}
+td code{font-size:13px;color:var(--ink)}
+.num-col{white-space:nowrap;font-family:ui-monospace,"JetBrains Mono",Consolas,monospace}
+
+/* ---------- 徽章 ---------- */
+.stack{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.stack-group{width:100%;margin-top:var(--space-4)}
+.stack-group:first-child{margin-top:0}
+.stack-label{width:100%;font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.08em;margin-bottom:var(--space-2)}
+.stack-flat{margin:0}
+
+/* ---------- 代码块 ---------- */
+.codeblock{position:relative;background:var(--code-bg);border:1px solid var(--line);border-radius:var(--radius-lg);margin-bottom:var(--space-4)}
+.codeblock:last-child{margin-bottom:0}
+.codeblock-bar{display:flex;align-items:center;gap:var(--space-2);padding:var(--space-2) var(--space-4);border-bottom:1px solid var(--line)}
+.codeblock-title{font-size:12px;font-weight:700;letter-spacing:.12em;color:var(--brand-deep)}
+.copy-btn{margin-left:auto;background:var(--panel);color:var(--code-ink);border:1px solid var(--line-strong);
+  border-radius:var(--radius-sm);padding:var(--space-1) var(--space-3);font-size:13px;font-weight:600;cursor:pointer}
+.copy-btn:hover{background:var(--panel-2)}
+.copy-btn.is-copied{background:var(--brand);border-color:var(--brand);color:#FFFFFF}
+.codeblock pre{margin:0;padding:var(--space-4);overflow-x:auto}
+.codeblock code{font-size:13px;line-height:1.75;color:var(--code-ink);white-space:pre}
+.tok-c{color:#7E939E}
+.tok-k{color:#8FC1F8}
+
+/* ---------- 模块清单 ---------- */
+.mods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-4)}
+.mods-tight{margin-top:var(--space-6)}
+.mod{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md);padding:var(--space-4)}
+.mod h3{margin:0 0 var(--space-2);font-family:ui-monospace,"JetBrains Mono",Consolas,monospace;font-size:14px;font-weight:700;color:var(--brand-deep);word-break:break-all}
+.mod p{margin:0;font-size:13px;color:var(--muted);line-height:1.6}
+
+/* ---------- 页脚 ---------- */
+.footer{padding-top:var(--space-12);padding-bottom:var(--space-12);background:var(--surface)}
+.footer-grid{display:flex;flex-wrap:wrap;gap:var(--space-6);justify-content:space-between;align-items:flex-start}
+.footer h4{margin:0 0 var(--space-3);font-size:13px;font-weight:700;letter-spacing:.1em;color:var(--muted)}
+.footer ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--space-2);font-size:14px}
+.footer a{color:var(--ink)}
+.footer a:hover{color:var(--brand-deep)}
+.footer-meta{margin-top:var(--space-8);padding-top:var(--space-6);border-top:1px solid var(--line);
+  font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-6)}
+
+/* ---------- 响应式 ---------- */
+@media (max-width:1280px){
+  .hero-grid{gap:var(--space-8)}
+  .card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .flow{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:768px){
+  .nav-inner{min-height:auto}
+  .nav-links{margin-left:0;width:100%;order:3}
+  .nav-actions{margin-left:auto}
+  .hero-grid{grid-template-columns:minmax(0,1fr);gap:var(--space-8);padding-top:var(--space-12);padding-bottom:var(--space-12)}
+  h1{font-size:28px}
+  .stats{grid-template-columns:minmax(0,1fr)}
+  .card-grid{grid-template-columns:minmax(0,1fr)}
+  .mods{grid-template-columns:minmax(0,1fr)}
+  .flow{grid-template-columns:minmax(0,1fr)}
+  .section{padding-top:var(--space-12);padding-bottom:var(--space-12)}
+  .sec-head{margin-bottom:var(--space-8)}
+  .footer-grid{flex-direction:column}
+}
+</style>
 </head>
 <body>
 
 <header class="nav">
   <div class="container nav-inner">
-    <div class="nav-logo">心飞权限 <span class="nav-logo-sub">XFQX</span></div>
-    <nav class="nav-links">
-      <a href="#why">定位</a>
+    <a class="brand" href="#top">
+      <span class="brand-mark" aria-hidden="true"></span>
+      心飞通用权限<span class="brand-sub">XFQX</span>
+    </a>
+    <nav class="nav-links" aria-label="页面导航">
+      <a href="#cap">核心能力</a>
+      <a href="#chain">鉴权链路</a>
       <a href="#stack">技术栈</a>
-      <a href="#modules">模块结构</a>
-      <a href="#run">服务与端口</a>
-      <a href="#license">许可</a>
+      <a href="#start">快速开始</a>
     </nav>
     <div class="nav-actions">
-      <a class="btn btn-primary" href="https://gitee.com/itxinfei/xfqx">Gitee 仓库</a>
-      <a class="btn btn-outline" href="https://github.com/itxinfei/xfqx">GitHub 镜像</a>
+      <a class="btn btn-outline btn-sm" href="https://github.com/itxinfei/xfqx" target="_blank" rel="noopener">GitHub</a>
+      <a class="btn btn-primary btn-sm" href="https://xfqx.pages.dev/" target="_blank" rel="noopener">Cloudflare Pages</a>
     </div>
   </div>
 </header>
 
-<section class="hero">
-  <div class="container">
-    <div class="badges">
-      <span class="tag">Spring Boot 2.2.2</span>
-      <span class="tag">Spring Cloud Hoxton.SR1</span>
-      <span class="tag">Zuul</span>
-      <span class="tag">Nacos 1.1.4</span>
-      <span class="tag">JWT（RSA）</span>
-      <span class="tag">Vue 2</span>
-    </div>
-    <h1>用户权限这件重复的活，抽成一套通用能力</h1>
-    <p class="lead">一套 Spring Cloud 权限脚手架：用户、部门、岗位、角色、菜单管理，网关统一鉴权，JWT 令牌，XSS 防护。同一套底座可以挂多个业务系统并行开发。</p>
-    <div class="hero-cta">
-      <a class="btn btn-primary" href="https://gitee.com/itxinfei/xfqx">查看源码</a>
-      <a class="btn btn-outline" href="doc.html?p=README.md">阅读文档</a>
-    </div>
-    <div class="stats">
-      <div><div class="num">5</div><div class="lab">权限对象</div></div>
-      <div><div class="num">11</div><div class="lab">公共组件</div></div>
-      <div><div class="num">3</div><div class="lab">服务与端口</div></div>
-    </div>
-    <div class="notice notice-danger">
-      本仓库为<strong>个人学习归档</strong>，代码著作权归原作者／原课程机构所有。<strong>本仓库不授予任何许可，请勿用于商业用途。</strong>归属说明见仓库 NOTICE。
-    </div>
-  </div>
-</section>
+<main id="top">
 
-<section class="section" id="why">
-  <div class="container">
-    <div class="section-head">
-      <span class="eyebrow">WHY</span>
-      <h2>两件事同时成立</h2>
-      <p>企业项目几乎都要做一遍用户权限、认证鉴权、加解密、XSS 防跨站，思路差不多但每个项目都重写一遍。这个项目把这部分抽成通用能力：既可以当权限中台，也可以当微服务开发脚手架。</p>
-    </div>
-    <div class="card-grid">
-      <div class="card">
-        <h3>权限管理</h3>
-        <p>用户、部门、岗位、角色、菜单，全部经网关统一鉴权。</p>
+  <!-- 1. Hero -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <p class="eyebrow">SPRING CLOUD AUTH SCAFFOLD</p>
+        <h1>用户权限这件重复的活<br>抽成一套通用能力</h1>
+        <p class="lead">一套 Spring Cloud 权限脚手架：用户、部门、岗位、角色、菜单五项管理，全部经网关统一鉴权；同一套底座可以挂多个业务系统并行开发。公共组件封装了数据库、缓存、日志、表单验证、对象转换、防注入与接口文档。</p>
+        <div class="badges">
+          <span class="tag tag-accent">Spring Boot 2.2.2</span>
+          <span class="tag tag-accent">Spring Cloud Hoxton.SR1</span>
+          <span class="tag">Zuul 网关</span>
+          <span class="tag">Nacos 1.1.4</span>
+          <span class="tag">JWT（RSA 非对称）</span>
+          <span class="tag">Vue 2</span>
+        </div>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://xfqx.pages.dev/" target="_blank" rel="noopener">打开 Cloudflare Pages 站点</a>
+          <a class="btn btn-outline" href="https://github.com/itxinfei/xfqx" target="_blank" rel="noopener">GitHub 仓库</a>
+          <a class="btn btn-outline" href="https://itxinfei.github.io/xfqx/">GitHub Pages 本站</a>
+        </div>
+        <div class="stats">
+          <div><div class="stat-num">5</div><div class="stat-lab">权限对象</div></div>
+          <div><div class="stat-num">11</div><div class="stat-lab">公共组件</div></div>
+          <div><div class="stat-num">3</div><div class="stat-lab">应用与端口</div></div>
+        </div>
       </div>
-      <div class="card">
-        <h3>开发框架</h3>
-        <p>数据库、缓存、日志、表单验证、对象转换、防注入、接口文档等公共组件已封装。</p>
-      </div>
+      <figure class="tree-card tree-flat">
+        <svg viewBox="0 0 400 340" role="img" aria-label="组织与权限模型示意：顶层业务系统下挂租户，租户下是部门树，末端是岗位与角色，右侧单列菜单权限">
+          <!-- 连线 -->
+          <g stroke="#4C606C" stroke-width="2" fill="none">
+            <path d="M200 34V58"/>
+            <path d="M120 92V116M200 92V116M280 92V116"/>
+            <path d="M60 150V174M120 150V174M180 150V174M240 150V174M300 150V174"/>
+            <path d="M90 208V232M150 208V232M210 208V232M270 208V232"/>
+            <path d="M330 92V116M330 150V174M330 208V232"/>
+            <path d="M280 116H380M380 116V92"/>
+            <path d="M380 116V150M380 174V150M380 208V174M380 232V208"/>
+          </g>
+          <!-- 层级标签 -->
+          <g font-family="ui-monospace,Consolas,monospace" font-size="11" fill="#9DB0BA">
+            <text x="8" y="30">平台</text>
+            <text x="8" y="88">业务系统</text>
+            <text x="8" y="146">部门</text>
+            <text x="8" y="204">岗位 / 角色</text>
+            <text x="8" y="262">菜单 / 权限</text>
+          </g>
+          <!-- 节点 -->
+          <g>
+            <rect x="150" y="12" width="100" height="26" rx="4" fill="#2F80ED"/>
+            <text x="200" y="29" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">xfqx 底座</text>
+          </g>
+          <g fill="#33454E" stroke="#2F80ED" stroke-width="1.5">
+            <rect x="70" y="62" width="100" height="30" rx="4"/>
+            <rect x="150" y="62" width="100" height="30" rx="4"/>
+            <rect x="230" y="62" width="100" height="30" rx="4"/>
+          </g>
+          <g font-size="12" fill="#DCEAF2" text-anchor="middle">
+            <text x="120" y="81">业务系统 A</text>
+            <text x="200" y="81">业务系统 B</text>
+            <text x="280" y="81">业务系统 C</text>
+          </g>
+          <g fill="#243138" stroke="#4C606C" stroke-width="1.5">
+            <rect x="40" y="120" width="52" height="30" rx="4"/>
+            <rect x="98" y="120" width="52" height="30" rx="4"/>
+            <rect x="156" y="120" width="52" height="30" rx="4"/>
+            <rect x="214" y="120" width="52" height="30" rx="4"/>
+            <rect x="272" y="120" width="52" height="30" rx="4"/>
+          </g>
+          <g font-size="11" fill="#9DB0BA" text-anchor="middle">
+            <text x="66" y="138">一部</text>
+            <text x="124" y="138">二部</text>
+            <text x="182" y="138">三部</text>
+            <text x="240" y="138">四部</text>
+            <text x="298" y="138">五部</text>
+          </g>
+          <g fill="#1B2429" stroke="#3B4C56" stroke-width="1.5">
+            <rect x="62" y="178" width="56" height="30" rx="4"/>
+            <rect x="122" y="178" width="56" height="30" rx="4"/>
+            <rect x="182" y="178" width="56" height="30" rx="4"/>
+            <rect x="242" y="178" width="56" height="30" rx="4"/>
+          </g>
+          <g font-size="11" fill="#C4D3DB" text-anchor="middle">
+            <text x="90" y="196">管理员</text>
+            <text x="150" y="196">部门主管</text>
+            <text x="210" y="196">普通员工</text>
+            <text x="270" y="196">审计员</text>
+          </g>
+          <g fill="#243138" stroke="#2F80ED" stroke-width="1.5">
+            <rect x="300" y="178" width="60" height="30" rx="4"/>
+            <rect x="300" y="236" width="60" height="30" rx="4"/>
+          </g>
+          <g font-size="11" fill="#8FC1F8" text-anchor="middle">
+            <text x="330" y="196">菜单树</text>
+            <text x="330" y="254">按钮权限</text>
+          </g>
+          <g stroke="#3B4C56" stroke-width="1.5" fill="none">
+            <path d="M90 208V232M90 232H300"/>
+            <path d="M270 208V232M270 232H300"/>
+          </g>
+          <text x="200" y="290" text-anchor="middle" font-size="12" fill="#9DB0BA">网关按用户 → 角色 → 菜单三层校验后放行</text>
+        </svg>
+        <figcaption class="tree-cap">组织树 × 租户分层：模型示意，非界面截图</figcaption>
+      </figure>
     </div>
-  </div>
-</section>
-
-<section class="section" id="stack">
-  <div class="container">
-    <div class="section-head">
-      <span class="eyebrow">STACK</span>
-      <h2>技术栈与环境要求</h2>
-      <p>版本按 README「四、技术栈」「五、环境要求」原样列出。</p>
-    </div>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr><th>层</th><th>选型</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>框架</td><td>Spring Boot 2.2.2 + Spring Cloud Hoxton.SR1</td></tr>
-          <tr><td>网关</td><td>Zuul</td></tr>
-          <tr><td>注册与配置</td><td>Nacos 1.1.4</td></tr>
-          <tr><td>持久层</td><td>MyBatis-Plus</td></tr>
-          <tr><td>令牌</td><td>JWT（RSA 非对称签名）</td></tr>
-          <tr><td>缓存</td><td>Redis + J2Cache</td></tr>
-          <tr><td>接口文档</td><td>Swagger2 + Knife4j</td></tr>
-          <tr><td>前端</td><td>Vue 2 + vue-cli（<code>xfqx-ui</code>）</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr><th>环境项</th><th>要求</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>JDK</td><td>1.8+</td></tr>
-          <tr><td>Maven</td><td>3.3+</td></tr>
-          <tr><td>MySQL</td><td>5.6+</td></tr>
-          <tr><td>Redis</td><td>4.0+</td></tr>
-          <tr><td>Nacos</td><td>1.1.4（单机即可）</td></tr>
-          <tr><td>Node</td><td>11.3+（自带 npm）</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-</section>
-
-<section class="section" id="modules">
-  <div class="container">
-    <div class="section-head">
-      <span class="eyebrow">MODULES</span>
-      <h2>模块结构</h2>
-      <p>聚合工程分五块：父工程、应用、公共组件、管理端前端、组件示例。</p>
-    </div>
-    <pre class="code-block"><code>xfqx                       # 聚合工程（仓库 xfqx，历史名称 xfqx-authority）
-├── xfqx-parent                # 父工程：依赖与 Nacos 参数管理
-├── xfqx-apps                  # 应用
-│   ├── xfqx-auth              # 权限服务（entity + server）
-│   ├── xfqx-gateway           # 网关服务
-│   └── xfqx-goods             # 商品服务（示例业务）
-├── xfqx-tools                 # 公共组件
-│   ├── xfqx-tools-common      # 基础配置、统一异常、常量
-│   ├── xfqx-tools-core        # 基础实体、上下文、分布式锁、树
-│   ├── xfqx-tools-databases   # 数据源、数据权限、查询条件
-│   ├── xfqx-tools-dozer       # 对象转换
-│   ├── xfqx-tools-j2cache     # 缓存
-│   ├── xfqx-tools-jwt         # JWT 签发与验签
-│   ├── xfqx-tools-log         # 日志实体、事件、拦截器
-│   ├── xfqx-tools-swagger2    # Knife4j 文档
-│   ├── xfqx-tools-user        # 当前登录用户上下文
-│   ├── xfqx-tools-validator   # 表单校验
-│   └── xfqx-tools-xss         # XSS 防注入
-├── xfqx-ui          # 管理端前端
-└── xfqx-demo                  # 组件示例（j2cache / knife4j / swagger）</code></pre>
-  </div>
-</section>
-
-<section class="section" id="quickstart">
-  <div class="container">
-    <div class="section-head">
-      <span class="eyebrow">QUICK START</span>
-      <h2>本地起起来的四步</h2>
-      <p>Nacos 是唯一必需的中间件，服务端口、数据源、JWT 密钥路径都在配置中心里。</p>
-    </div>
-    <ol class="steps">
-      <li>
-        <strong>起 Nacos 并导入配置</strong>
-        <p>启动 Nacos 1.1.4（<code>http://127.0.0.1:8848/nacos</code>），新建命名空间记下命名空间 ID，导入仓库根目录 <code>nacos_config.zip</code> 中的配置集，再改 <code>xfqx-parent/pom.xml</code> 里三个 Nacos 属性。</p>
-      </li>
-      <li>
-        <strong>生成 RSA 密钥对</strong>
-        <p><code>openssl genrsa -out pri.key 2048</code> 与 <code>openssl rsa -in pri.key -pubout -out pub.key</code>；私钥签发、公钥验签，网关另用一对密钥解密前端加密密码。密钥不入库，按 README 表格放到三个指定目录。</p>
-      </li>
-      <li>
-        <strong>建库导数据</strong>
-        <p>库名 <code>xfqx-auth</code>（带连字符，建库语句要加反引号），导入 <code>xfqx_auth.sql</code> 与 <code>xfqx_goods_info.sql</code>。</p>
-      </li>
-      <li>
-        <strong>编译、启动、开前端</strong>
-        <p><code>mvn clean package -DskipTests</code>；先起 <code>xfqx-auth-server.jar</code>，再起 <code>xfqx-gateway.jar</code>；前端进 <code>xfqx-ui</code> 执行 <code>npm install</code> 与 <code>npm run dev</code>。</p>
-      </li>
-    </ol>
-  </div>
-</section>
-
-<section class="section" id="run">
-  <div class="container">
-    <div class="section-head">
-      <span class="eyebrow">SERVICES</span>
-      <h2>服务与端口</h2>
-      <p>两个后端服务加一个管理端，配置从 Nacos 拉取。</p>
-    </div>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr><th>应用</th><th>端口</th><th>说明</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><code>xfqx-gateway</code></td><td><code>8760</code></td><td>网关，统一入口，上下文路径 <code>/api</code></td></tr>
-          <tr><td><code>xfqx-auth-server</code></td><td><code>8764</code></td><td>权限服务</td></tr>
-          <tr><td><code>xfqx-ui</code></td><td><code>8080</code></td><td>管理端（vue-cli dev 默认端口）</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <div class="notice notice-warning">
-      演示账号 <code>xfqx / xfqx123</code>：本地环境初始化后可用，仅用于本地联调，不要带到任何公网环境。
-    </div>
-  </div>
-</section>
-
-<section class="section" id="license">
-  <div class="container">
-    <div class="section-head">
-      <span class="eyebrow">LICENSE</span>
-      <h2>许可：个人学习归档，不授予任何许可</h2>
-      <p>这不是一个可以拿去商用的开源项目，站点先把这条说清楚。</p>
-    </div>
-    <div class="card-grid">
-      <div class="card card-danger">
-        <h3>仓库性质</h3>
-        <p>本仓库为个人学习归档，<strong>不授予任何许可</strong>，请勿用于商业用途。原始代码著作权归原作者／原课程机构，归属声明见仓库 NOTICE。</p>
-      </div>
-      <div class="card">
-        <h3>关联仓库</h3>
-        <p>心飞物流：<a href="https://gitee.com/itxinfei/pinda-tms">gitee.com/itxinfei/pinda-tms</a>。</p>
+    <div class="container">
+      <div class="notice">
+        <strong>许可先说清楚：</strong>本仓库为<strong>个人学习归档</strong>，原始代码著作权归原作者／原课程机构所有，<strong>本仓库不授予任何许可，请勿用于商业用途</strong>。归属说明见仓库 NOTICE。
       </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<footer>
-  <div class="container">
-    <div>
-      仓库：<a href="https://gitee.com/itxinfei/xfqx">gitee.com/itxinfei/xfqx</a>
-      　镜像：<a href="https://github.com/itxinfei/xfqx">github.com/itxinfei/xfqx</a>
-      　关联：<a href="https://gitee.com/itxinfei/pinda-tms">pinda-tms</a>
+  <!-- 2. 核心能力 -->
+  <section class="section" id="cap">
+    <div class="container">
+      <div class="sec-head">
+        <p class="sec-eyebrow">CAPABILITIES</p>
+        <h2>两件事同时成立</h2>
+        <p>既能当权限中台用，也能当微服务开发脚手架用——前者管「谁能看什么」，后者管「公共活不用重写」。</p>
+      </div>
+      <div class="card-grid">
+        <article class="card">
+          <h3><svg class="card-ico" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="7" cy="6" r="3" stroke="currentColor" stroke-width="2"/><path d="M2 17c0-3 2.2-5 5-5s5 2 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="12" y="4" width="6" height="12" rx="2" stroke="currentColor" stroke-width="2"/></svg>五对象权限模型</h3>
+          <p>用户、部门、岗位、角色、菜单五个对象可配，数据权限与菜单权限分开管。</p>
+        </article>
+        <article class="card">
+          <h3><svg class="card-ico" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6h14v8H3z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M7 10h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>网关统一鉴权</h3>
+          <p>所有请求走 <code>xfqx-gateway</code>（上下文路径 <code>/api</code>），权限校验集中在网关，业务服务不各自重写。</p>
+        </article>
+        <article class="card">
+          <h3><svg class="card-ico" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="6" r="3.5" stroke="currentColor" stroke-width="2"/><path d="M6 13h8l-1.5 5h-5z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>JWT（RSA 非对称）</h3>
+          <p>私钥签发、公钥验签；网关另用一对密钥解密前端提交的加密密码。密钥不入库，本地生成一次放三个指定目录。</p>
+        </article>
+        <article class="card">
+          <h3><svg class="card-ico" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2l8 3v6c0 5-3.4 8.4-8 9-4.6-.6-8-4-8-9V5z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M6.5 10l2.5 2.5 4.5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>XSS 与注入防护</h3>
+          <p><code>xfqx-tools-xss</code> 做请求参数过滤，<code>xfqx-tools-validator</code> 统一表单校验，异常走全局处理。</p>
+        </article>
+        <article class="card">
+          <h3><svg class="card-ico" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2v6M10 8H5v4M10 8h5v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="3" y="12" width="4" height="4" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="13" y="12" width="4" height="4" rx="1" stroke="currentColor" stroke-width="1.5"/></svg>树、锁与缓存组件</h3>
+          <p>树形结构、分布式锁、J2Cache 缓存、对象转换（dozer）、日志拦截器都已封装成可直接引用的组件。</p>
+        </article>
+        <article class="card">
+          <h3><svg class="card-ico" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 17V8l7-5 7 5v9" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M7 17v-5h6v5" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>示例商品服务</h3>
+          <p><code>xfqx-goods</code> 是一套可跑通的示例业务，用来演示权限组件怎么挂到真实接口上。</p>
+        </article>
+      </div>
     </div>
-    <div>文档站：<a href="doc.html?p=README.md">doc.html</a> · <a href="api.html">api.html</a> ｜ GitHub Pages <a href="https://itxinfei.github.io/xfqx/">itxinfei.github.io/xfqx</a> · Cloudflare Pages 项目名 <code>xfqx</code></div>
-    <div>作者：心飞为你飞（itxinfei） · 个人学习归档，不授予任何许可</div>
+  </section>
+
+  <!-- 3. 鉴权链路 -->
+  <section class="section" id="chain">
+    <div class="container">
+      <div class="sec-head">
+        <p class="sec-eyebrow">AUTH FLOW</p>
+        <h2>一次请求的鉴权顺序</h2>
+        <p>从登录到放行共六步，密钥分工写在 README 的「生成 RSA 密钥对」一节。</p>
+      </div>
+      <ol class="flow">
+        <li><h3>提交登录</h3><p>前端加密密码后提交，密码明文不进日志。</p></li>
+        <li><h3>私钥签发 JWT</h3><p>auth-server 用私钥签发令牌，含用户与权限信息。</p></li>
+        <li><h3>携带令牌访问</h3><p>后续请求带 JWT，统一打到网关 <code>/api</code>。</p></li>
+        <li><h3>网关公钥验签</h3><p>网关用公钥校验签名与有效期，伪造直接拦下。</p></li>
+        <li><h3>权限校验</h3><p>按用户、角色、菜单判断这个接口能不能调。</p></li>
+        <li><h3>放行并留痕</h3><p>通过后转发到业务服务，日志组件记录调用。</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 4. 技术栈 -->
+  <section class="section" id="stack">
+    <div class="container">
+      <div class="sec-head">
+        <p class="sec-eyebrow">STACK</p>
+        <h2>技术栈与环境要求</h2>
+        <p>版本按 README「四、技术栈」「五、环境要求」原样列出，未做升级改动。</p>
+      </div>
+      <div class="stack">
+        <div class="stack-group">
+          <div class="stack-label">框架 / 网关 / 配置</div>
+          <div class="stack stack-flat">
+            <span class="tag tag-accent">Spring Boot 2.2.2</span>
+            <span class="tag tag-accent">Spring Cloud Hoxton.SR1</span>
+            <span class="tag">Zuul</span>
+            <span class="tag">Nacos 1.1.4</span>
+          </div>
+        </div>
+        <div class="stack-group">
+          <div class="stack-label">持久层 / 令牌 / 缓存 / 文档</div>
+          <div class="stack stack-flat">
+            <span class="tag">MyBatis-Plus</span>
+            <span class="tag">JWT（RSA 非对称签名）</span>
+            <span class="tag">Redis + J2Cache</span>
+            <span class="tag">Swagger2 + Knife4j</span>
+          </div>
+        </div>
+        <div class="stack-group">
+          <div class="stack-label">前端</div>
+          <div class="stack stack-flat">
+            <span class="tag">Vue 2 + vue-cli（xfqx-ui）</span>
+          </div>
+        </div>
+        <div class="stack-group">
+          <div class="stack-label">环境要求</div>
+          <div class="stack stack-flat">
+            <span class="tag">JDK 1.8+</span>
+            <span class="tag">Maven 3.3+</span>
+            <span class="tag">MySQL 5.6+</span>
+            <span class="tag">Redis 4.0+</span>
+            <span class="tag">Node 11.3+</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 服务与端口 -->
+  <section class="section" id="services">
+    <div class="container">
+      <div class="sec-head">
+        <p class="sec-eyebrow">SERVICES</p>
+        <h2>服务与端口</h2>
+        <p>两个后端服务加一个管理端，配置从 Nacos 拉取。</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <caption>端口以仓库内各服务的配置为准</caption>
+          <thead><tr><th>应用</th><th>端口</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td><code>xfqx-gateway</code></td><td class="num-col">8760</td><td>网关，统一入口，上下文路径 <code>/api</code></td></tr>
+            <tr><td><code>xfqx-auth-server</code></td><td class="num-col">8764</td><td>权限服务（用户、部门、岗位、角色、菜单）</td></tr>
+            <tr><td><code>xfqx-ui</code></td><td class="num-col">8080</td><td>管理端，vue-cli dev 默认端口</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="mods mods-tight">
+        <div class="mod"><h3>xfqx-parent</h3><p>父工程：依赖管理与三个 Nacos 参数（IP、端口、命名空间 ID）。</p></div>
+        <div class="mod"><h3>xfqx-apps</h3><p>应用：xfqx-auth（权限服务）、xfqx-gateway（网关）、xfqx-goods（示例业务）。</p></div>
+        <div class="mod"><h3>xfqx-tools（11 个）</h3><p>common、core、databases、dozer、j2cache、jwt、log、swagger2、user、validator、xss。</p></div>
+        <div class="mod"><h3>xfqx-ui / xfqx-demo</h3><p>管理端前端；demo 提供 j2cache、knife4j、swagger 的组件示例。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. 快速开始 -->
+  <section class="section" id="start">
+    <div class="container">
+      <div class="sec-head">
+        <p class="sec-eyebrow">GET STARTED</p>
+        <h2>本地起起来的四步</h2>
+        <p>Nacos 是唯一必需的中间件，服务端口、数据源、JWT 密钥路径都在配置中心里。</p>
+      </div>
+      <div class="codeblock">
+        <div class="codeblock-bar">
+          <span class="codeblock-title">1 · 起 Nacos 并导入配置</span>
+          <button type="button" class="copy-btn" data-copy="#xfqx-code-1">复制</button>
+        </div>
+        <pre><code id="xfqx-code-1"><span class="tok-c"># 启动 Nacos 1.1.4，浏览器打开本机 8848 端口的 Nacos 控制台</span>
+<span class="tok-c"># 新建命名空间，记下「命名空间 ID」（不是名称）</span>
+<span class="tok-c"># 导入仓库根目录 nacos_config.zip 中的配置集</span>
+<span class="tok-c"># 再改 xfqx-parent/pom.xml 的三个属性：</span>
+&lt;pom.nacos.ip&gt;127.0.0.1&lt;/pom.nacos.ip&gt;
+&lt;pom.nacos.port&gt;8848&lt;/pom.nacos.port&gt;
+&lt;pom.nacos.namespace&gt;你的命名空间ID&lt;/pom.nacos.namespace&gt;</code></pre>
+      </div>
+      <div class="codeblock">
+        <div class="codeblock-bar">
+          <span class="codeblock-title">2 · 生成 RSA 密钥对（密钥不入库）</span>
+          <button type="button" class="copy-btn" data-copy="#xfqx-code-2">复制</button>
+        </div>
+        <pre><code id="xfqx-code-2">openssl genrsa -out pri.key 2048
+openssl rsa -in pri.key -pubout -out pub.key
+
+<span class="tok-c"># pri.key / pub.key 分别放到三处：</span>
+<span class="tok-c">#   xfqx-tools/xfqx-tools-jwt/src/main/resources/</span>
+<span class="tok-c">#   xfqx-apps/xfqx-auth/xfqx-auth-server/src/main/resources/client/</span>
+<span class="tok-c">#   xfqx-apps/xfqx-gateway/src/main/resources/client/  （只放 pub.key）</span></code></pre>
+      </div>
+      <div class="codeblock">
+        <div class="codeblock-bar">
+          <span class="codeblock-title">3 · 建库导数据（库名带连字符，需反引号）</span>
+          <button type="button" class="copy-btn" data-copy="#xfqx-code-3">复制</button>
+        </div>
+        <pre><code id="xfqx-code-3">mysql -u root -p -e "CREATE DATABASE \`xfqx-auth\` DEFAULT CHARSET utf8mb4"
+mysql -u root -p xfqx-auth &lt; xfqx_auth.sql
+mysql -u root -p xfqx-auth &lt; xfqx_goods_info.sql</code></pre>
+      </div>
+      <div class="codeblock">
+        <div class="codeblock-bar">
+          <span class="codeblock-title">4 · 编译、启动、开前端</span>
+          <button type="button" class="copy-btn" data-copy="#xfqx-code-4">复制</button>
+        </div>
+        <pre><code id="xfqx-code-4">mvn clean package -DskipTests
+
+java -jar xfqx-apps/xfqx-auth/xfqx-auth-server/target/xfqx-auth-server.jar
+java -jar xfqx-apps/xfqx-gateway/target/xfqx-gateway.jar
+
+cd xfqx-ui
+npm install
+npm run dev</code></pre>
+      </div>
+      <p class="notice notice-tight">本地联调演示账号 <code>xfqx / xfqx123</code>，仅用于本地环境初始化后的自测，<strong>不要带到任何公网环境</strong>。</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <h4>REPOS</h4>
+        <ul>
+          <li><a href="https://gitee.com/itxinfei/xfqx" target="_blank" rel="noopener">Gitee · gitee.com/itxinfei/xfqx</a></li>
+          <li><a href="https://github.com/itxinfei/xfqx" target="_blank" rel="noopener">GitHub · github.com/itxinfei/xfqx</a></li>
+          <li><a href="https://gitee.com/itxinfei/pinda-tms" target="_blank" rel="noopener">关联仓库 · 心飞物流 pinda-tms</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>SITES</h4>
+        <ul>
+          <li><a href="https://itxinfei.github.io/xfqx/" target="_blank" rel="noopener">GitHub Pages · itxinfei.github.io/xfqx</a></li>
+          <li><a href="https://xfqx.pages.dev/" target="_blank" rel="noopener">Cloudflare Pages · xfqx.pages.dev</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>LICENSE</h4>
+        <ul>
+          <li>个人学习归档，不授予任何许可</li>
+          <li>请勿用于商业用途</li>
+          <li>原始代码著作权归原作者／原课程机构</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-meta">
+      <span>历史仓名 pinda-authority，模块、包名与应用名已统一改为 xfqx</span>
+      <span>作者：心飞为你飞（itxinfei）</span>
+    </div>
   </div>
 </footer>
+
+<script>
+(function () {
+  function fallbackCopy(el, btn) {
+    var range = document.createRange();
+    range.selectNodeContents(el);
+    var sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+    try { document.execCommand('copy'); markDone(btn); } catch (e) {}
+    finally { sel.removeAllRanges(); }
+  }
+  function markDone(btn) {
+    var old = btn.textContent;
+    btn.classList.add('is-copied');
+    btn.textContent = '已复制';
+    setTimeout(function () { btn.classList.remove('is-copied'); btn.textContent = old; }, 1600);
+  }
+  document.querySelectorAll('.copy-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var el = document.querySelector(btn.getAttribute('data-copy'));
+      if (!el) return;
+      var text = el.innerText;
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(function () { markDone(btn); }, function () { fallbackCopy(el, btn); });
+      } else {
+        fallbackCopy(el, btn);
+      }
+    });
+  });
+})();
+</script>
 
 </body>
 </html>

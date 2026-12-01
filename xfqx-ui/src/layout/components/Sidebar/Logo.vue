@@ -24,7 +24,7 @@ export default {
   },
   computed: {
     logo() {
-      return require('@/assets/logo.png')
+      return require('@/assets/brand/full-white-transparent.png')
     }
   }
 }
@@ -55,6 +55,9 @@ export default {
     width: 100%;
 
     & .sidebar-logo {
+      height: 26px;
+      width: auto;
+      object-fit: contain;
       margin-right: 12px;
       display: inline-block;
       vertical-align: middle;

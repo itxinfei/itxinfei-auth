@@ -9,7 +9,7 @@
       label-position="left"
     >
       <div class="title-container">
-        <img src="../../assets/logo1.png" />
+        <img src="../../assets/brand/full-transparent.png" />
       </div>
       <span v-if="login.type === 'up'">
         <el-form-item v-show="isMultiTenant" prop="tenant">
@@ -723,6 +723,13 @@ $light_gray: #eee;
   .title-container {
     position: relative;
     margin-bottom: 20px;
+
+    img {
+      display: block;
+      height: 44px;
+      width: auto;
+      margin: 0 auto;
+    }
     .title {
       font-size: 20px;
       color: rgba(0, 0, 0, 0.85);

@@ -11,3 +11,4 @@
 2026-07-24 | 权限服务(pd-auth-server) | 密码锁定阈值由硬编码常量改为可配置项：新增 AuthorityProperties(pinda.authority.max-password-error-num，默认5)，通过 Nacos 可动态调整，无需改代码 | 心飞为你飞
 2026-07-24 | 权限服务(pd-auth-server) | 修正 login() 错误透传的泛型类型不匹配(R<User> 误作 R<LoginDTO> 返回)，改为 R.fail(code,msg) 透传禁用/锁定/凭证错误的具体原因 | 心飞为你飞
 2026-07-24 | 权限服务(pd-auth-server) | 修复菜单删除不级联子菜单导致孤儿数据：removeByIds 递归收集自身及全部子孙菜单 id 一并删除，并级联清理其关联资源(同步失效网关资源缓存) | 心飞为你飞
+2026-12-01 | 全仓 | 项目整体更名为心飞权限（xfqx）：Java 包 com.itheima.pinda→com.xfqx、模块目录与 artifactId pd-*→xfqx-*、groupId com.itheima→com.xfqx、前端工程 pd-authority-ui→xfqx-ui（含 views/components 下 pinda 目录）、库名与演示账号 xfqx/xfqx123、SQL 文件名 xfqx_auth.sql/xfqx_goods_info.sql；NOTICE、本变更记录与原课程讲义保留原作者溯源 | 心飞为你飞

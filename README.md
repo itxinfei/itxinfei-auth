@@ -18,7 +18,7 @@ git clone https://gitee.com/itxinfei/xfqx.git
 # GitHub 镜像：https://github.com/itxinfei/xfqx
 ```
 
-<sub>Gitee 与 GitHub 仓名统一为 <code>xfqx</code>（历史名称 pinda-authority，仓库内模块前缀仍为 <code>pd-</code>）；Cloudflare Pages 项目名同为 <code>xfqx</code>，域名 itxinfei-xfqx.pages.dev。</sub>
+<sub>Gitee 与 GitHub 仓名统一为 <code>xfqx</code>（历史名称 pinda-authority）；Cloudflare Pages 项目名同为 <code>xfqx</code>，域名 itxinfei-xfqx.pages.dev。</sub>
 
 ## 一、它解决什么问题
 

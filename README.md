@@ -4,7 +4,7 @@
 
 一套 Spring Cloud 权限脚手架：用户、部门、岗位、角色、菜单管理，网关统一鉴权，JWT 令牌，XSS 防护。同一套底座可以挂多个业务系统并行开发。
 
-关联仓库：心飞物流 <https://gitee.com/itxinfei/pinda-tms>
+关联仓库：心飞物流 <https://gitee.com/itxinfei/xfwl>
 
 <p align="center">
 项目官网（两个站内容一致，按自己的网络选一个打得开的）<br>

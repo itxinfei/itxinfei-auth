@@ -47,7 +47,7 @@ Spring Boot 2.2.2 + Spring Cloud Hoxton.SR1、Zuul、Nacos 1.1.4、MyBatis-Plus�
 
 ## 许可
 
-本仓库为个人学习归档，**不授予任何许可**，请勿用于商业用途。原始代码著作权归原作者／原课程机构，归属声明见仓库 NOTICE。关联仓库：[心飞物流 pinda-tms](https://gitee.com/itxinfei/pinda-tms)。
+本仓库为个人学习归档，**不授予任何许可**，请勿用于商业用途。原始代码著作权归原作者／原课程机构，归属声明见仓库 NOTICE。关联仓库：[心飞物流](https://gitee.com/itxinfei/xfwl)。
 
 ## 内部资料边界
 

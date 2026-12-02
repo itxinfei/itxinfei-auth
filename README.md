@@ -8,7 +8,7 @@
 
 <p align="center">
 项目官网（两个站内容一致，按自己的网络选一个打得开的）<br>
-<a href="https://itxinfei.github.io/xfqx/"><b>itxinfei.github.io/xfqx</b></a>（GitHub Pages · 海外更稳）　·　Cloudflare Pages · 项目名 <code>xfqx</code>（域名部署后回填）
+<a href="https://itxinfei.github.io/xfqx/"><b>itxinfei.github.io/xfqx</b></a>（GitHub Pages · 海外更稳）　·　<a href="https://itxinfei-xfqx.pages.dev/xfqx/"><b>itxinfei-xfqx.pages.dev/xfqx</b></a>（Cloudflare · 国内快）
 <br>
 <sub>模块与接口 <a href="https://itxinfei.github.io/xfqx/api.html">api.html</a>、文档站 <a href="https://itxinfei.github.io/xfqx/doc.html">doc.html</a> 两个站同路径都有</sub>
 </p>
@@ -18,7 +18,7 @@ git clone https://gitee.com/itxinfei/xfqx.git
 # GitHub 镜像：https://github.com/itxinfei/xfqx
 ```
 
-<sub>Gitee 与 GitHub 仓名统一为 <code>xfqx</code>（历史名称 pinda-authority，仓库内模块、包名与应用名已统一改为 xfqx）；Cloudflare Pages 项目名同为 <code>xfqx</code>，域名 xfqx.pages.dev。</sub>
+<sub>Gitee 与 GitHub 仓名统一为 <code>xfqx</code>（历史名称 pinda-authority，仓库内模块、包名与应用名已统一改为 xfqx）；Cloudflare Pages 项目名同为 <code>xfqx</code>，域名 itxinfei-xfqx.pages.dev。</sub>
 
 ## 一、它解决什么问题
 

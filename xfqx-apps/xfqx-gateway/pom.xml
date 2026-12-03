@@ -4,7 +4,7 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <parent>
         <artifactId>xfqx-apps</artifactId>
-        <groupId>com.xfqx</groupId>
+        <groupId>com.itxinfei</groupId>
         <version>1.0-SNAPSHOT</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
@@ -15,7 +15,7 @@
 
     <dependencies>
         <dependency>
-            <groupId>com.xfqx</groupId>
+            <groupId>com.itxinfei</groupId>
             <artifactId>xfqx-tools-common</artifactId>
             <exclusions>
                 <exclusion>
@@ -35,20 +35,20 @@
             </exclusions>
         </dependency>
         <dependency>
-            <groupId>com.xfqx</groupId>
+            <groupId>com.itxinfei</groupId>
             <artifactId>xfqx-tools-log</artifactId>
         </dependency>
         <dependency>
-            <groupId>com.xfqx</groupId>
+            <groupId>com.itxinfei</groupId>
             <artifactId>xfqx-tools-jwt</artifactId>
         </dependency>
         <!--感觉网关服务中没有使用到j2cache，所以先注释掉，看看有没有问题-->
         <dependency>
-            <groupId>com.xfqx</groupId>
+            <groupId>com.itxinfei</groupId>
             <artifactId>xfqx-tools-j2cache</artifactId>
         </dependency>
         <!--<dependency>
-            <groupId>com.xfqx</groupId>
+            <groupId>com.itxinfei</groupId>
             <artifactId>xfqx-auth-api</artifactId>
         </dependency>-->
         <dependency>
@@ -117,11 +117,11 @@
             <scope>test</scope>
         </dependency>
         <!--<dependency>
-            <groupId>com.xfqx</groupId>
+            <groupId>com.itxinfei</groupId>
             <artifactId>xfqx-tools-swagger2</artifactId>
         </dependency>-->
         <dependency>
-            <groupId>com.xfqx</groupId>
+            <groupId>com.itxinfei</groupId>
             <artifactId>xfqx-auth-entity</artifactId>
         </dependency>
     </dependencies>

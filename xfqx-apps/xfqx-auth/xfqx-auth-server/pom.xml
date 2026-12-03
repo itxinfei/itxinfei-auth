@@ -3,7 +3,7 @@
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <parent>
-        <groupId>com.xfqx</groupId>
+        <groupId>com.itxinfei</groupId>
         <artifactId>xfqx-auth</artifactId>
         <version>1.0-SNAPSHOT</version>
         <relativePath>../</relativePath>
@@ -16,11 +16,11 @@
 
     <dependencies>
         <dependency>
-            <groupId>com.xfqx</groupId>
+            <groupId>com.itxinfei</groupId>
             <artifactId>xfqx-auth-entity</artifactId>
         </dependency>
         <dependency>
-            <groupId>com.xfqx</groupId>
+            <groupId>com.itxinfei</groupId>
             <artifactId>xfqx-tools-user</artifactId>
         </dependency>
         <dependency>
@@ -28,16 +28,16 @@
             <artifactId>springfox-core</artifactId>
         </dependency>
         <dependency>
-            <groupId>com.xfqx</groupId>
+            <groupId>com.itxinfei</groupId>
             <artifactId>xfqx-tools-databases</artifactId>
         </dependency>
         <dependency>
-            <groupId>com.xfqx</groupId>
+            <groupId>com.itxinfei</groupId>
             <artifactId>xfqx-tools-dozer</artifactId>
         </dependency>
 
         <dependency>
-            <groupId>com.xfqx</groupId>
+            <groupId>com.itxinfei</groupId>
             <artifactId>xfqx-tools-core</artifactId>
         </dependency>
         <dependency>
@@ -82,19 +82,19 @@
             <artifactId>commons-codec</artifactId>
         </dependency>
         <dependency>
-            <groupId>com.xfqx</groupId>
+            <groupId>com.itxinfei</groupId>
             <artifactId>xfqx-tools-j2cache</artifactId>
         </dependency>
         <dependency>
-            <groupId>com.xfqx</groupId>
+            <groupId>com.itxinfei</groupId>
             <artifactId>xfqx-tools-swagger2</artifactId>
         </dependency>
         <dependency>
-            <groupId>com.xfqx</groupId>
+            <groupId>com.itxinfei</groupId>
             <artifactId>xfqx-tools-validator</artifactId>
         </dependency>
         <dependency>
-            <groupId>com.xfqx</groupId>
+            <groupId>com.itxinfei</groupId>
             <artifactId>xfqx-tools-xss</artifactId>
         </dependency>
         <dependency>

@@ -4,7 +4,7 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <parent>
         <artifactId>xfqx-goods</artifactId>
-        <groupId>com.xfqx</groupId>
+        <groupId>com.itxinfei</groupId>
         <version>1.0-SNAPSHOT</version>
     </parent>
     <modelVersion>4.0.0</modelVersion>
@@ -13,19 +13,19 @@
 
     <dependencies>
         <dependency>
-            <groupId>com.xfqx</groupId>
+            <groupId>com.itxinfei</groupId>
             <artifactId>xfqx-tools-log</artifactId>
         </dependency>
         <dependency>
-            <groupId>com.xfqx</groupId>
+            <groupId>com.itxinfei</groupId>
             <artifactId>xfqx-tools-swagger2</artifactId>
         </dependency>
         <dependency>
-            <groupId>com.xfqx</groupId>
+            <groupId>com.itxinfei</groupId>
             <artifactId>xfqx-tools-validator</artifactId>
         </dependency>
         <dependency>
-            <groupId>com.xfqx</groupId>
+            <groupId>com.itxinfei</groupId>
             <artifactId>xfqx-tools-xss</artifactId>
         </dependency>
         <dependency>
@@ -103,11 +103,11 @@
             <scope>test</scope>
         </dependency>
         <dependency>
-            <groupId>com.xfqx</groupId>
+            <groupId>com.itxinfei</groupId>
             <artifactId>xfqx-tools-databases</artifactId>
         </dependency>
         <dependency>
-            <groupId>com.xfqx</groupId>
+            <groupId>com.itxinfei</groupId>
             <artifactId>xfqx-tools-dozer</artifactId>
         </dependency>
         <dependency>
@@ -125,7 +125,7 @@
             <scope>compile</scope>
         </dependency>
         <dependency>
-            <groupId>com.xfqx</groupId>
+            <groupId>com.itxinfei</groupId>
             <artifactId>xfqx-goods-entity</artifactId>
             <version>1.0-SNAPSHOT</version>
         </dependency>

@@ -4,11 +4,11 @@ xfqx:
   swagger:
     enabled: true #是否启用swagger
     #title: test模块
-    #base-package: com.xfqx.demo.controller
+    #base-package: com.itxinfei.xfqx.demo.controller
     docket:
       user:
         title: 用户模块
-        base-package: com.xfqx.demo.controller.user
+        base-package: com.itxinfei.xfqx.demo.controller.user
       menu:
         title: 菜单模块
-        base-package: com.xfqx.demo.controller.menu
+        base-package: com.itxinfei.xfqx.demo.controller.menu

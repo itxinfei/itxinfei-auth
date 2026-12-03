@@ -4,7 +4,7 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <parent>
-        <groupId>com.xfqx</groupId>
+        <groupId>com.itxinfei</groupId>
         <artifactId>xfqx-parent</artifactId>
         <version>1.0-SNAPSHOT</version>
         <relativePath>../xfqx-parent</relativePath>
@@ -29,17 +29,17 @@
     <dependencyManagement>
         <dependencies>
             <dependency>
-                <groupId>com.xfqx</groupId>
+                <groupId>com.itxinfei</groupId>
                 <artifactId>xfqx-tools-core</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>com.xfqx</groupId>
+                <groupId>com.itxinfei</groupId>
                 <artifactId>xfqx-tools-common</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>com.xfqx</groupId>
+                <groupId>com.itxinfei</groupId>
                 <artifactId>xfqx-tools-databases</artifactId>
                 <version>${project.version}</version>
             </dependency>

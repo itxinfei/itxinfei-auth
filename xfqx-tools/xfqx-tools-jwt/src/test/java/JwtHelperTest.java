@@ -1,6 +1,6 @@
-import com.xfqx.auth.utils.JwtHelper;
-import com.xfqx.auth.utils.JwtUserInfo;
-import com.xfqx.auth.utils.Token;
+import com.itxinfei.xfqx.auth.utils.JwtHelper;
+import com.itxinfei.xfqx.auth.utils.JwtUserInfo;
+import com.itxinfei.xfqx.auth.utils.Token;
 
 /**
  * jwt 生成和解析 测试类

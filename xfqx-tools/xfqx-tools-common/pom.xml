@@ -4,20 +4,20 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <parent>
         <artifactId>xfqx-tools</artifactId>
-        <groupId>com.xfqx</groupId>
+        <groupId>com.itxinfei</groupId>
         <version>1.0-SNAPSHOT</version>
         <relativePath>../</relativePath>
     </parent>
 
     <modelVersion>4.0.0</modelVersion>
-    <groupId>com.xfqx</groupId>
+    <groupId>com.itxinfei</groupId>
     <artifactId>xfqx-tools-common</artifactId>
     <name>${project.artifactId}</name>
     <description>公共模块</description>
 
     <dependencies>
         <dependency>
-            <groupId>com.xfqx</groupId>
+            <groupId>com.itxinfei</groupId>
             <artifactId>xfqx-tools-core</artifactId>
         </dependency>
         <dependency>

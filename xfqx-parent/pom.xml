@@ -9,7 +9,7 @@
         <relativePath/>
     </parent>
 
-    <groupId>com.xfqx</groupId>
+    <groupId>com.itxinfei</groupId>
     <artifactId>xfqx-parent</artifactId>
     <version>1.0-SNAPSHOT</version>
     <packaging>pom</packaging>

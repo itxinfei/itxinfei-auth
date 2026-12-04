@@ -7,10 +7,11 @@
 关联仓库：品达物流 <https://gitee.com/itxinfei/pinda-tms>
 
 <p align="center">
-项目官网（两个站内容一致，按自己的网络选一个打得开的）<br>
-<a href="https://itxinfei.github.io/xfqx/"><b>itxinfei.github.io/xfqx</b></a>（GitHub Pages · 海外更稳）　·　<a href="https://itxinfei-xfqx.pages.dev/xfqx/"><b>itxinfei-xfqx.pages.dev/xfqx</b></a>（Cloudflare · 国内快）
-<br>
-<sub>模块与接口 <a href="https://itxinfei.github.io/xfqx/api.html">api.html</a>、文档站 <a href="https://itxinfei.github.io/xfqx/doc.html">doc.html</a> 两个站同路径都有</sub>
+  <b>GitHub Pages</b> <a href="https://itxinfei.github.io/xfqx/"><b>🌐 官网</b></a>
+</p>
+
+<p align="center">
+  <b>Cloudflare</b> <a href="https://itxinfei-xfqx.pages.dev/xfqx/"><b>🌐 官网</b></a>
 </p>
 
 ```bash

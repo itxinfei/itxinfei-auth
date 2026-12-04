@@ -635,37 +635,28 @@ $dark_gray: #aaa;
 $light_gray: #eee;
 
 .login-container {
-  background: url(../../assets/background.png) 60% no-repeat;
-  // background-color: #2d3a4b;
-  background-size: cover;
-  width: 65%;
-  height: 100vh;
-  .login-info {
+  position: relative;
+  display: grid;
+  grid-template-columns: 65% 1fr;
+  width: 100%;
+  min-height: 100vh;
+
+  // 背景图只铺左侧 65%，右侧整块留给登录表单；不再用绝对定位硬顶坐标
+  &::before {
+    content: "";
     position: absolute;
-    left: 15%;
-    top: 44%;
-    margin-top: -100px;
-    color: #fff;
-    .title {
-      font-size: 1.8rem;
-      font-weight: 600;
-    }
-    .sub-title {
-      font-size: 1.5rem;
-      margin: 0.3rem 0 0.7rem 1rem;
-    }
-    .desc {
-      font-size: 0.96rem;
-      line-height: 1.9rem;
-    }
+    inset: 0 35% 0 0;
+    background: url(../../assets/background.png) center no-repeat;
+    background-size: cover;
   }
+
   .login-form {
-    position: absolute;
-    top: 50%;
-    left: 80%;
-    margin: -180px 0 0 -160px;
+    position: relative;
+    z-index: 1;
+    grid-column: 2;
+    place-self: center;
     width: 320px;
-    height: 440px;
+    min-height: 440px;
     padding: 36px;
     background: #fff;
     border-radius: 3px;
@@ -760,18 +751,17 @@ $light_gray: #eee;
     }
   }
 
-  @media screen and (max-width: 1100px) {
-    .login-info {
-      left: 8%;
-    }
-  }
-
   @media screen and (max-width: 970px) {
-    .login-form {
-      left: 50%;
+    & {
+      grid-template-columns: 1fr;
     }
-    .login-info {
-      display: none;
+
+    &::before {
+      inset: 0;
+    }
+
+    .login-form {
+      grid-column: 1;
     }
   }
 }

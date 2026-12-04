@@ -7,11 +7,13 @@
 关联仓库：品达物流 <https://gitee.com/itxinfei/pinda-tms>
 
 <p align="center">
-  <b>GitHub Pages</b> <a href="https://itxinfei.github.io/xfqx/"><b>🌐 官网</b></a>
+  <b>GitHub Pages</b> <a href="https://itxinfei.github.io/xfqx/"><b>🌐 官网</b></a> ·
+  <a href="https://itxinfei.github.io/xfqx/demo/admin/"><b>🖥 后台演示</b></a>
 </p>
 
 <p align="center">
-  <b>Cloudflare</b> <a href="https://itxinfei-xfqx.pages.dev/xfqx/"><b>🌐 官网</b></a>
+  <b>Cloudflare</b> <a href="https://itxinfei-xfqx.pages.dev/xfqx/"><b>🌐 官网</b></a> ·
+  <a href="https://itxinfei-xfqx.pages.dev/xfqx/demo/admin/"><b>🖥 后台演示</b></a>
 </p>
 
 ```bash

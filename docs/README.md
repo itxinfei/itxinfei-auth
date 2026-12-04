@@ -8,11 +8,11 @@
 |---|---|
 | 源码（Gitee） | <https://gitee.com/itxinfei/xfqx> |
 | 源码镜像（GitHub） | <https://github.com/itxinfei/xfqx> |
-| 项目官网 | <https://itxinfei.github.io/xfqx/>（GitHub Pages · 海外稳）<br>Cloudflare Pages · 项目名 `xfqx`（域名部署后回填） |
+| 项目官网 | <https://itxinfei.github.io/xfqx/> · <https://itxinfei-xfqx.pages.dev/xfqx/> |
 | API 文档 | <https://itxinfei.github.io/xfqx/api.html> |
 | 文档站 | <https://itxinfei.github.io/xfqx/doc.html> |
 
-命名约定：GitHub Pages 仓与 Cloudflare Pages 项目都用仓库缩写 `xfqx`（历史名称 pinda-authority，仓库内模块、包名与应用名已统一改为 xfqx）。两站内容一致，按网络选一个打得开的。
+命名约定：GitHub Pages 仓与 Cloudflare Pages 项目都用仓库缩写 `xfqx`（历史名称 pinda-authority，仓库内模块、包名与应用名已统一改为 xfqx）。
 
 ## 这套东西解决什么问题
 

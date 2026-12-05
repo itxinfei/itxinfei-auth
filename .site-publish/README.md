@@ -1,4 +1,4 @@
-# 心飞通用权限系统（xfqx）文档站
+# 心飞权限系统（xfqx）文档站
 
 > 仓库 README 讲「怎么跑」，这里给出线上入口与能力地图。本项目为个人学习归档，不授予任何许可，请勿用于商业用途。
 
@@ -47,8 +47,8 @@ Spring Boot 2.2.2 + Spring Cloud Hoxton.SR1、Zuul、Nacos 1.1.4、MyBatis-Plus�
 
 ## 许可
 
-本仓库为个人学习归档，**不授予任何许可**，请勿用于商业用途。原始代码著作权归原作者／原课程机构，归属声明见仓库 NOTICE。关联仓库：[心飞物流 pinda-tms](https://gitee.com/itxinfei/pinda-tms)。
+本仓库为个人学习归档，**不授予任何许可**，请勿用于商业用途。原始代码著作权归原作者／原课程机构，归属声明见仓库 NOTICE。关联仓库：[心飞物流 TMS xfwl](https://gitee.com/itxinfei/xfwl)。
 
 ## 内部资料边界
 
-完整课程讲义《品达通用权限系统讲义.md》、配图 `img/` 与两个依赖 jar（`bce-java-sdk`、`fastdfs-client`）仅保留在本地工作区，不随站点公开；线上访问这些路径会被 302 回首页。
+完整课程讲义《心飞权限系统讲义.md》、配图 `img/` 与两个依赖 jar（`bce-java-sdk`、`fastdfs-client`）仅保留在本地工作区，不随站点公开；线上访问这些路径会被 302 回首页。

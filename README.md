@@ -1,10 +1,10 @@
-# 品达通用权限系统（xfqx）
+# 心飞权限系统（xfqx）
 
 > ⚠️ 本仓库为个人学习归档，代码著作权归原作者／原课程机构所有。本仓库不授予任何许可，请勿用于商业用途。归属说明见 [NOTICE](NOTICE)。
 
 一套 Spring Cloud 权限脚手架：用户、部门、岗位、角色、菜单管理，网关统一鉴权，JWT 令牌，XSS 防护。同一套底座可以挂多个业务系统并行开发。
 
-关联仓库：品达物流 <https://gitee.com/itxinfei/pinda-tms>
+关联仓库：心飞物流 TMS <https://gitee.com/itxinfei/xfwl>
 
 <p align="center">
   <b>GitHub Pages</b> <a href="https://itxinfei.github.io/xfqx/"><b>🌐 官网</b></a> ·

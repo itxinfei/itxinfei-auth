@@ -14,7 +14,7 @@ export default {
     deleteCache: 'DeleteCache'
   },
   login: {
-    title: 'Pinda Authority',
+    title: 'Xinfei Authority',
     logIn: 'Login',
     tenant: 'tenant',
     username: 'Username',
@@ -306,7 +306,7 @@ export default {
     sidebarLogo: 'Sidebar Logo'
   },
   system: {
-    title: 'Pinda Authority System'
+    title: 'Xinfei Authority System'
   },
   tips: {
     systemError: 'System maintenance, please try again~',

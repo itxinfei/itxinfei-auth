@@ -1,7 +1,7 @@
 package com.itxinfei.xfqx.user.interceptor;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 import com.itxinfei.xfqx.context.BaseContextConstants;
 import com.itxinfei.xfqx.context.BaseContextHandler;
@@ -10,7 +10,7 @@ import com.itxinfei.xfqx.utils.StrHelper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.util.StringUtils;
 import org.springframework.web.method.HandlerMethod;
-import org.springframework.web.servlet.handler.HandlerInterceptorAdapter;
+import org.springframework.web.servlet.HandlerInterceptor;
 
 /**
  * 网关：
@@ -22,13 +22,13 @@ import org.springframework.web.servlet.handler.HandlerInterceptorAdapter;
  * <p>
  */
 @Slf4j
-public class ContextHandlerInterceptor extends HandlerInterceptorAdapter {
+public class ContextHandlerInterceptor implements HandlerInterceptor {
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
         try {
             if (!(handler instanceof HandlerMethod)) {
                 log.info("not exec!!! url={}", request.getRequestURL());
-                return super.preHandle(request, response, handler);
+                return true;
             }
             String userId = getHeader(request, BaseContextConstants.JWT_KEY_USER_ID);
             String account = getHeader(request, BaseContextConstants.JWT_KEY_ACCOUNT);
@@ -43,7 +43,7 @@ public class ContextHandlerInterceptor extends HandlerInterceptorAdapter {
         } catch (Exception e) {
             log.warn("解析token信息时，发生异常. ", e);
         }
-        return super.preHandle(request, response, handler);
+        return true;
     }
 
     private String getHeader(HttpServletRequest request, String name) {
@@ -57,6 +57,5 @@ public class ContextHandlerInterceptor extends HandlerInterceptorAdapter {
     @Override
     public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler, Exception ex) throws Exception {
         BaseContextHandler.remove();
-        super.afterCompletion(request, response, handler, ex);
     }
 }

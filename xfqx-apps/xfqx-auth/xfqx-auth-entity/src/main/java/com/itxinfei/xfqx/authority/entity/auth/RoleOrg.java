@@ -5,9 +5,6 @@ import java.time.LocalDateTime;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.itxinfei.xfqx.base.entity.SuperEntity;
-
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -15,7 +12,7 @@ import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
 import lombok.experimental.Accessors;
-
+import io.swagger.v3.oas.annotations.media.Schema;
 /**
  * <p>
  * 实体类
@@ -30,7 +27,7 @@ import lombok.experimental.Accessors;
 @EqualsAndHashCode(callSuper = true)
 @Accessors(chain = true)
 @TableName("pd_auth_role_org")
-@ApiModel(value = "RoleOrg", description = "角色组织关系")
+@Schema(name = "RoleOrg", description = "角色组织关系")
 public class RoleOrg extends SuperEntity<Long> {
 
     private static final long serialVersionUID = 1L;
@@ -39,7 +36,7 @@ public class RoleOrg extends SuperEntity<Long> {
      * 角色ID
      * #pd_auth_role
      */
-    @ApiModelProperty(value = "角色ID")
+    @Schema(description = "角色ID")
     @TableField("role_id")
     private Long roleId;
 
@@ -47,7 +44,7 @@ public class RoleOrg extends SuperEntity<Long> {
      * 部门ID
      * #pd_core_org
      */
-    @ApiModelProperty(value = "部门ID")
+    @Schema(description = "部门ID")
     @TableField("org_id")
     private Long orgId;
 

@@ -1,6 +1,6 @@
 package com.itxinfei.xfqx.auth.utils;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -19,12 +19,12 @@ public class Token implements Serializable {
     /**
      * token
      */
-    @ApiModelProperty(value = "token")
+    @Schema(description = "token")
     private String token;
     /**
      * 有效时间：单位：秒
      */
-    @ApiModelProperty(value = "有效期")
+    @Schema(description = "有效期")
     private Integer expire;
 
 }

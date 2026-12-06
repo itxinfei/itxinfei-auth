@@ -3,13 +3,10 @@ package com.itxinfei.xfqx.authority.enumeration.common;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.itxinfei.xfqx.base.BaseEnum;
 
-import com.itxinfei.xfqx.base.BaseEnum;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-
+import io.swagger.v3.oas.annotations.media.Schema;
 /**
  * <p>
  * 实体注释中生成的类型枚举
@@ -20,7 +17,7 @@ import lombok.NoArgsConstructor;
 @Getter
 @AllArgsConstructor
 @NoArgsConstructor
-@ApiModel(value = "LogType", description = "日志类型-枚举")
+@Schema(name = "LogType", description = "日志类型-枚举")
 @JsonFormat(shape = JsonFormat.Shape.OBJECT)
 public enum LogType implements BaseEnum {
 
@@ -34,7 +31,7 @@ public enum LogType implements BaseEnum {
     EX("异常"),
     ;
 
-    @ApiModelProperty(value = "描述")
+    @Schema(description = "描述")
     private String desc;
 
 
@@ -63,7 +60,7 @@ public enum LogType implements BaseEnum {
     }
 
     @Override
-    @ApiModelProperty(value = "编码", allowableValues = "OPT,EX", example = "OPT")
+    @Schema(description = "编码", allowableValues = "OPT,EX", example = "OPT")
     public String getCode() {
         return this.name();
     }

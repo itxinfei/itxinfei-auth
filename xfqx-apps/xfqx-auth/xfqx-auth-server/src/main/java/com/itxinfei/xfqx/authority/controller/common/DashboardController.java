@@ -7,13 +7,13 @@ import com.itxinfei.xfqx.base.R;
 import com.itxinfei.xfqx.base.id.IdGenerate;
 import com.itxinfei.xfqx.user.annotation.LoginUser;
 import com.itxinfei.xfqx.user.model.SysUser;
-import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
-import springfox.documentation.annotations.ApiIgnore;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
 /**
  * 前端控制器
  * 首页
@@ -21,7 +21,7 @@ import springfox.documentation.annotations.ApiIgnore;
 @Slf4j
 @Validated
 @RestController
-@Api(value = "dashboard", tags = "首页")
+@Tag(name = "首页")
 public class DashboardController extends BaseController {
     @Autowired
     private LoginLogService loginLogService;
@@ -31,7 +31,7 @@ public class DashboardController extends BaseController {
      * 最近10天访问记录
      */
     @GetMapping("/dashboard/visit")
-    public R<Map<String, Object>> index(@ApiIgnore @LoginUser SysUser user) {
+    public R<Map<String, Object>> index(@Parameter(hidden = true) @LoginUser SysUser user) {
         Map<String, Object> data = new HashMap<>();
         // 获取系统访问记录
         data.put("totalVisitCount", loginLogService.findTotalVisitCount());

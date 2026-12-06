@@ -1,6 +1,6 @@
 package com.itxinfei.xfqx.authority.biz.service.common.impl;
 import cn.hutool.core.util.StrUtil;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import com.itxinfei.xfqx.authority.biz.dao.common.LoginLogMapper;
 import com.itxinfei.xfqx.authority.biz.service.auth.UserService;
 import com.itxinfei.xfqx.authority.entity.auth.User;

@@ -1,5 +1,5 @@
 package com.itxinfei.xfqx.authority.biz.service.auth;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.baomidou.mybatisplus.spring.service.IService;
 import com.itxinfei.xfqx.authority.dto.auth.RoleAuthoritySaveDTO;
 import com.itxinfei.xfqx.authority.dto.auth.UserRoleSaveDTO;
 import com.itxinfei.xfqx.authority.entity.auth.RoleAuthority;

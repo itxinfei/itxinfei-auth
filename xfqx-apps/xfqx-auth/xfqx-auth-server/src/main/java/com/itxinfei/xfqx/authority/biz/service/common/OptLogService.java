@@ -1,5 +1,5 @@
 package com.itxinfei.xfqx.authority.biz.service.common;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.baomidou.mybatisplus.spring.service.IService;
 import com.itxinfei.xfqx.authority.entity.common.OptLog;
 import com.itxinfei.xfqx.log.entity.OptLogDTO;
 /**

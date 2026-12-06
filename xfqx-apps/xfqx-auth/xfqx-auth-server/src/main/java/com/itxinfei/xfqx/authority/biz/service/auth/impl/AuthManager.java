@@ -1,7 +1,7 @@
 package com.itxinfei.xfqx.authority.biz.service.auth.impl;
 
 import cn.hutool.core.util.StrUtil;
-import cn.hutool.extra.servlet.ServletUtil;
+import cn.hutool.extra.servlet.JakartaServletUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.itxinfei.xfqx.auth.server.utils.JwtTokenServerUtils;
 import com.itxinfei.xfqx.auth.utils.JwtUserInfo;
@@ -26,16 +26,16 @@ import com.itxinfei.xfqx.utils.PasswordUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
 import java.util.stream.Collectors;
-
 /**
  * 认证管理器
  */
 @Service
 @Slf4j
 public class AuthManager {
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(AuthManager.class);
     @Autowired
     private AuthorityProperties authorityProperties;
     @Autowired
@@ -69,7 +69,7 @@ public class AuthManager {
 
         //登录成功后由服务端落库登录日志（账号取自已认证用户，杜绝前端伪造/匿名写入）
         String ua = StrUtil.sub(request.getHeader("user-agent"), 0, 500);
-        String ip = ServletUtil.getClientIP(request);
+        String ip = JakartaServletUtil.getClientIP(request);
         String location = AddressUtil.getRegion(ip);
         userService.updateLoginTime(user.getAccount());
         loginLogService.save(user.getAccount(), ua, ip, location, "登陆成功");

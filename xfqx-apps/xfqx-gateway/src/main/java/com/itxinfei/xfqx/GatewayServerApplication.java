@@ -4,19 +4,21 @@ import com.itxinfei.xfqx.auth.client.EnableAuthClient;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
-import org.springframework.cloud.netflix.zuul.EnableZuulProxy;
 import org.springframework.cloud.openfeign.EnableFeignClients;
 
 /**
+ * 网关服务启动类（Spring Cloud Gateway / WebFlux）。
+ * <p>Spring Cloud 2025 已彻底移除 Netflix Zuul，原 {@code @EnableZuulProxy} 由
+ * {@code spring-cloud-starter-gateway-server-webflux} 的路由能力取代。</p>
+ *
  * @author Administrator
  */
 @SpringBootApplication
 @EnableDiscoveryClient
 @EnableFeignClients({"com.itxinfei.xfqx"})
-@EnableZuulProxy//开启网关代理
-@EnableAuthClient//开启授权客户端，开启后就可以使用xfqx-tools-jwt提供的工具类进行jwt token解析了
-public class ZuulServerApplication {
+@EnableAuthClient
+public class GatewayServerApplication {
     public static void main(String[] args) {
-        SpringApplication.run(ZuulServerApplication.class,args);
+        SpringApplication.run(GatewayServerApplication.class, args);
     }
 }

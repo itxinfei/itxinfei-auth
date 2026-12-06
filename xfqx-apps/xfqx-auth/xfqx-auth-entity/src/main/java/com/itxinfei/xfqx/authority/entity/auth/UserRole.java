@@ -2,15 +2,10 @@ package com.itxinfei.xfqx.authority.entity.auth;
 
 import java.time.LocalDateTime;
 
-import javax.validation.constraints.NotNull;
-
+import jakarta.validation.constraints.NotNull;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.itxinfei.xfqx.base.entity.SuperEntity;
-
-import com.itxinfei.xfqx.base.entity.SuperEntity;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -18,7 +13,7 @@ import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
 import lombok.experimental.Accessors;
-
+import io.swagger.v3.oas.annotations.media.Schema;
 /**
  * <p>
  * 实体类
@@ -34,7 +29,7 @@ import lombok.experimental.Accessors;
 @EqualsAndHashCode(callSuper = true)
 @Accessors(chain = true)
 @TableName("pd_auth_user_role")
-@ApiModel(value = "UserRole", description = "角色分配")
+@Schema(name = "UserRole", description = "角色分配")
 public class UserRole extends SuperEntity<Long> {
 
     private static final long serialVersionUID = 1L;
@@ -43,7 +38,7 @@ public class UserRole extends SuperEntity<Long> {
      * 角色ID
      * #pd_auth_role
      */
-    @ApiModelProperty(value = "角色ID")
+    @Schema(description = "角色ID")
     @NotNull(message = "角色ID不能为空")
     @TableField("role_id")
     private Long roleId;
@@ -52,7 +47,7 @@ public class UserRole extends SuperEntity<Long> {
      * 用户ID
      * #c_core_accou
      */
-    @ApiModelProperty(value = "用户ID")
+    @Schema(description = "用户ID")
     @NotNull(message = "用户ID不能为空")
     @TableField("user_id")
     private Long userId;

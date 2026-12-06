@@ -5,7 +5,7 @@ import com.itxinfei.xfqx.user.feign.UserQuery;
 import com.itxinfei.xfqx.user.feign.UserResolveApi;
 import com.itxinfei.xfqx.user.model.SysUser;
 
-import feign.hystrix.FallbackFactory;
+import org.springframework.cloud.openfeign.FallbackFactory;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 

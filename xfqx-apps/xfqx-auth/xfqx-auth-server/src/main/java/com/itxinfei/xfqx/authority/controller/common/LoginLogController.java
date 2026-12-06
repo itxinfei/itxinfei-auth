@@ -7,15 +7,17 @@ import com.itxinfei.xfqx.base.R;
 import com.itxinfei.xfqx.database.mybatis.conditions.Wraps;
 import com.itxinfei.xfqx.database.mybatis.conditions.query.LbqWrapper;
 import com.itxinfei.xfqx.log.annotation.SysLog;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiImplicitParam;
-import io.swagger.annotations.ApiImplicitParams;
-import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.Parameters;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.tags.Tag;
 /**
  * 前端控制器
  * 登录日志
@@ -24,17 +26,17 @@ import java.util.List;
 @Validated
 @RestController
 @RequestMapping("/loginLog")
-@Api(value = "LoginLog", tags = "登录日志")
+@Tag(name = "登录日志")
 public class LoginLogController extends BaseController {
     @Autowired
     private LoginLogService loginLogService;
     /**
      * 分页查询登录日志
      */
-    @ApiOperation(value = "分页查询登录日志", notes = "分页查询登录日志")
-    @ApiImplicitParams({
-            @ApiImplicitParam(name = "current", value = "当前页", dataType = "long", paramType = "query", defaultValue = "1"),
-            @ApiImplicitParam(name = "size", value = "每页显示几条", dataType = "long", paramType = "query", defaultValue = "10"),
+    @Operation(summary = "分页查询登录日志", description = "分页查询登录日志")
+    @Parameters({
+            @Parameter(name = "current", description = "当前页", in = ParameterIn.QUERY, schema = @Schema(defaultValue = "1")),
+            @Parameter(name = "size", description = "每页显示几条", in = ParameterIn.QUERY, schema = @Schema(defaultValue = "10")),
     })
     @GetMapping("/page")
     public R<IPage<LoginLog>> page(LoginLog data) {
@@ -55,7 +57,7 @@ public class LoginLogController extends BaseController {
     /**
      * 查询登录日志
      */
-    @ApiOperation(value = "查询登录日志", notes = "查询登录日志")
+    @Operation(summary = "查询登录日志", description = "查询登录日志")
     @GetMapping("/{id}")
     public R<LoginLog> get(@PathVariable Long id) {
         return this.success(this.loginLogService.getById(id));
@@ -64,7 +66,7 @@ public class LoginLogController extends BaseController {
     /**
      * 删除登录日志
      */
-    @ApiOperation(value = "删除日志", notes = "根据id物理删除登录日志")
+    @Operation(summary = "删除日志", description = "根据id物理删除登录日志")
     @DeleteMapping
     @SysLog("删除登录日志")
     public R<Boolean> delete(@RequestParam("ids[]") List<Long> ids) {

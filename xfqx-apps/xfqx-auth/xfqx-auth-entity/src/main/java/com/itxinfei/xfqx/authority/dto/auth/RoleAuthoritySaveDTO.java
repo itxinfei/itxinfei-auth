@@ -3,10 +3,7 @@ package com.itxinfei.xfqx.authority.dto.auth;
 import java.io.Serializable;
 import java.util.List;
 
-import javax.validation.constraints.NotNull;
-
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -14,7 +11,7 @@ import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
 import lombok.experimental.Accessors;
-
+import io.swagger.v3.oas.annotations.media.Schema;
 /**
  * <p>
  * 实体类
@@ -29,7 +26,7 @@ import lombok.experimental.Accessors;
 @ToString(callSuper = true)
 @EqualsAndHashCode(callSuper = false)
 @Builder
-@ApiModel(value = "RoleAuthoritySaveDTO", description = "角色的资源")
+@Schema(name = "RoleAuthoritySaveDTO", description = "角色的资源")
 public class RoleAuthoritySaveDTO implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -38,7 +35,7 @@ public class RoleAuthoritySaveDTO implements Serializable {
      * 菜单ID
      * #pd_auth_menu
      */
-    @ApiModelProperty(value = "资源ID")
+    @Schema(description = "资源ID")
     private List<Long> menuIdList;
 
     /**
@@ -51,7 +48,7 @@ public class RoleAuthoritySaveDTO implements Serializable {
      * 角色id
      * #pd_auth_role
      */
-    @ApiModelProperty(value = "角色id")
+    @Schema(description = "角色id")
     @NotNull(message = "角色id不能为空")
     private Long roleId;
 

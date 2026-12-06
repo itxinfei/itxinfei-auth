@@ -1,4 +1,4 @@
-package com.itxinfei.xfqx.zuul.api;
+package com.itxinfei.xfqx.gateway.api;
 
 import com.itxinfei.xfqx.authority.dto.auth.ResourceQueryDTO;
 import com.itxinfei.xfqx.authority.entity.auth.Resource;

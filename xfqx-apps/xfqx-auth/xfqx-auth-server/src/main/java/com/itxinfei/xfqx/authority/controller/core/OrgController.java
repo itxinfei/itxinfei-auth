@@ -14,10 +14,6 @@ import com.itxinfei.xfqx.dozer.DozerUtils;
 import com.itxinfei.xfqx.log.annotation.SysLog;
 import com.itxinfei.xfqx.utils.BizAssert;
 import com.itxinfei.xfqx.utils.TreeUtil;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiImplicitParam;
-import io.swagger.annotations.ApiImplicitParams;
-import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,6 +22,12 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import static com.itxinfei.xfqx.utils.StrPool.DEF_PARENT_ID;
 import static com.itxinfei.xfqx.utils.StrPool.DEF_ROOT_PATH;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.Parameters;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.tags.Tag;
 /**
  * 前端控制器
  * 组织
@@ -33,7 +35,7 @@ import static com.itxinfei.xfqx.utils.StrPool.DEF_ROOT_PATH;
 @Slf4j
 @RestController
 @RequestMapping("/org")
-@Api(value = "Org", tags = "组织")
+@Tag(name = "组织")
 public class OrgController extends BaseController {
     @Autowired
     private OrgService orgService;
@@ -42,10 +44,10 @@ public class OrgController extends BaseController {
     /**
      * 分页查询组织
      */
-    @ApiOperation(value = "分页查询组织", notes = "分页查询组织")
-    @ApiImplicitParams({
-            @ApiImplicitParam(name = "current", value = "当前页", dataType = "long", paramType = "query", defaultValue = "1"),
-            @ApiImplicitParam(name = "size", value = "每页显示几条", dataType = "long", paramType = "query", defaultValue = "10"),
+    @Operation(summary = "分页查询组织", description = "分页查询组织")
+    @Parameters({
+            @Parameter(name = "current", description = "当前页", in = ParameterIn.QUERY, schema = @Schema(defaultValue = "1")),
+            @Parameter(name = "size", description = "每页显示几条", in = ParameterIn.QUERY, schema = @Schema(defaultValue = "10")),
     })
     @GetMapping("/page")
     @SysLog("分页查询组织")
@@ -60,7 +62,7 @@ public class OrgController extends BaseController {
     /**
      * 查询组织
      */
-    @ApiOperation(value = "查询组织", notes = "查询组织")
+    @Operation(summary = "查询组织", description = "查询组织")
     @GetMapping("/{id}")
     @SysLog("查询组织")
     public R<Org> get(@PathVariable Long id) {
@@ -70,7 +72,7 @@ public class OrgController extends BaseController {
     /**
      * 新增组织
      */
-    @ApiOperation(value = "新增组织", notes = "新增组织不为空的字段")
+    @Operation(summary = "新增组织", description = "新增组织不为空的字段")
     @PostMapping
     @SysLog("新增组织")
     public R<Org> save(@RequestBody @Validated OrgSaveDTO data) {
@@ -91,7 +93,7 @@ public class OrgController extends BaseController {
     /**
      * 修改组织
      */
-    @ApiOperation(value = "修改组织", notes = "修改组织不为空的字段")
+    @Operation(summary = "修改组织", description = "修改组织不为空的字段")
     @PutMapping
     @SysLog("修改组织")
     public R<Org> update(@RequestBody @Validated(SuperEntity.Update.class) OrgUpdateDTO data) {
@@ -103,7 +105,7 @@ public class OrgController extends BaseController {
     /**
      * 删除组织
      */
-    @ApiOperation(value = "删除组织", notes = "根据id物理删除组织")
+    @Operation(summary = "删除组织", description = "根据id物理删除组织")
     @SysLog("删除组织")
     @DeleteMapping
     public R<Boolean> delete(@RequestParam("ids[]") List<Long> ids) {
@@ -114,7 +116,7 @@ public class OrgController extends BaseController {
     /**
      * 查询系统所有的组织树
      */
-    @ApiOperation(value = "查询系统所有的组织树", notes = "查询系统所有的组织树")
+    @Operation(summary = "查询系统所有的组织树", description = "查询系统所有的组织树")
     @GetMapping("/tree")
     @SysLog("查询系统所有的组织树")
     public R<List<OrgTreeDTO>> tree(@RequestParam(value = "name", required = false) String name,

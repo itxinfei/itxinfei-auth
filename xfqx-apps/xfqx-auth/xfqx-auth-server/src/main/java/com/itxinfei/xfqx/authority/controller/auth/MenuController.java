@@ -21,14 +21,6 @@ import com.itxinfei.xfqx.database.mybatis.conditions.query.LbqWrapper;
 import com.itxinfei.xfqx.dozer.DozerUtils;
 import com.itxinfei.xfqx.log.annotation.SysLog;
 import com.itxinfei.xfqx.utils.TreeUtil;
-
-import com.itxinfei.xfqx.database.mybatis.conditions.Wraps;
-import com.itxinfei.xfqx.database.mybatis.conditions.query.LbqWrapper;
-import com.itxinfei.xfqx.log.annotation.SysLog;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiImplicitParam;
-import io.swagger.annotations.ApiImplicitParams;
-import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
@@ -41,9 +33,13 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-
-import javax.servlet.http.HttpServletRequest;
-
+import jakarta.servlet.http.HttpServletRequest;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.Parameters;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.tags.Tag;
 /**
  * 前端控制器
  * 菜单
@@ -52,7 +48,7 @@ import javax.servlet.http.HttpServletRequest;
 @Validated
 @RestController
 @RequestMapping("/menu")
-@Api(value = "Menu", tags = "菜单")
+@Tag(name = "菜单")
 public class MenuController extends BaseController {
     @Autowired
     private MenuService menuService;
@@ -61,10 +57,10 @@ public class MenuController extends BaseController {
     /**
      * 分页查询菜单
      */
-    @ApiOperation(value = "分页查询菜单", notes = "分页查询菜单")
-    @ApiImplicitParams({
-            @ApiImplicitParam(name = "current", value = "当前页", dataType = "long", paramType = "query", defaultValue = "1"),
-            @ApiImplicitParam(name = "size", value = "每页显示几条", dataType = "long", paramType = "query", defaultValue = "10"),
+    @Operation(summary = "分页查询菜单", description = "分页查询菜单")
+    @Parameters({
+            @Parameter(name = "current", description = "当前页", in = ParameterIn.QUERY, schema = @Schema(defaultValue = "1")),
+            @Parameter(name = "size", description = "每页显示几条", in = ParameterIn.QUERY, schema = @Schema(defaultValue = "10")),
     })
     @GetMapping("/page")
     @SysLog("分页查询菜单")
@@ -79,7 +75,7 @@ public class MenuController extends BaseController {
     /**
      * 查询菜单
      */
-    @ApiOperation(value = "查询菜单", notes = "查询菜单")
+    @Operation(summary = "查询菜单", description = "查询菜单")
     @GetMapping("/{id}")
     @SysLog("查询菜单")
     public R<Menu> get(@PathVariable Long id) {
@@ -89,7 +85,7 @@ public class MenuController extends BaseController {
     /**
      * 新增菜单
      */
-    @ApiOperation(value = "新增菜单", notes = "新增菜单不为空的字段")
+    @Operation(summary = "新增菜单", description = "新增菜单不为空的字段")
     @PostMapping
     @SysLog("新增菜单")
     public R<Menu> save(@RequestBody @Validated MenuSaveDTO data) {
@@ -101,7 +97,7 @@ public class MenuController extends BaseController {
     /**
      * 修改菜单
      */
-    @ApiOperation(value = "修改菜单", notes = "修改菜单不为空的字段")
+    @Operation(summary = "修改菜单", description = "修改菜单不为空的字段")
     @PutMapping
     @SysLog("修改菜单")
     public R<Menu> update(@RequestBody @Validated(SuperEntity.Update.class) MenuUpdateDTO data) {
@@ -113,7 +109,7 @@ public class MenuController extends BaseController {
     /**
      * 删除菜单
      */
-    @ApiOperation(value = "删除菜单", notes = "根据id物理删除菜单")
+    @Operation(summary = "删除菜单", description = "根据id物理删除菜单")
     @DeleteMapping
     @SysLog("删除菜单")
     public R<Boolean> delete(@RequestParam("ids[]") List<Long> ids) {
@@ -126,11 +122,11 @@ public class MenuController extends BaseController {
      * @param group  菜单分组
      * @param userId 指定用户id
      */
-    @ApiImplicitParams({
-            @ApiImplicitParam(name = "group", value = "菜单组", dataType = "string", paramType = "query"),
-            @ApiImplicitParam(name = "userId", value = "用户id", dataType = "long", paramType = "query"),
+    @Parameters({
+            @Parameter(name = "group", description = "菜单组", in = ParameterIn.QUERY),
+            @Parameter(name = "userId", description = "用户id", in = ParameterIn.QUERY),
     })
-    @ApiOperation(value = "查询用户可用的所有菜单", notes = "查询用户可用的所有菜单")
+    @Operation(summary = "查询用户可用的所有菜单", description = "查询用户可用的所有菜单")
     @GetMapping
     @Deprecated
     public R<List<MenuTreeDTO>> myMenus(@RequestParam(value = "group", required = false) String group,
@@ -172,11 +168,11 @@ public class MenuController extends BaseController {
      * @param group
      * @param userId
      */
-    @ApiImplicitParams({
-            @ApiImplicitParam(name = "group", value = "菜单组", dataType = "string", paramType = "query"),
-            @ApiImplicitParam(name = "userId", value = "用户id", dataType = "long", paramType = "query"),
+    @Parameters({
+            @Parameter(name = "group", description = "菜单组", in = ParameterIn.QUERY),
+            @Parameter(name = "userId", description = "用户id", in = ParameterIn.QUERY),
     })
-    @ApiOperation(value = "查询用户可用的所有菜单路由树", notes = "查询用户可用的所有菜单路由树")
+    @Operation(summary = "查询用户可用的所有菜单路由树", description = "查询用户可用的所有菜单路由树")
     @GetMapping("/router")
     public R<List<VueRouter>> myRouter(@RequestParam(value = "group", required = false) String group,
                                        @RequestParam(value = "userId", required = false) Long userId, HttpServletRequest request) {
@@ -193,7 +189,7 @@ public class MenuController extends BaseController {
         return success(TreeUtil.build(treeList));
     }
 
-    @ApiOperation(value = "查询超管菜单路由树", notes = "查询超管菜单路由树")
+    @Operation(summary = "查询超管菜单路由树", description = "查询超管菜单路由树")
     @GetMapping("/admin/router")
     public R<List<VueRouter>> adminRouter() {
         return success(buildSuperAdminRouter());
@@ -202,7 +198,7 @@ public class MenuController extends BaseController {
     /**
      * 查询系统中所有的的菜单树结构， 不用缓存，因为该接口很少会使用，就算使用，也会管理员维护菜单时使用
      */
-    @ApiOperation(value = "查询系统所有的菜单", notes = "查询系统所有的菜单")
+    @Operation(summary = "查询系统所有的菜单", description = "查询系统所有的菜单")
     @GetMapping("/tree")
     @SysLog("查询系统所有的菜单")
     public R<List<MenuTreeDTO>> allTree() {

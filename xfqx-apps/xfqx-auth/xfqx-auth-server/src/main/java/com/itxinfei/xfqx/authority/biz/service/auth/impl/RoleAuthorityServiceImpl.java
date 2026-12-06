@@ -3,7 +3,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.stream.Collectors;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import com.itxinfei.xfqx.authority.biz.service.auth.ResourceService;
 import com.itxinfei.xfqx.authority.dto.auth.RoleAuthoritySaveDTO;
 import com.itxinfei.xfqx.authority.dto.auth.UserRoleSaveDTO;
@@ -27,6 +27,7 @@ import org.springframework.stereotype.Service;
 @Slf4j
 @Service
 public class RoleAuthorityServiceImpl extends ServiceImpl<RoleAuthorityMapper, RoleAuthority> implements RoleAuthorityService {
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(RoleAuthorityServiceImpl.class);
     @Autowired
     private UserRoleService userRoleService;
     @Autowired

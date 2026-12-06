@@ -1,5 +1,5 @@
 package com.itxinfei.xfqx.authority.biz.service.auth.impl;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import com.itxinfei.xfqx.authority.biz.dao.auth.UserRoleMapper;
 import com.itxinfei.xfqx.authority.entity.auth.UserRole;
 import com.itxinfei.xfqx.authority.biz.service.auth.UserRoleService;

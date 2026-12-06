@@ -3,8 +3,8 @@ package com.itxinfei.xfqx.xss.wrapper;
 import com.itxinfei.xfqx.xss.utils.XssUtils;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletRequestWrapper;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequestWrapper;
 import java.util.List;
 import java.util.Map;
 

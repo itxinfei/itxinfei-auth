@@ -17,7 +17,7 @@
     <dependencies>
         <dependency>
             <groupId>com.github.dozermapper</groupId>
-            <artifactId>dozer-spring-boot-starter</artifactId>
+            <artifactId>dozer-core</artifactId>
         </dependency>
         <!-- 必须有这个jar 才能提示 -->
         <dependency>

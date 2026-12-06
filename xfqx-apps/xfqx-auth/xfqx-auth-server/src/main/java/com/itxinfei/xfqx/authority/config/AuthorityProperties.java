@@ -17,4 +17,12 @@ public class AuthorityProperties {
      * 密码最大错误次数，超过则锁定账户，需管理员重置
      */
     private int maxPasswordErrorNum = 5;
+
+    public int getMaxPasswordErrorNum() {
+        return maxPasswordErrorNum;
+    }
+
+    public void setMaxPasswordErrorNum(int maxPasswordErrorNum) {
+        this.maxPasswordErrorNum = maxPasswordErrorNum;
+    }
 }

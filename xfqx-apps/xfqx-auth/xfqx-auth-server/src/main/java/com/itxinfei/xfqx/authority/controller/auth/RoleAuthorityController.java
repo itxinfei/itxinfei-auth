@@ -7,10 +7,6 @@ import com.itxinfei.xfqx.base.R;
 import com.itxinfei.xfqx.database.mybatis.conditions.Wraps;
 import com.itxinfei.xfqx.dozer.DozerUtils;
 import com.itxinfei.xfqx.log.annotation.SysLog;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiImplicitParam;
-import io.swagger.annotations.ApiImplicitParams;
-import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
@@ -18,6 +14,12 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.Parameters;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.tags.Tag;
 /**
  * 前端控制器
  * 角色的资源
@@ -26,17 +28,17 @@ import org.springframework.web.bind.annotation.RestController;
 @Validated
 @RestController
 @RequestMapping("/roleAuthority")
-@Api(value = "RoleAuthority", tags = "角色的资源")
+@Tag(name = "角色的资源")
 public class RoleAuthorityController extends BaseController {
     @Autowired
     private RoleAuthorityService roleAuthorityService;
     /**
      * 查询指定角色关联的菜单和资源
      */
-    @ApiOperation(value = "查询指定角色关联的菜单和资源", notes = "查询指定角色关联的菜单和资源")
-    @ApiImplicitParams({
-            @ApiImplicitParam(name = "current", value = "当前页", dataType = "long", paramType = "query", defaultValue = "1"),
-            @ApiImplicitParam(name = "size", value = "每页显示几条", dataType = "long", paramType = "query", defaultValue = "10"),
+    @Operation(summary = "查询指定角色关联的菜单和资源", description = "查询指定角色关联的菜单和资源")
+    @Parameters({
+            @Parameter(name = "current", description = "当前页", in = ParameterIn.QUERY, schema = @Schema(defaultValue = "1")),
+            @Parameter(name = "size", description = "每页显示几条", in = ParameterIn.QUERY, schema = @Schema(defaultValue = "10")),
     })
     @GetMapping("/{roleId}")
     @SysLog("查询指定角色关联的菜单和资源")

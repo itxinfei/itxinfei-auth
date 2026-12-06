@@ -1,6 +1,6 @@
 package com.itxinfei.xfqx.authority.biz.service.core;
 import java.util.List;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.baomidou.mybatisplus.spring.service.IService;
 import com.itxinfei.xfqx.authority.entity.core.Org;
 /**
  * 业务接口

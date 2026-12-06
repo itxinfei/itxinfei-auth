@@ -1,5 +1,5 @@
 package com.itxinfei.xfqx.authority.biz.service.common.impl;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import com.itxinfei.xfqx.authority.biz.dao.common.OptLogMapper;
 import com.itxinfei.xfqx.authority.entity.common.OptLog;
 import com.itxinfei.xfqx.dozer.DozerUtils;

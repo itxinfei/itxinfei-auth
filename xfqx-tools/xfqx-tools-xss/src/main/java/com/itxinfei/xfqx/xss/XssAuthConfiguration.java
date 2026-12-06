@@ -7,7 +7,8 @@ import java.util.StringJoiner;
 import com.itxinfei.xfqx.xss.converter.XssStringJsonDeserializer;
 import com.itxinfei.xfqx.xss.filter.XssFilter;
 
-import org.springframework.boot.autoconfigure.jackson.Jackson2ObjectMapperBuilderCustomizer;
+import com.fasterxml.jackson.databind.Module;
+import com.fasterxml.jackson.databind.module.SimpleModule;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 
@@ -22,9 +23,10 @@ public class XssAuthConfiguration {
      * @return
      */
     @Bean
-    public Jackson2ObjectMapperBuilderCustomizer jackson2ObjectMapperBuilderCustomizer2() {
-        return builder -> builder
-                .deserializerByType(String.class, new XssStringJsonDeserializer());
+    public Module xssStringJsonModule() {
+        SimpleModule module = new SimpleModule("xfqx-xss");
+        module.addDeserializer(String.class, new XssStringJsonDeserializer());
+        return module;
     }
 
 

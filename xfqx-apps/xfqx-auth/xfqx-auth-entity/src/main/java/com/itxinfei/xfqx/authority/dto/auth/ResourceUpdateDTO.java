@@ -2,13 +2,9 @@ package com.itxinfei.xfqx.authority.dto.auth;
 
 import java.io.Serializable;
 
-import javax.validation.constraints.NotEmpty;
-import javax.validation.constraints.NotNull;
-
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
 import com.itxinfei.xfqx.base.entity.SuperEntity;
-
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -17,7 +13,7 @@ import lombok.NoArgsConstructor;
 import lombok.ToString;
 import lombok.experimental.Accessors;
 import org.hibernate.validator.constraints.Length;
-
+import io.swagger.v3.oas.annotations.media.Schema;
 /**
  * <p>
  * 实体类
@@ -31,18 +27,18 @@ import org.hibernate.validator.constraints.Length;
 @ToString(callSuper = true)
 @EqualsAndHashCode(callSuper = false)
 @Builder
-@ApiModel(value = "ResourceUpdateDTO", description = "资源")
+@Schema(name = "ResourceUpdateDTO", description = "资源")
 public class ResourceUpdateDTO implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    @ApiModelProperty(value = "主键")
+    @Schema(description = "主键")
     @NotNull(message = "id不能为空", groups = SuperEntity.Update.class)
     private Long id;
     /**
      * 接口名称
      */
-    @ApiModelProperty(value = "接口名称")
+    @Schema(description = "接口名称")
     @NotEmpty(message = "接口名称不能为空")
     @Length(max = 255, message = "接口名称长度不能超过255")
     private String name;
@@ -50,12 +46,12 @@ public class ResourceUpdateDTO implements Serializable {
      * 菜单ID
      * #pd_auth_menu
      */
-    @ApiModelProperty(value = "菜单ID")
+    @Schema(description = "菜单ID")
     private Long menuId;
     /**
      * 接口描述
      */
-    @ApiModelProperty(value = "接口描述")
+    @Schema(description = "接口描述")
     @Length(max = 255, message = "接口描述长度不能超过255")
     private String describe;
 

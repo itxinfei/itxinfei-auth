@@ -2,15 +2,12 @@ package com.itxinfei.xfqx.authority.entity.auth;
 
 import java.time.LocalDateTime;
 
-import javax.validation.constraints.NotEmpty;
-import javax.validation.constraints.NotNull;
-
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.itxinfei.xfqx.base.entity.Entity;
 //import com.itxinfei.xfqx.database.mybatis.auth.DataScopeType;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -19,9 +16,8 @@ import lombok.NoArgsConstructor;
 import lombok.ToString;
 import lombok.experimental.Accessors;
 import org.hibernate.validator.constraints.Length;
-
 import static com.baomidou.mybatisplus.annotation.SqlCondition.LIKE;
-
+import io.swagger.v3.oas.annotations.media.Schema;
 /**
  * <p>
  * 实体类
@@ -36,7 +32,7 @@ import static com.baomidou.mybatisplus.annotation.SqlCondition.LIKE;
 @EqualsAndHashCode(callSuper = true)
 @Accessors(chain = true)
 @TableName("pd_auth_role")
-@ApiModel(value = "Role", description = "角色")
+@Schema(name = "Role", description = "角色")
 public class Role extends Entity<Long> {
 
     private static final long serialVersionUID = 1L;
@@ -44,7 +40,7 @@ public class Role extends Entity<Long> {
     /**
      * 角色名称
      */
-    @ApiModelProperty(value = "角色名称")
+    @Schema(description = "角色名称")
     @NotEmpty(message = "角色名称不能为空")
     @Length(max = 30, message = "角色名称长度不能超过30")
     @TableField(value = "name", condition = LIKE)
@@ -53,7 +49,7 @@ public class Role extends Entity<Long> {
     /**
      * 角色编码
      */
-    @ApiModelProperty(value = "角色编码")
+    @Schema(description = "角色编码")
     @Length(max = 20, message = "角色编码长度不能超过20")
     @TableField(value = "code", condition = LIKE)
     private String code;
@@ -61,7 +57,7 @@ public class Role extends Entity<Long> {
     /**
      * 功能描述
      */
-    @ApiModelProperty(value = "功能描述")
+    @Schema(description = "功能描述")
     @Length(max = 100, message = "功能描述长度不能超过100")
     @TableField(value = "describe_", condition = LIKE)
     private String describe;
@@ -69,14 +65,14 @@ public class Role extends Entity<Long> {
     /**
      * 状态
      */
-    @ApiModelProperty(value = "状态")
+    @Schema(description = "状态")
     @TableField("status")
     private Boolean status;
 
     /**
      * 是否内置角色
      */
-    @ApiModelProperty(value = "是否内置角色")
+    @Schema(description = "是否内置角色")
     @TableField("readonly")
     private Boolean readonly;
 
@@ -84,7 +80,7 @@ public class Role extends Entity<Long> {
      * 数据权限类型
      * #DataScopeType{ALL:1,全部;THIS_LEVEL:2,本级;THIS_LEVEL_CHILDREN:3,本级以及子级;CUSTOMIZE:4,自定义;SELF:5,个人;}
      */
-    /*@ApiModelProperty(value = "数据权限类型")
+    /*@Schema(description = "数据权限类型")
     @NotNull(message = "数据权限类型不能为空")
     @TableField("ds_type")
     private DataScopeType dsType;*/

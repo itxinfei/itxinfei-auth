@@ -2,7 +2,7 @@ package com.itxinfei.xfqx.authority.biz.service.auth.impl;
 import java.time.LocalDateTime;
 import java.util.List;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import com.itxinfei.xfqx.authority.biz.dao.auth.UserMapper;
 import com.itxinfei.xfqx.authority.biz.service.auth.UserRoleService;
 import com.itxinfei.xfqx.authority.biz.service.auth.UserService;

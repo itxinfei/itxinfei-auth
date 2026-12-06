@@ -8,10 +8,6 @@ import com.itxinfei.xfqx.base.R;
 import com.itxinfei.xfqx.database.mybatis.conditions.Wraps;
 import com.itxinfei.xfqx.database.mybatis.conditions.query.LbqWrapper;
 import com.itxinfei.xfqx.log.annotation.SysLog;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiImplicitParam;
-import io.swagger.annotations.ApiImplicitParams;
-import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
@@ -21,6 +17,12 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.Parameters;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.tags.Tag;
 /**
  * 前端控制器
  * 系统操作日志
@@ -29,18 +31,18 @@ import org.springframework.web.bind.annotation.RestController;
 @Validated
 @RestController
 @RequestMapping("/optLog")
-@Api(value = "OptLog", tags = "系统操作日志")
+@Tag(name = "系统操作日志")
 public class OptLogController extends BaseController {
     @Autowired
     private OptLogService optLogService;
     /**
      * 分页查询系统操作日志
      */
-    @ApiImplicitParams({
-            @ApiImplicitParam(name = "current", value = "当前页", dataType = "long", paramType = "query", defaultValue = "1"),
-            @ApiImplicitParam(name = "size", value = "每页显示几条", dataType = "long", paramType = "query", defaultValue = "10"),
+    @Parameters({
+            @Parameter(name = "current", description = "当前页", in = ParameterIn.QUERY, schema = @Schema(defaultValue = "1")),
+            @Parameter(name = "size", description = "每页显示几条", in = ParameterIn.QUERY, schema = @Schema(defaultValue = "10")),
     })
-    @ApiOperation(value = "分页查询系统操作日志", notes = "分页查询系统操作日志")
+    @Operation(summary = "分页查询系统操作日志", description = "分页查询系统操作日志")
     @GetMapping("/page")
     public R<IPage<OptLog>> page(OptLog data) {
         IPage<OptLog> page = getPage();
@@ -56,7 +58,7 @@ public class OptLogController extends BaseController {
     /**
      * 查询系统操作日志
      */
-    @ApiOperation(value = "查询系统操作日志", notes = "查询系统操作日志")
+    @Operation(summary = "查询系统操作日志", description = "查询系统操作日志")
     @GetMapping("/{id}")
     public R<OptLog> get(@PathVariable Long id) {
         return success(optLogService.getById(id));
@@ -65,7 +67,7 @@ public class OptLogController extends BaseController {
     /**
      * 删除系统操作日志
      */
-    @ApiOperation(value = "删除系统操作日志", notes = "根据id物理删除系统操作日志")
+    @Operation(summary = "删除系统操作日志", description = "根据id物理删除系统操作日志")
     @DeleteMapping
     @SysLog("删除系统操作日志")
     public R<Boolean> delete(@RequestParam("ids[]") List<Long> ids) {

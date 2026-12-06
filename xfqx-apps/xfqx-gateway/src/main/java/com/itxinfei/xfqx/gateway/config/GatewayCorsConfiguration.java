@@ -1,16 +1,19 @@
-package com.itxinfei.xfqx.zuul.config;
+package com.itxinfei.xfqx.gateway.config;
 
-import com.itxinfei.xfqx.common.config.BaseConfig;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
-import org.springframework.web.filter.CorsFilter;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.reactive.CorsWebFilter;
+import org.springframework.web.cors.reactive.UrlBasedCorsConfigurationSource;
+
 /**
- * 解决跨域问题的配置类
+ * 解决跨域问题的配置类（WebFlux 栈）。
+ * <p>网关改为 Spring Cloud Gateway 后不能再用 Servlet 的 CorsFilter，
+ * 这里改用 {@link CorsWebFilter}；同时不再继承 Servlet 栈的 BaseConfig。</p>
  */
 @Configuration
-public class ZuulConfiguration extends BaseConfig {
+public class GatewayCorsConfiguration {
 
     /**
      * 允许跨域访问的前端来源列表，逗号分隔。
@@ -20,23 +23,16 @@ public class ZuulConfiguration extends BaseConfig {
     private String allowedOrigins;
 
     @Bean
-    public CorsFilter corsFilter() {
-        final UrlBasedCorsConfigurationSource source =
-                new UrlBasedCorsConfigurationSource();
-        final org.springframework.web.cors.CorsConfiguration config =
-                new org.springframework.web.cors.CorsConfiguration();
-        // 允许cookies跨域
+    public CorsWebFilter corsWebFilter() {
+        CorsConfiguration config = new CorsConfiguration();
+        // 允许 cookies 跨域
         config.setAllowCredentials(true);
-        // 允许向该服务器提交请求的URI
-        String[] origins = allowedOrigins.split(",");
-        for (String origin : origins) {
+        // 允许向该服务器提交请求的 URI
+        for (String origin : allowedOrigins.split(",")) {
             config.addAllowedOrigin(origin.trim());
         }
-        // 允许访问的头信息
         config.addAllowedHeader("*");
-        // 预检请求的缓存时间（秒）
         config.setMaxAge(18000L);
-        // 允许提交请求的方法
         config.addAllowedMethod("OPTIONS");
         config.addAllowedMethod("HEAD");
         config.addAllowedMethod("GET");
@@ -44,7 +40,9 @@ public class ZuulConfiguration extends BaseConfig {
         config.addAllowedMethod("POST");
         config.addAllowedMethod("DELETE");
         config.addAllowedMethod("PATCH");
+
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", config);
-        return new CorsFilter(source);
+        return new CorsWebFilter(source);
     }
 }

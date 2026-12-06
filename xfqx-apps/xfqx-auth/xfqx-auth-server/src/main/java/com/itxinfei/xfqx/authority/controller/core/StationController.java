@@ -12,10 +12,6 @@ import com.itxinfei.xfqx.base.R;
 import com.itxinfei.xfqx.base.entity.SuperEntity;
 import com.itxinfei.xfqx.dozer.DozerUtils;
 import com.itxinfei.xfqx.log.annotation.SysLog;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiImplicitParam;
-import io.swagger.annotations.ApiImplicitParams;
-import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
@@ -28,6 +24,12 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.Parameters;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.tags.Tag;
 /**
  * 前端控制器
  * 岗位
@@ -35,7 +37,7 @@ import org.springframework.web.bind.annotation.RestController;
 @Slf4j
 @RestController
 @RequestMapping("/station")
-@Api(value = "Station", tags = "岗位")
+@Tag(name = "岗位")
 public class StationController extends BaseController {
     @Autowired
     private StationService stationService;
@@ -44,10 +46,10 @@ public class StationController extends BaseController {
     /**
      * 分页查询岗位
      */
-    @ApiOperation(value = "分页查询岗位", notes = "分页查询岗位")
-    @ApiImplicitParams({
-            @ApiImplicitParam(name = "current", value = "当前页", dataType = "long", paramType = "query", defaultValue = "1"),
-            @ApiImplicitParam(name = "size", value = "每页显示几条", dataType = "long", paramType = "query", defaultValue = "10"),
+    @Operation(summary = "分页查询岗位", description = "分页查询岗位")
+    @Parameters({
+            @Parameter(name = "current", description = "当前页", in = ParameterIn.QUERY, schema = @Schema(defaultValue = "1")),
+            @Parameter(name = "size", description = "每页显示几条", in = ParameterIn.QUERY, schema = @Schema(defaultValue = "10")),
     })
     @GetMapping("/page")
     @SysLog("分页查询岗位")
@@ -60,7 +62,7 @@ public class StationController extends BaseController {
     /**
      * 根据id查询岗位
      */
-    @ApiOperation(value = "查询岗位", notes = "查询岗位")
+    @Operation(summary = "查询岗位", description = "查询岗位")
     @GetMapping("/{id}")
     @SysLog("查询岗位")
     public R<Station> get(@PathVariable Long id) {
@@ -70,7 +72,7 @@ public class StationController extends BaseController {
     /**
      * 新增岗位
      */
-    @ApiOperation(value = "新增岗位", notes = "新增岗位不为空的字段")
+    @Operation(summary = "新增岗位", description = "新增岗位不为空的字段")
     @PostMapping
     @SysLog("新增岗位")
     public R<Station> save(@RequestBody @Validated StationSaveDTO data) {
@@ -82,7 +84,7 @@ public class StationController extends BaseController {
     /**
      * 修改岗位
      */
-    @ApiOperation(value = "修改岗位", notes = "修改岗位不为空的字段")
+    @Operation(summary = "修改岗位", description = "修改岗位不为空的字段")
     @PutMapping
     @SysLog("修改岗位")
     public R<Station> update(@RequestBody @Validated(SuperEntity.Update.class) StationUpdateDTO data) {
@@ -94,7 +96,7 @@ public class StationController extends BaseController {
     /**
      * 删除岗位
      */
-    @ApiOperation(value = "删除岗位", notes = "根据id物理删除岗位")
+    @Operation(summary = "删除岗位", description = "根据id物理删除岗位")
     @SysLog("删除岗位")
     @DeleteMapping
     public R<Boolean> delete(@RequestParam("ids[]") List<Long> ids) {

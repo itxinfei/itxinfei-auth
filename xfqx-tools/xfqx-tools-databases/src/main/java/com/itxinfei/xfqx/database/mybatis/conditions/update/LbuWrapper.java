@@ -17,7 +17,9 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * 修改构造器
+ * 修改构造器。
+ * <p>MyBatis-Plus 3.5.x：formatSql 改名为 formatParam，setSql 增加可变参数，新增 setIncrBy / setDecrBy，
+ * 且 entity 字段不再对子类可见，统一走 getEntity()。</p>
  */
 public class LbuWrapper<T> extends AbstractLambdaWrapper<T, LbuWrapper<T>>
         implements Update<LbuWrapper<T>, SFunction<T, ?>> {
@@ -45,9 +47,6 @@ public class LbuWrapper<T> extends AbstractLambdaWrapper<T, LbuWrapper<T>>
         this.sqlSet = new ArrayList<>();
     }
 
-    /**
-     * 不建议直接 new 该实例，使用 Wrappers.lambdaUpdate(...)
-     */
     private LbuWrapper(T entity, List<String> sqlSet, AtomicInteger paramNameSeq,
                        Map<String, Object> paramNameValuePairs, MergeSegments mergeSegments,
                        SharedString lastSql, SharedString sqlComment) {
@@ -63,15 +62,38 @@ public class LbuWrapper<T> extends AbstractLambdaWrapper<T, LbuWrapper<T>>
     @Override
     public LbuWrapper<T> set(boolean condition, SFunction<T, ?> column, Object val) {
         if (condition) {
-            this.sqlSet.add(String.format("%s=%s", this.columnToString(column), this.formatSql("{0}", val)));
+            this.sqlSet.add(String.format("%s=%s", this.columnToString(column), this.formatParam("{0}", val)));
         }
         return this.typedThis;
     }
 
     @Override
-    public LbuWrapper<T> setSql(boolean condition, String sql) {
+    public LbuWrapper<T> set(boolean condition, SFunction<T, ?> column, Object val, String mapping) {
+        return set(condition, column, val);
+    }
+
+    @Override
+    public LbuWrapper<T> setSql(boolean condition, String sql, Object... params) {
         if (condition && StringUtils.isNotEmpty(sql)) {
             this.sqlSet.add(sql);
+        }
+        return this.typedThis;
+    }
+
+    @Override
+    public LbuWrapper<T> setIncrBy(boolean condition, SFunction<T, ?> column, Number val) {
+        if (condition && val != null) {
+            String col = this.columnToString(column);
+            this.sqlSet.add(String.format("%s=%s+%s", col, col, val));
+        }
+        return this.typedThis;
+    }
+
+    @Override
+    public LbuWrapper<T> setDecrBy(boolean condition, SFunction<T, ?> column, Number val) {
+        if (condition && val != null) {
+            String col = this.columnToString(column);
+            this.sqlSet.add(String.format("%s=%s-%s", col, col, val));
         }
         return this.typedThis;
     }
@@ -86,15 +108,12 @@ public class LbuWrapper<T> extends AbstractLambdaWrapper<T, LbuWrapper<T>>
 
     @Override
     protected LbuWrapper<T> instance() {
-        return new LbuWrapper<>(this.entity, this.sqlSet, this.paramNameSeq, this.paramNameValuePairs, new MergeSegments(),
+        return new LbuWrapper<>(this.getEntity(), this.sqlSet, this.paramNameSeq, this.paramNameValuePairs, new MergeSegments(),
                 SharedString.emptyString(), SharedString.emptyString());
     }
 
     /**
-     * 空值校验
-     * 传入空字符串("")时， 视为： 字段名 = ""
-     *
-     * @param val 参数值
+     * 空值校验：传入空字符串("")时，视为 字段名 = ""
      */
     private static boolean checkCondition(Object val) {
         return val != null;
@@ -159,6 +178,5 @@ public class LbuWrapper<T> extends AbstractLambdaWrapper<T, LbuWrapper<T>>
     public LbuWrapper<T> in(SFunction<T, ?> column, Object... values) {
         return super.in(values != null && values.length > 0, column, values);
     }
-
 
 }

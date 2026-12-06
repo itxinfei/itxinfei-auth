@@ -96,7 +96,7 @@ public class JwtHelper {
      */
     private static Jws<Claims> parserToken(String token, String pubKeyPath) throws BizException {
         try {
-            return Jwts.parser().setSigningKey(RSA_KEY_HELPER.getPublicKey(pubKeyPath)).parseClaimsJws(token);
+            return Jwts.parser().setSigningKey(RSA_KEY_HELPER.getPublicKey(pubKeyPath)).build().parseClaimsJws(token);
         } catch (ExpiredJwtException ex) {
             //过期
             throw new BizException(ExceptionCode.JWT_TOKEN_EXPIRED.getCode(), ExceptionCode.JWT_TOKEN_EXPIRED.getMsg());

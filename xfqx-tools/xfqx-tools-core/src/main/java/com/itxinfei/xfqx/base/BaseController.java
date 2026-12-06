@@ -3,10 +3,11 @@ package com.itxinfei.xfqx.base;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
-import javax.annotation.Resource;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
+import com.baomidou.mybatisplus.core.metadata.OrderItem;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.itxinfei.xfqx.context.BaseContextHandler;
 import com.itxinfei.xfqx.exception.BizException;
@@ -168,8 +169,8 @@ public abstract class BaseController {
         pageSize = pageSize > MAX_LIMIT ? MAX_LIMIT : pageSize;
         Page<T> page = new Page<>(pageNo, pageSize);
         if (openSort) {
-            page.setAsc(getParameterSafeValues(PAGE_ASCS));
-            page.setDesc(getParameterSafeValues(PAGE_DESCS));
+            page.addOrder(OrderItem.ascs(getParameterSafeValues(PAGE_ASCS)));
+            page.addOrder(OrderItem.descs(getParameterSafeValues(PAGE_DESCS)));
         }
         return page;
     }

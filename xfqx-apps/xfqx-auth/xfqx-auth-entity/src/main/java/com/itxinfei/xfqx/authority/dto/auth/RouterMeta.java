@@ -3,13 +3,11 @@ package com.itxinfei.xfqx.authority.dto.auth;
 import java.io.Serializable;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-
-import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-
+import io.swagger.v3.oas.annotations.media.Schema;
 /**
  * Vue路由 Meta
  *
@@ -23,11 +21,11 @@ public class RouterMeta implements Serializable {
 
     private static final long serialVersionUID = 5499925008927195914L;
 
-    @ApiModelProperty(value = "标题")
+    @Schema(description = "标题")
     private String title;
-    @ApiModelProperty(value = "图标")
+    @Schema(description = "图标")
     private String icon = "";
-    @ApiModelProperty(value = "面包屑")
+    @Schema(description = "面包屑")
     private Boolean breadcrumb = true;
 
 }

@@ -14,22 +14,23 @@ import com.itxinfei.xfqx.goods.dto.GoodsInfoUpdateDTO;
 import com.itxinfei.xfqx.goods.entity.GoodsInfo;
 import com.itxinfei.xfqx.goods.service.GoodsInfoService;
 import com.itxinfei.xfqx.log.annotation.SysLog;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiImplicitParam;
-import io.swagger.annotations.ApiImplicitParams;
-import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.Parameters;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.tags.Tag;
 @Slf4j
 @Validated
 @RestController
 @RequestMapping("/goodsInfo")
-@Api(value = "GoodsInfo", tags = "商品信息")
+@Tag(name = "商品信息")
 public class GoodsInfoController extends BaseController {
     @Autowired
     private DozerUtils dozer;
@@ -42,10 +43,10 @@ public class GoodsInfoController extends BaseController {
      * @param data 分页查询对象
      * @return 查询结果
      */
-    @ApiOperation(value = "分页查询商品信息", notes = "分页查询商品信息")
-    @ApiImplicitParams({
-            @ApiImplicitParam(name = "current", value = "当前页", dataType = "long", paramType = "query", defaultValue = "1"),
-            @ApiImplicitParam(name = "size", value = "每页显示几条", dataType = "long", paramType = "query", defaultValue = "10"),
+    @Operation(summary = "分页查询商品信息", description = "分页查询商品信息")
+    @Parameters({
+            @Parameter(name = "current", description = "当前页", in = ParameterIn.QUERY, schema = @Schema(defaultValue = "1")),
+            @Parameter(name = "size", description = "每页显示几条", in = ParameterIn.QUERY, schema = @Schema(defaultValue = "10")),
     })
     @GetMapping("/page")
     @SysLog("分页查询商品信息")
@@ -64,7 +65,7 @@ public class GoodsInfoController extends BaseController {
         return success(page);
     }
 
-    @ApiOperation(value = "查询商品信息", notes = "查询商品信息")
+    @Operation(summary = "查询商品信息", description = "查询商品信息")
     @GetMapping("/list")
     @SysLog("查询商品信息")
     public R<List<GoodsInfo>> list(GoodsInfoPageDTO data) {
@@ -87,7 +88,7 @@ public class GoodsInfoController extends BaseController {
      * @param id 主键id
      * @return 查询结果
      */
-    @ApiOperation(value = "查询商品信息", notes = "查询商品信息")
+    @Operation(summary = "查询商品信息", description = "查询商品信息")
     @GetMapping("/{id}")
     @SysLog("查询商品信息")
     public R<GoodsInfo> get(@PathVariable Long id) {
@@ -100,7 +101,7 @@ public class GoodsInfoController extends BaseController {
      * @param data 新增对象
      * @return 新增结果
      */
-    @ApiOperation(value = "新增商品信息", notes = "新增商品信息不为空的字段")
+    @Operation(summary = "新增商品信息", description = "新增商品信息不为空的字段")
     @PostMapping
     @SysLog("新增商品信息")
     public R<GoodsInfo> save(@RequestBody @Validated GoodsInfoSaveDTO data) {
@@ -115,7 +116,7 @@ public class GoodsInfoController extends BaseController {
      * @param data 修改对象
      * @return 修改结果
      */
-    @ApiOperation(value = "修改商品信息", notes = "修改商品信息不为空的字段")
+    @Operation(summary = "修改商品信息", description = "修改商品信息不为空的字段")
     @PutMapping
     @SysLog("修改商品信息")
     public R<GoodsInfo> update(@RequestBody @Validated(SuperEntity.Update.class) GoodsInfoUpdateDTO data) {
@@ -130,7 +131,7 @@ public class GoodsInfoController extends BaseController {
      * @param ids 主键id
      * @return 删除结果
      */
-    @ApiOperation(value = "删除商品信息", notes = "根据id物理删除商品信息")
+    @Operation(summary = "删除商品信息", description = "根据id物理删除商品信息")
     @SysLog("删除商品信息")
     @DeleteMapping
     public R<Boolean> delete(@RequestParam("ids[]") List<Long> ids) {

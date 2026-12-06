@@ -2,7 +2,7 @@ package com.itxinfei.xfqx.authority.biz.service.auth.impl;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import com.itxinfei.xfqx.authority.biz.dao.auth.MenuMapper;
 import com.itxinfei.xfqx.authority.biz.service.auth.MenuService;
 import com.itxinfei.xfqx.authority.biz.service.auth.ResourceService;

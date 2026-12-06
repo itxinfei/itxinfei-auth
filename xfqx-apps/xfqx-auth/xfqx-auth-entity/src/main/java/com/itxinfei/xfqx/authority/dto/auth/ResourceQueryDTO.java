@@ -1,13 +1,12 @@
 package com.itxinfei.xfqx.authority.dto.auth;
 
 
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 /**
  * 资源 查询DTO
  *
@@ -16,18 +15,18 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@ApiModel(value = "ResourceQueryDTO", description = "资源查询")
+@Schema(name = "ResourceQueryDTO", description = "资源查询")
 public class ResourceQueryDTO {
 
     /**
      * 父资源id， 用于查询按钮
      */
-    @ApiModelProperty(value = "菜单id", notes = "指定菜单id")
+    @Schema(description = "菜单id")
     private Long menuId;
     /**
      * 登录人用户id
      */
-    @ApiModelProperty(value = "指定用户id", notes = "指定用户id，前端不传则自动获取")
+    @Schema(description = "指定用户id")
     private Long userId;
 
 }

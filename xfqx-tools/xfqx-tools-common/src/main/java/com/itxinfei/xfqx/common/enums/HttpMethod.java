@@ -3,19 +3,16 @@ package com.itxinfei.xfqx.common.enums;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.itxinfei.xfqx.base.BaseEnum;
 
-import com.itxinfei.xfqx.base.BaseEnum;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-
+import io.swagger.v3.oas.annotations.media.Schema;
 /**
  * HTTP方法枚举
  *
  */
 @Getter
-@ApiModel(value = "HttpMethod", description = "HTTP方法-枚举")
+@Schema(name = "HttpMethod", description = "HTTP方法-枚举")
 @AllArgsConstructor
 @NoArgsConstructor
 @JsonFormat(shape = JsonFormat.Shape.OBJECT)
@@ -53,7 +50,7 @@ public enum HttpMethod implements BaseEnum {
      */
     OPTIONS("OPTIONS"),
     ;
-    @ApiModelProperty(value = "描述")
+    @Schema(description = "描述")
     private String desc;
 
     public static HttpMethod match(String val, HttpMethod def) {
@@ -81,7 +78,7 @@ public enum HttpMethod implements BaseEnum {
     }
 
     @Override
-    @ApiModelProperty(value = "编码", allowableValues = "GET,POST,PUT,DELETE,PATCH,TRACE,HEAD,OPTIONS", example = "GET")
+    @Schema(description = "编码", allowableValues = "GET,POST,PUT,DELETE,PATCH,TRACE,HEAD,OPTIONS", example = "GET")
     public String getCode() {
         return this.name();
     }

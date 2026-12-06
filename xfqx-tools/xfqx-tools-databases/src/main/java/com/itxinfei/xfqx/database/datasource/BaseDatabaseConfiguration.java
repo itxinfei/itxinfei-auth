@@ -11,7 +11,7 @@ import com.baomidou.mybatisplus.core.config.GlobalConfig;
 import com.baomidou.mybatisplus.core.handlers.MetaObjectHandler;
 import com.baomidou.mybatisplus.core.incrementer.IKeyGenerator;
 import com.baomidou.mybatisplus.core.injector.ISqlInjector;
-import com.baomidou.mybatisplus.extension.spring.MybatisSqlSessionFactoryBean;
+import com.baomidou.mybatisplus.spring.MybatisSqlSessionFactoryBean;
 import com.itxinfei.xfqx.database.properties.DatabaseProperties;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.mapping.DatabaseIdProvider;
@@ -199,10 +199,7 @@ public abstract class BaseDatabaseConfiguration implements InitializingBean {
         }
         Optional.ofNullable(defaultLanguageDriver).ifPresent(factory::setDefaultScriptingLanguageDriver);
 
-        // TODO 自定义枚举包
-        if (StringUtils.hasLength(this.properties.getTypeEnumsPackage())) {
-            factory.setTypeEnumsPackage(this.properties.getTypeEnumsPackage());
-        }
+        // 3.5.x：MybatisPlusProperties 不再持有 typeEnumsPackage（迁移至 GlobalConfig.DbConfig），此处无需再设
         // TODO 此处必为非 NULL
         GlobalConfig globalConfig = this.properties.getGlobalConfig();
         // TODO 注入填充器
@@ -213,7 +210,7 @@ public abstract class BaseDatabaseConfiguration implements InitializingBean {
         // TODO 注入主键生成器
         if (this.applicationContext.getBeanNamesForType(IKeyGenerator.class, false, false).length > 0) {
             IKeyGenerator keyGenerator = this.applicationContext.getBean(IKeyGenerator.class);
-            globalConfig.getDbConfig().setKeyGenerator(keyGenerator);
+            globalConfig.getDbConfig().setKeyGenerators(java.util.Collections.singletonList(keyGenerator));
         }
         // TODO 注入sql注入器
         if (this.applicationContext.getBeanNamesForType(ISqlInjector.class, false, false).length > 0) {
@@ -227,9 +224,12 @@ public abstract class BaseDatabaseConfiguration implements InitializingBean {
 
     private void applyConfiguration(MybatisSqlSessionFactoryBean factory) {
         // 这里一定要复制一次， 否则多数据源时，会导致拦截器等执行多次
-        MybatisConfiguration newConfiguration = this.properties.getConfiguration();
+        // 3.5.x：properties.getConfiguration() 返回 MybatisPlusProperties$CoreConfiguration，需按属性拷贝
+        Object sourceConfiguration = this.properties.getConfiguration();
         MybatisConfiguration configuration = new MybatisConfiguration();
-        BeanUtil.copyProperties(newConfiguration, configuration);
+        if (sourceConfiguration != null) {
+            BeanUtil.copyProperties(sourceConfiguration, configuration);
+        }
 
         if (configuration != null && !CollectionUtils.isEmpty(this.configurationCustomizers)) {
             for (ConfigurationCustomizer customizer : this.configurationCustomizers) {

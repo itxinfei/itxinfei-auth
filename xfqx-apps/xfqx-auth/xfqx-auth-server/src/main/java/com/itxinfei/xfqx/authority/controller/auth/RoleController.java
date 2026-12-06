@@ -23,10 +23,6 @@ import com.itxinfei.xfqx.database.mybatis.conditions.Wraps;
 import com.itxinfei.xfqx.database.mybatis.conditions.query.LbqWrapper;
 import com.itxinfei.xfqx.dozer.DozerUtils;
 import com.itxinfei.xfqx.log.annotation.SysLog;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiImplicitParam;
-import io.swagger.annotations.ApiImplicitParams;
-import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
@@ -39,6 +35,12 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.Parameters;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.tags.Tag;
 /**
  * 前端控制器
  * 角色
@@ -47,7 +49,7 @@ import org.springframework.web.bind.annotation.RestController;
 @Validated
 @RestController
 @RequestMapping("/role")
-@Api(value = "Role", tags = "角色")
+@Tag(name = "角色")
 public class RoleController extends BaseController {
     @Autowired
     private RoleService roleService;
@@ -62,10 +64,10 @@ public class RoleController extends BaseController {
     /**
      * 分页查询角色
      */
-    @ApiOperation(value = "分页查询角色", notes = "分页查询角色")
-    @ApiImplicitParams({
-            @ApiImplicitParam(name = "current", value = "当前页", dataType = "long", paramType = "query", defaultValue = "1"),
-            @ApiImplicitParam(name = "size", value = "每页显示几条", dataType = "long", paramType = "query", defaultValue = "10"),
+    @Operation(summary = "分页查询角色", description = "分页查询角色")
+    @Parameters({
+            @Parameter(name = "current", description = "当前页", in = ParameterIn.QUERY, schema = @Schema(defaultValue = "1")),
+            @Parameter(name = "size", description = "每页显示几条", in = ParameterIn.QUERY, schema = @Schema(defaultValue = "10")),
     })
     @GetMapping("/page")
     @SysLog("分页查询角色")
@@ -84,7 +86,7 @@ public class RoleController extends BaseController {
     /**
      * 查询角色
      */
-    @ApiOperation(value = "查询角色", notes = "查询角色")
+    @Operation(summary = "查询角色", description = "查询角色")
     @GetMapping("/{id}")
     @SysLog("查询角色")
     public R<RoleQueryDTO> get(@PathVariable Long id) {
@@ -97,7 +99,7 @@ public class RoleController extends BaseController {
         return success(roleQueryDTO);
     }
 
-    @ApiOperation(value = "检测角色编码", notes = "检测角色编码")
+    @Operation(summary = "检测角色编码", description = "检测角色编码")
     @GetMapping("/check/{code}")
     @SysLog("新增角色")
     public R<Boolean> check(@PathVariable String code) {
@@ -107,7 +109,7 @@ public class RoleController extends BaseController {
     /**
      * 新增角色
      */
-    @ApiOperation(value = "新增角色", notes = "新增角色不为空的字段")
+    @Operation(summary = "新增角色", description = "新增角色不为空的字段")
     @PostMapping
     @SysLog("新增角色")
     public R<RoleSaveDTO> save(@RequestBody @Validated RoleSaveDTO data) {
@@ -118,7 +120,7 @@ public class RoleController extends BaseController {
     /**
      * 修改角色
      */
-    @ApiOperation(value = "修改角色", notes = "修改角色不为空的字段")
+    @Operation(summary = "修改角色", description = "修改角色不为空的字段")
     @PutMapping
     @SysLog("修改角色")
     public R<RoleUpdateDTO> update(@RequestBody @Validated(SuperEntity.Update.class) RoleUpdateDTO data) {
@@ -129,7 +131,7 @@ public class RoleController extends BaseController {
     /**
      * 删除角色
      */
-    @ApiOperation(value = "删除角色", notes = "根据id物理删除角色")
+    @Operation(summary = "删除角色", description = "根据id物理删除角色")
     @DeleteMapping
     @SysLog("删除角色")
     public R<Boolean> delete(@RequestParam("ids[]") List<Long> ids) {
@@ -140,7 +142,7 @@ public class RoleController extends BaseController {
     /**
      * 给用户分配角色
      */
-    @ApiOperation(value = "给用户分配角色", notes = "给用户分配角色")
+    @Operation(summary = "给用户分配角色", description = "给用户分配角色")
     @PostMapping("/user")
     @SysLog("给角色分配用户")
     public R<Boolean> saveUserRole(@RequestBody UserRoleSaveDTO userRole) {
@@ -150,7 +152,7 @@ public class RoleController extends BaseController {
     /**
      * 查询角色的用户
      */
-    @ApiOperation(value = "查询角色的用户", notes = "查询角色的用户")
+    @Operation(summary = "查询角色的用户", description = "查询角色的用户")
     @GetMapping("/user/{roleId}")
     @SysLog("查询角色的用户")
     public R<List<Long>> findUserIdByRoleId(@PathVariable Long roleId) {
@@ -161,7 +163,7 @@ public class RoleController extends BaseController {
     /**
      * 查询角色拥有的资源id
      */
-    @ApiOperation(value = "查询角色拥有的资源id集合", notes = "查询角色拥有的资源id集合")
+    @Operation(summary = "查询角色拥有的资源id集合", description = "查询角色拥有的资源id集合")
     @GetMapping("/authority/{roleId}")
     @SysLog("查询角色拥有的资源")
     public R<RoleAuthoritySaveDTO> findAuthorityIdByRoleId(@PathVariable Long roleId) {
@@ -178,7 +180,7 @@ public class RoleController extends BaseController {
     /**
      * 给角色配置权限
      */
-    @ApiOperation(value = "给角色配置权限", notes = "给角色配置权限")
+    @Operation(summary = "给角色配置权限", description = "给角色配置权限")
     @PostMapping("/authority")
     @SysLog("给角色配置权限")
     public R<Boolean> saveRoleAuthority(@RequestBody RoleAuthoritySaveDTO roleAuthoritySaveDTO) {
@@ -189,7 +191,7 @@ public class RoleController extends BaseController {
     /**
      * 根据角色编码查询用户ID
      */
-    @ApiOperation(value = "根据角色编码查询用户ID", notes = "根据角色编码查询用户ID")
+    @Operation(summary = "根据角色编码查询用户ID", description = "根据角色编码查询用户ID")
     @GetMapping("/codes")
     @SysLog("根据角色编码查询用户ID")
     public R<List<Long>> findUserIdByCode(@RequestParam(value = "codes") String[] codes) {

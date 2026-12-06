@@ -2,7 +2,6 @@ package net.oschina.j2cache.autoconfigure;
 
 import java.io.Serializable;
 import java.net.URI;
-import java.net.URISyntaxException;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
@@ -18,7 +17,7 @@ import org.springframework.boot.autoconfigure.AutoConfigureAfter;
 import org.springframework.boot.autoconfigure.AutoConfigureBefore;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration;
+import org.springframework.boot.data.redis.autoconfigure.DataRedisAutoConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
@@ -40,15 +39,14 @@ import org.springframework.data.redis.serializer.RedisSerializer;
 import org.springframework.data.redis.serializer.StringRedisSerializer;
 import org.springframework.util.StringUtils;
 import redis.clients.jedis.JedisPoolConfig;
-import redis.clients.jedis.JedisShardInfo;
-import redis.clients.jedis.exceptions.JedisConnectionException;
+
 
 /**
  * 对spring redis支持的配置入口
  *
  */
 @Configuration
-@AutoConfigureAfter({RedisAutoConfiguration.class})
+@AutoConfigureAfter({DataRedisAutoConfiguration.class})
 @AutoConfigureBefore({J2CacheAutoConfiguration.class})
 @ConditionalOnProperty(value = "j2cache.l2-cache-open", havingValue = "true", matchIfMissing = true)
 public class J2CacheSpringRedisAutoConfiguration {
@@ -109,17 +107,8 @@ public class J2CacheSpringRedisAutoConfiguration {
                 connectionFactory = new JedisConnectionFactory(cluster, config);
                 break;
             case "sharded":
-                try {
-                    for (String node : hosts.split(",")) {
-                        connectionFactory = new JedisConnectionFactory(new JedisShardInfo(new URI(node)));
-                        connectionFactory.setPoolConfig(config);
-                        log.warn("Jedis mode [sharded] not recommended for use!!");
-                        break;
-                    }
-                } catch (URISyntaxException e) {
-                    throw new JedisConnectionException(e);
-                }
-                break;
+                // Jedis 5 起移除了 JedisShardInfo，sharded 模式不可用；如需分片请改用 cluster
+                throw new IllegalArgumentException("Jedis mode [sharded] is not supported since Jedis 5, please use cluster mode");
             default:
                 for (RedisNode node : nodes) {
                     String host = node.getHost();

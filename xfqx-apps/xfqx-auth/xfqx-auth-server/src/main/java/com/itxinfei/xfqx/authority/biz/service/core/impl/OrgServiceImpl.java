@@ -1,6 +1,6 @@
 package com.itxinfei.xfqx.authority.biz.service.core.impl;
 import cn.hutool.core.collection.CollectionUtil;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import com.itxinfei.xfqx.authority.biz.dao.core.OrgMapper;
 import com.itxinfei.xfqx.authority.entity.core.Org;
 import com.itxinfei.xfqx.database.mybatis.conditions.Wraps;

@@ -2,14 +2,10 @@ package com.itxinfei.xfqx.authority.entity.auth;
 
 import java.time.LocalDateTime;
 
-import javax.validation.constraints.NotEmpty;
-
+import jakarta.validation.constraints.NotEmpty;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.itxinfei.xfqx.base.entity.Entity;
-
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -18,9 +14,8 @@ import lombok.NoArgsConstructor;
 import lombok.ToString;
 import lombok.experimental.Accessors;
 import org.hibernate.validator.constraints.Length;
-
 import static com.baomidou.mybatisplus.annotation.SqlCondition.LIKE;
-
+import io.swagger.v3.oas.annotations.media.Schema;
 /**
  * <p>
  * 实体类
@@ -35,7 +30,7 @@ import static com.baomidou.mybatisplus.annotation.SqlCondition.LIKE;
 @EqualsAndHashCode(callSuper = true)
 @Accessors(chain = true)
 @TableName("pd_auth_resource")
-@ApiModel(value = "Resource", description = "资源")
+@Schema(name = "Resource", description = "资源")
 public class Resource extends Entity<Long> {
 
     private static final long serialVersionUID = 1L;
@@ -47,7 +42,7 @@ public class Resource extends Entity<Long> {
      * 数据列：
      * 按钮：
      */
-    @ApiModelProperty(value = "资源编码")
+    @Schema(description = "资源编码")
     @Length(max = 255, message = "资源编码长度不能超过255")
     @TableField(value = "code", condition = LIKE)
     private String code;
@@ -55,7 +50,7 @@ public class Resource extends Entity<Long> {
     /**
      * 接口名称
      */
-    @ApiModelProperty(value = "接口名称")
+    @Schema(description = "接口名称")
     @NotEmpty(message = "接口名称不能为空")
     @Length(max = 255, message = "接口名称长度不能超过255")
     @TableField(value = "name", condition = LIKE)
@@ -65,24 +60,24 @@ public class Resource extends Entity<Long> {
      * 菜单ID
      * #pd_auth_menu
      */
-    @ApiModelProperty(value = "菜单ID")
+    @Schema(description = "菜单ID")
     @TableField("menu_id")
     private Long menuId;
 
     /**
      * 接口描述
      */
-    @ApiModelProperty(value = "接口描述")
+    @Schema(description = "接口描述")
     @Length(max = 255, message = "接口描述长度不能超过255")
     @TableField(value = "describe_", condition = LIKE)
     private String describe;
 
-    @ApiModelProperty(value = "请求方式")
+    @Schema(description = "请求方式")
     //@Length(max = 255, message = "接口描述长度不能超过255")
     @TableField(value = "method")
     private String method;
 
-    @ApiModelProperty(value = "请求url地址")
+    @Schema(description = "请求url地址")
     //@Length(max = 255, message = "接口描述长度不能超过255")
     @TableField(value = "url")
     private String url;

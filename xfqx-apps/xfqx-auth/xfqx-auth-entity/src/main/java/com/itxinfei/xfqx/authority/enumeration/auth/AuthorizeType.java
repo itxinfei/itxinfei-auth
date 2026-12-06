@@ -3,13 +3,10 @@ package com.itxinfei.xfqx.authority.enumeration.auth;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.itxinfei.xfqx.base.BaseEnum;
 
-import com.itxinfei.xfqx.base.BaseEnum;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-
+import io.swagger.v3.oas.annotations.media.Schema;
 /**
  * <p>
  * 实体注释中生成的类型枚举
@@ -20,7 +17,7 @@ import lombok.NoArgsConstructor;
 @Getter
 @AllArgsConstructor
 @NoArgsConstructor
-@ApiModel(value = "AuthorizeType", description = "权限类型-枚举")
+@Schema(name = "AuthorizeType", description = "权限类型-枚举")
 @JsonFormat(shape = JsonFormat.Shape.OBJECT)
 public enum AuthorizeType implements BaseEnum {
 
@@ -34,7 +31,7 @@ public enum AuthorizeType implements BaseEnum {
     RESOURCE("资源"),
     ;
 
-    @ApiModelProperty(value = "描述")
+    @Schema(description = "描述")
     private String desc;
 
 
@@ -63,7 +60,7 @@ public enum AuthorizeType implements BaseEnum {
     }
 
     @Override
-    @ApiModelProperty(value = "编码", allowableValues = "MENU,RESOURCE", example = "MENU")
+    @Schema(description = "编码", allowableValues = "MENU,RESOURCE", example = "MENU")
     public String getCode() {
         return this.name();
     }

@@ -3,8 +3,8 @@ package com.itxinfei.xfqx.base.entity;
 import java.io.Serializable;
 import java.time.LocalDateTime;
 
-import javax.validation.constraints.NotNull;
-import javax.validation.groups.Default;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.groups.Default;
 
 import com.baomidou.mybatisplus.annotation.FieldFill;
 import com.baomidou.mybatisplus.annotation.IdType;
@@ -12,7 +12,7 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 
 import com.itxinfei.xfqx.exception.BizException;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -36,15 +36,15 @@ public class SuperEntity<T> implements Serializable, Cloneable {
     public static final String CREATE_USER = "createUser";
 
     @TableId(value = "id", type = IdType.INPUT)
-    @ApiModelProperty(value = "主键")
+    @Schema(description = "主键")
     @NotNull(message = "id不能为空", groups = SuperEntity.Update.class)
     protected T id;
 
-    @ApiModelProperty(value = "创建时间")
+    @Schema(description = "创建时间")
     @TableField(value = "create_time", fill = FieldFill.INSERT)
     protected LocalDateTime createTime;
 
-    @ApiModelProperty(value = "创建人ID")
+    @Schema(description = "创建人ID")
     @TableField(value = "create_user", fill = FieldFill.INSERT)
     protected T createUser;
 

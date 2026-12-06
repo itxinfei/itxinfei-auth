@@ -2,9 +2,9 @@ package com.itxinfei.xfqx.database.datasource;
 
 
 import com.baomidou.mybatisplus.core.handlers.MetaObjectHandler;
-import com.baomidou.mybatisplus.core.parser.ISqlParser;
-import com.baomidou.mybatisplus.extension.parsers.BlockAttackSqlParser;
-import com.baomidou.mybatisplus.extension.plugins.PaginationInterceptor;
+import com.baomidou.mybatisplus.extension.plugins.MybatisPlusInterceptor;
+import com.baomidou.mybatisplus.extension.plugins.inner.BlockAttackInnerInterceptor;
+import com.baomidou.mybatisplus.extension.plugins.inner.PaginationInnerInterceptor;
 import com.itxinfei.xfqx.base.id.IdGenerate;
 import com.itxinfei.xfqx.base.id.SnowflakeIdGenerate;
 import com.itxinfei.xfqx.database.mybatis.typehandler.FullLikeTypeHandler;
@@ -17,12 +17,10 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 
-import java.util.ArrayList;
-import java.util.List;
-
 /**
- * Mybatis 常用重用拦截器
- *
+ * Mybatis 常用重用拦截器。
+ * <p>MyBatis-Plus 3.5.x 起 PaginationInterceptor / ISqlParser / BlockAttackSqlParser 已移除，
+ * 统一改为 MybatisPlusInterceptor + 各类 InnerInterceptor。</p>
  */
 public abstract class BaseMybatisConfiguration {
     private final DatabaseProperties databaseProperties;
@@ -32,28 +30,22 @@ public abstract class BaseMybatisConfiguration {
     }
 
     /**
-     * 分页插件，自动识别数据库类型
+     * 分页与防攻击插件，自动识别数据库类型
      */
     @Bean
-    public PaginationInterceptor paginationInterceptor() {
-        PaginationInterceptor paginationInterceptor = new PaginationInterceptor();
-        List<ISqlParser> sqlParserList = new ArrayList<>();
-
-        if (this.databaseProperties.getIsBlockAttack()) {
-            // 攻击 SQL 阻断解析器 加入解析链
-            sqlParserList.add(new BlockAttackSqlParser());
+    public MybatisPlusInterceptor mybatisPlusInterceptor() {
+        MybatisPlusInterceptor interceptor = new MybatisPlusInterceptor();
+        if (Boolean.TRUE.equals(this.databaseProperties.getIsBlockAttack())) {
+            // 攻击 SQL 阻断
+            interceptor.addInnerInterceptor(new BlockAttackInnerInterceptor());
         }
-
-        paginationInterceptor.setSqlParserList(sqlParserList);
-        return paginationInterceptor;
+        interceptor.addInnerInterceptor(new PaginationInnerInterceptor());
+        return interceptor;
     }
 
 
     /**
      * Mybatis Plus 注入器
-     *
-     * @param idGenerate
-     * @return
      */
     @Bean("myMetaObjectHandler")
     public MetaObjectHandler getMyMetaObjectHandler(@Qualifier("snowflakeIdGenerate") IdGenerate<Long> idGenerate) {
@@ -62,9 +54,6 @@ public abstract class BaseMybatisConfiguration {
 
     /**
      * id生成 机器码， 单机配置1即可。 集群部署，每个实例自增1即可。
-     *
-     * @param machineCode
-     * @return
      */
     @Bean("snowflakeIdGenerate")
     public IdGenerate getIdGenerate(@Value("${id-generator.machine-code:1}") Long machineCode) {
@@ -73,8 +62,6 @@ public abstract class BaseMybatisConfiguration {
 
     /**
      * 租户信息拦截器
-     *
-     * @return
      */
     @Bean
     @ConditionalOnProperty(name = "xfqx.database.isMultiTenant", havingValue = "true", matchIfMissing = true)
@@ -83,13 +70,7 @@ public abstract class BaseMybatisConfiguration {
     }
 
     /**
-     * Mybatis 自定义的类型处理器
-     * 用于左模糊查询时使用
-     * <p>
-     * eg：
-     * and name like #{name,typeHandler=leftLike}
-     *
-     * @return
+     * Mybatis 自定义的类型处理器，用于左模糊查询
      */
     @Bean
     public LeftLikeTypeHandler getLeftLikeTypeHandler() {
@@ -97,13 +78,7 @@ public abstract class BaseMybatisConfiguration {
     }
 
     /**
-     * Mybatis 自定义的类型处理器
-     * 用于右模糊查询时使用
-     * <p>
-     * eg：
-     * and name like #{name,typeHandler=rightLike}
-     *
-     * @return
+     * Mybatis 自定义的类型处理器，用于右模糊查询
      */
     @Bean
     public RightLikeTypeHandler getRightLikeTypeHandler() {
@@ -111,13 +86,7 @@ public abstract class BaseMybatisConfiguration {
     }
 
     /**
-     * Mybatis 自定义的类型处理器
-     * 用于全模糊查询时使用
-     * <p>
-     * eg：
-     * and name like #{name,typeHandler=fullLike}
-     *
-     * @return
+     * Mybatis 自定义的类型处理器，用于全模糊查询
      */
     @Bean
     public FullLikeTypeHandler getFullLikeTypeHandler() {

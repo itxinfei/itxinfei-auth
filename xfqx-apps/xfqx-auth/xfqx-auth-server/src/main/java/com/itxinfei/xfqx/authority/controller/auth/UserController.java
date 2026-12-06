@@ -12,10 +12,6 @@ import com.itxinfei.xfqx.database.mybatis.conditions.Wraps;
 import com.itxinfei.xfqx.database.mybatis.conditions.query.LbqWrapper;
 import com.itxinfei.xfqx.dozer.DozerUtils;
 import com.itxinfei.xfqx.log.annotation.SysLog;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiImplicitParam;
-import io.swagger.annotations.ApiImplicitParams;
-import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
@@ -23,6 +19,12 @@ import org.springframework.web.bind.annotation.*;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.Parameters;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.tags.Tag;
 /**
  * 前端控制器
  * 用户
@@ -31,7 +33,7 @@ import java.util.stream.Collectors;
 @Validated
 @RestController
 @RequestMapping("/user")
-@Api(value = "User", tags = "用户")
+@Tag(name = "用户")
 public class UserController extends BaseController {
     @Autowired
     private UserService userService;
@@ -42,10 +44,10 @@ public class UserController extends BaseController {
     /**
      * 分页查询用户
      */
-    @ApiOperation(value = "分页查询用户", notes = "分页查询用户")
-    @ApiImplicitParams({
-            @ApiImplicitParam(name = "current", value = "页码", dataType = "long", paramType = "query", defaultValue = "1"),
-            @ApiImplicitParam(name = "size", value = "分页条数", dataType = "long", paramType = "query", defaultValue = "10"),
+    @Operation(summary = "分页查询用户", description = "分页查询用户")
+    @Parameters({
+            @Parameter(name = "current", description = "页码", in = ParameterIn.QUERY, schema = @Schema(defaultValue = "1")),
+            @Parameter(name = "size", description = "分页条数", in = ParameterIn.QUERY, schema = @Schema(defaultValue = "10")),
     })
     @GetMapping("/page")
     @SysLog("分页查询用户")
@@ -79,14 +81,14 @@ public class UserController extends BaseController {
     /**
      * 查询用户
      */
-    @ApiOperation(value = "查询用户", notes = "查询用户")
+    @Operation(summary = "查询用户", description = "查询用户")
     @GetMapping("/{id}")
     @SysLog("查询用户")
     public R<User> get(@PathVariable Long id) {
         return success(userService.getById(id));
     }
 
-    @ApiOperation(value = "查询所有用户", notes = "查询所有用户")
+    @Operation(summary = "查询所有用户", description = "查询所有用户")
     @GetMapping("/find")
     @SysLog("查询所有用户")
     public R<List<Long>> findAllUserId() {
@@ -96,7 +98,7 @@ public class UserController extends BaseController {
     /**
      * 新增用户
      */
-    @ApiOperation(value = "新增用户", notes = "新增用户不为空的字段")
+    @Operation(summary = "新增用户", description = "新增用户不为空的字段")
     @PostMapping
     @SysLog("新增用户")
     public R<User> save(@RequestBody @Validated UserSaveDTO data) {
@@ -108,7 +110,7 @@ public class UserController extends BaseController {
     /**
      * 修改用户
      */
-    @ApiOperation(value = "修改用户", notes = "修改用户不为空的字段")
+    @Operation(summary = "修改用户", description = "修改用户不为空的字段")
     @PutMapping
     @SysLog("修改用户")
     public R<User> update(@RequestBody @Validated(SuperEntity.Update.class) UserUpdateDTO data) {
@@ -117,7 +119,7 @@ public class UserController extends BaseController {
         return success(user);
     }
 
-    @ApiOperation(value = "修改头像", notes = "修改头像")
+    @Operation(summary = "修改头像", description = "修改头像")
     @PutMapping("/avatar")
     @SysLog("修改头像")
     public R<User> avatar(@RequestBody @Validated(SuperEntity.Update.class) UserUpdateAvatarDTO data) {
@@ -126,14 +128,14 @@ public class UserController extends BaseController {
         return success(user);
     }
 
-    @ApiOperation(value = "修改密码", notes = "修改密码")
+    @Operation(summary = "修改密码", description = "修改密码")
     @PutMapping("/password")
     @SysLog("修改密码")
     public R<Boolean> updatePassword(@RequestBody UserUpdatePasswordDTO data) {
         return success(userService.updatePassword(data));
     }
 
-    @ApiOperation(value = "重置密码", notes = "重置密码")
+    @Operation(summary = "重置密码", description = "重置密码")
     @GetMapping("/reset")
     @SysLog("重置密码")
     public R<Boolean> resetTx(@RequestParam("ids[]") List<Long> ids) {
@@ -144,7 +146,7 @@ public class UserController extends BaseController {
     /**
      * 删除用户
      */
-    @ApiOperation(value = "删除用户", notes = "根据id物理删除用户")
+    @Operation(summary = "删除用户", description = "根据id物理删除用户")
     @DeleteMapping
     @SysLog("删除用户")
     public R<Boolean> delete(@RequestParam("ids[]") List<Long> ids) {
@@ -158,7 +160,7 @@ public class UserController extends BaseController {
      * @param roleId  角色id
      * @param keyword 账号account或名称name
      */
-    @ApiOperation(value = "查询角色的已关联用户", notes = "查询角色的已关联用户")
+    @Operation(summary = "查询角色的已关联用户", description = "查询角色的已关联用户")
     @GetMapping(value = "/role/{roleId}")
     public R<UserRoleDTO> findUserByRoleId(@PathVariable("roleId") Long roleId, @RequestParam(value = "keyword", required = false) String keyword) {
         List<User> list = userService.findUserByRoleId(roleId, keyword);

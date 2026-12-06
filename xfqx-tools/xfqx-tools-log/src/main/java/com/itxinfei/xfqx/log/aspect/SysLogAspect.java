@@ -4,18 +4,15 @@ package com.itxinfei.xfqx.log.aspect;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.core.util.URLUtil;
-import cn.hutool.extra.servlet.ServletUtil;
-import com.alibaba.fastjson.JSONObject;
+import cn.hutool.extra.servlet.JakartaServletUtil;
+import com.alibaba.fastjson2.JSONObject;
 import com.itxinfei.xfqx.base.R;
 import com.itxinfei.xfqx.context.BaseContextConstants;
 import com.itxinfei.xfqx.context.BaseContextHandler;
 import com.itxinfei.xfqx.log.entity.OptLogDTO;
 import com.itxinfei.xfqx.log.event.SysLogEvent;
 import com.itxinfei.xfqx.log.util.LogUtil;
-import com.itxinfei.xfqx.log.entity.OptLogDTO;
-import com.itxinfei.xfqx.log.event.SysLogEvent;
-import com.itxinfei.xfqx.log.util.LogUtil;
-import io.swagger.annotations.Api;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.annotation.*;
@@ -24,7 +21,7 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.Arrays;
@@ -71,12 +68,9 @@ public class SysLogAspect {
             sysLog.setCreateUser(BaseContextHandler.getUserId());
             sysLog.setUserName(BaseContextHandler.getName());
             String controllerDescription = "";
-            Api api = joinPoint.getTarget().getClass().getAnnotation(Api.class);
-            if (api != null) {
-                String[] tags = api.tags();
-                if (tags != null && tags.length > 0) {
-                    controllerDescription = tags[0];
-                }
+            Tag tag = joinPoint.getTarget().getClass().getAnnotation(Tag.class);
+            if (tag != null && StrUtil.isNotEmpty(tag.name())) {
+                controllerDescription = tag.name();
             }
 
             String controllerMethodDescription = LogUtil.getControllerMethodDescription(joinPoint);
@@ -111,7 +105,7 @@ public class SysLogAspect {
             sysLog.setParams(getText(strArgs));
 
             if (request != null) {
-                sysLog.setRequestIp(ServletUtil.getClientIP(request));
+                sysLog.setRequestIp(JakartaServletUtil.getClientIP(request));
                 sysLog.setRequestUri(URLUtil.getPath(request.getRequestURI()));
                 sysLog.setHttpMethod(request.getMethod());
                 sysLog.setUa(StrUtil.sub(request.getHeader("user-agent"), 0, 500));
@@ -213,7 +207,7 @@ public class SysLogAspect {
 //        HttpServletRequest request = ((ServletRequestAttributes) Objects.requireNonNull(RequestContextHolder.getRequestAttributes())).getRequest();
 //        BaseContextHandler.getAccount();
 //        sysLog.setCreateUser(BaseContextHandler.getUserId());
-//        sysLog.setRequestIp(ServletUtil.getClientIP(request));
+//        sysLog.setRequestIp(JakartaServletUtil.getClientIP(request));
 //        sysLog.setUserName(BaseContextHandler.getNickName());
 //        sysLog.setDescription(LogUtil.getControllerMethodDescription(point));
 //

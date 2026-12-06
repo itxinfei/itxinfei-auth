@@ -4,18 +4,16 @@ import java.util.List;
 
 import com.itxinfei.xfqx.authority.entity.core.Org;
 import com.itxinfei.xfqx.model.ITreeNode;
-
-import io.swagger.annotations.ApiModel;
 import lombok.Data;
 import lombok.ToString;
-
+import io.swagger.v3.oas.annotations.media.Schema;
 /**
  * 组织树
  *
  */
 @ToString(callSuper = true)
 @Data
-@ApiModel(value = "OrgTreeDTO", description = "组织树")
+@Schema(name = "OrgTreeDTO", description = "组织树")
 public class OrgTreeDTO extends Org implements ITreeNode<OrgTreeDTO, Long> {
     private List<OrgTreeDTO> children;
     private String label;

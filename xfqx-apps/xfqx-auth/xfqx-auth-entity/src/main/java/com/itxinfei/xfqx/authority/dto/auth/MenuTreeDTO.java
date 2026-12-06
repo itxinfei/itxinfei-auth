@@ -4,16 +4,14 @@ import java.util.List;
 
 import com.itxinfei.xfqx.authority.entity.auth.Menu;
 import com.itxinfei.xfqx.model.ITreeNode;
-
-import io.swagger.annotations.ApiModel;
 import lombok.ToString;
-
+import io.swagger.v3.oas.annotations.media.Schema;
 /**
  * 树形菜单 DTO
  *
  */
 @ToString(callSuper = true)
-@ApiModel(value = "ResourceTreeDTO", description = "资源树")
+@Schema(name = "ResourceTreeDTO", description = "资源树")
 public class MenuTreeDTO extends Menu implements ITreeNode<MenuTreeDTO, Long> {
     private List<MenuTreeDTO> children;
 

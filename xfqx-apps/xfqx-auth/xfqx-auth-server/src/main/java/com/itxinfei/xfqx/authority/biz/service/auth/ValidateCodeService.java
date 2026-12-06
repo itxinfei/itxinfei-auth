@@ -1,6 +1,6 @@
 package com.itxinfei.xfqx.authority.biz.service.auth;
 import java.io.IOException;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletResponse;
 /**
  * 验证码
  */

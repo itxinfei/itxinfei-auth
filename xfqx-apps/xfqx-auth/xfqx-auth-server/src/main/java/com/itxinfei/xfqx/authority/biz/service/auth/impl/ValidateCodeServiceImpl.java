@@ -1,6 +1,6 @@
 package com.itxinfei.xfqx.authority.biz.service.auth.impl;
 import java.io.IOException;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletResponse;
 import com.itxinfei.xfqx.authority.biz.service.auth.ValidateCodeService;
 import com.itxinfei.xfqx.common.constant.CacheKey;
 import com.itxinfei.xfqx.exception.BizException;

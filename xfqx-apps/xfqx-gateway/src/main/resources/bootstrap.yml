@@ -8,10 +8,11 @@ xfqx:
 
 server:
   port: 8760
-  servlet:
-    context-path: /api
 
 spring:
+  # 网关为 WebFlux 栈，没有 servlet.context-path，统一由 base-path 承担 /api 前缀
+  webflux:
+    base-path: /api
   main:
     allow-bean-definition-overriding: true
   application:
@@ -31,5 +32,5 @@ spring:
         server-addr: ${xfqx.nacos.ip}:${xfqx.nacos.port}
         namespace: ${xfqx.nacos.namespace}
         metadata:
-          management.context-path: ${server.servlet.context-path:}${spring.mvc.servlet.path:}${management.endpoints.web.base-path:}
+          management.context-path: ${spring.webflux.base-path:}${management.endpoints.web.base-path:}
           #http://localhost:8760/api/gate/actuator

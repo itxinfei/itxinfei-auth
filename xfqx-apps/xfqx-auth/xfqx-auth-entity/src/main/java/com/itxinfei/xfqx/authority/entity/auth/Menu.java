@@ -2,14 +2,10 @@ package com.itxinfei.xfqx.authority.entity.auth;
 
 import java.time.LocalDateTime;
 
-import javax.validation.constraints.NotEmpty;
-
+import jakarta.validation.constraints.NotEmpty;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.itxinfei.xfqx.base.entity.Entity;
-
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -18,9 +14,8 @@ import lombok.NoArgsConstructor;
 import lombok.ToString;
 import lombok.experimental.Accessors;
 import org.hibernate.validator.constraints.Length;
-
 import static com.baomidou.mybatisplus.annotation.SqlCondition.LIKE;
-
+import io.swagger.v3.oas.annotations.media.Schema;
 /**
  * <p>
  * 实体类
@@ -35,7 +30,7 @@ import static com.baomidou.mybatisplus.annotation.SqlCondition.LIKE;
 @EqualsAndHashCode(callSuper = true)
 @Accessors(chain = true)
 @TableName("pd_auth_menu")
-@ApiModel(value = "Menu", description = "菜单")
+@Schema(name = "Menu", description = "菜单")
 public class Menu extends Entity<Long> {
 
     private static final long serialVersionUID = 1L;
@@ -43,7 +38,7 @@ public class Menu extends Entity<Long> {
     /**
      * 菜单名称
      */
-    @ApiModelProperty(value = "菜单名称")
+    @Schema(description = "菜单名称")
     @NotEmpty(message = "菜单名称不能为空")
     @Length(max = 20, message = "菜单名称长度不能超过20")
     @TableField(value = "name", condition = LIKE)
@@ -52,7 +47,7 @@ public class Menu extends Entity<Long> {
     /**
      * 功能描述
      */
-    @ApiModelProperty(value = "功能描述")
+    @Schema(description = "功能描述")
     @Length(max = 200, message = "功能描述长度不能超过200")
     @TableField(value = "describe_", condition = LIKE)
     private String describe;
@@ -61,14 +56,14 @@ public class Menu extends Entity<Long> {
      * 是否公开菜单
      * 就是无需分配就可以访问的。所有人可见
      */
-    @ApiModelProperty(value = "是否公开菜单")
+    @Schema(description = "是否公开菜单")
     @TableField("is_public")
     private Boolean isPublic;
 
     /**
      * 对应路由path
      */
-    @ApiModelProperty(value = "对应路由path")
+    @Schema(description = "对应路由path")
     @Length(max = 255, message = "对应路由path长度不能超过255")
     @TableField(value = "path", condition = LIKE)
     private String path;
@@ -76,7 +71,7 @@ public class Menu extends Entity<Long> {
     /**
      * 对应路由组件component
      */
-    @ApiModelProperty(value = "对应路由组件component")
+    @Schema(description = "对应路由组件component")
     @Length(max = 255, message = "对应路由组件component长度不能超过255")
     @TableField(value = "component", condition = LIKE)
     private String component;
@@ -84,21 +79,21 @@ public class Menu extends Entity<Long> {
     /**
      * 是否启用
      */
-    @ApiModelProperty(value = "是否启用")
+    @Schema(description = "是否启用")
     @TableField("is_enable")
     private Boolean isEnable;
 
     /**
      * 排序
      */
-    @ApiModelProperty(value = "排序")
+    @Schema(description = "排序")
     @TableField("sort_value")
     private Integer sortValue;
 
     /**
      * 菜单图标
      */
-    @ApiModelProperty(value = "菜单图标")
+    @Schema(description = "菜单图标")
     @Length(max = 255, message = "菜单图标长度不能超过255")
     @TableField(value = "icon", condition = LIKE)
     private String icon;
@@ -106,7 +101,7 @@ public class Menu extends Entity<Long> {
     /**
      * 菜单分组
      */
-    @ApiModelProperty(value = "菜单分组")
+    @Schema(description = "菜单分组")
     @Length(max = 20, message = "菜单分组长度不能超过20")
     @TableField(value = "group_", condition = LIKE)
     private String group;
@@ -114,7 +109,7 @@ public class Menu extends Entity<Long> {
     /**
      * 父级菜单id
      */
-    @ApiModelProperty(value = "父级菜单id")
+    @Schema(description = "父级菜单id")
     @TableField("parent_id")
     private Long parentId;
 

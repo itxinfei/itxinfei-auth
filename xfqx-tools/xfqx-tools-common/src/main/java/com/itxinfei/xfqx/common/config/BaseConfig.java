@@ -1,3 +1,9 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfqx
+ * 描述：JSON 序列化、参数转换与通用 Bean 配置
+ */
 package com.itxinfei.xfqx.common.config;
 
 import java.math.BigDecimal;
@@ -11,7 +17,6 @@ import java.util.Date;
 import java.util.Locale;
 import java.util.TimeZone;
 
-import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
@@ -29,104 +34,72 @@ import com.itxinfei.xfqx.common.converter.String2DateConverter;
 import com.itxinfei.xfqx.common.converter.String2LocalDateConverter;
 import com.itxinfei.xfqx.common.converter.String2LocalDateTimeConverter;
 import com.itxinfei.xfqx.common.converter.String2LocalTimeConverter;
-import com.itxinfei.xfqx.common.undertow.UndertowServerFactoryCustomizer;
-import com.itxinfei.xfqx.utils.SpringUtils;
-
-import com.itxinfei.xfqx.base.id.CodeGenerate;
 import com.itxinfei.xfqx.utils.DateUtils;
 import com.itxinfei.xfqx.utils.SpringUtils;
-import io.undertow.Undertow;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
-import org.springframework.boot.autoconfigure.jackson.Jackson2ObjectMapperBuilderCustomizer;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
 import org.springframework.core.convert.converter.Converter;
-import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder;
-
-import static com.itxinfei.xfqx.utils.DateUtils.DEFAULT_DATE_FORMAT;
-import static com.itxinfei.xfqx.utils.DateUtils.DEFAULT_DATE_TIME_FORMAT;
-import static com.itxinfei.xfqx.utils.DateUtils.DEFAULT_TIME_FORMAT;
-
+import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
 /**
- * 基础配置类
- *
+ * 基础配置类。
+ * <p>Spring Boot 4 起默认绑定 Jackson 3（tools.jackson），并移除了 Jackson2ObjectMapperBuilderCustomizer；
+ * 本项目 DTO 全部使用 Jackson 2 注解（com.fasterxml.jackson.annotation），因此这里直接构造 Jackson 2 的
+ * ObjectMapper 并注册 MappingJackson2HttpMessageConverter，避免两套 ObjectMapper 并存导致序列化规则失效。</p>
  */
 public abstract class BaseConfig {
 
     /**
-     * 解决序列化和反序列化时，参数转换问题
-     * addSerializer：序列化 （Controller 返回 给前端的json）
-     * Long -> string
-     * BigInteger -> string
-     * BigDecimal -> string
-     * date -> string
-     * <p>
-     * addDeserializer: 反序列化 （前端调用接口时，传递到后台的json）
-     * 枚举类型: {"code": "xxx"} -> Enum
-     *
+     * 序列化与反序列化规则：
+     * <ul>
+     *     <li>Long / BigInteger / BigDecimal 统一转字符串，避免前端精度丢失</li>
+     *     <li>日期时间按统一格式输出</li>
+     *     <li>枚举按 {"code": "xxx"} 结构反序列化</li>
+     * </ul>
      */
     @Bean
     @Primary
-    @ConditionalOnMissingBean
-    public ObjectMapper jacksonObjectMapper(Jackson2ObjectMapperBuilder builder) {
-        builder.simpleDateFormat(DateUtils.DEFAULT_DATE_TIME_FORMAT);
-        ObjectMapper objectMapper = builder.createXmlMapper(false)
-                .featuresToDisable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)
-                .timeZone(TimeZone.getTimeZone("Asia/Shanghai"))
-                .build();
-
-        objectMapper
-                .setLocale(Locale.CHINA)
-                .configure(SerializationFeature.FAIL_ON_EMPTY_BEANS, false)
-                //忽略未知字段
-                .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
-                //该特性决定parser是否允许JSON字符串包含非引号控制字符（值小于32的ASCII字符，包含制表符和换行符）。 如果该属性关闭，则如果遇到这些字符，则会抛出异常。JSON标准说明书要求所有控制符必须使用引号，因此这是一个非标准的特性
-                .configure(JsonParser.Feature.ALLOW_UNQUOTED_CONTROL_CHARS, true)
-                // 忽略不能转移的字符
-                .configure(JsonParser.Feature.ALLOW_BACKSLASH_ESCAPING_ANY_CHARACTER, true)
-                //单引号处理
-                .configure(JsonParser.Feature.ALLOW_SINGLE_QUOTES, true)
-                //日期格式
+    @ConditionalOnMissingBean(ObjectMapper.class)
+    public ObjectMapper jacksonObjectMapper(org.springframework.beans.factory.ObjectProvider<com.fasterxml.jackson.databind.Module> jacksonModules) {
+        ObjectMapper objectMapper = new ObjectMapper();
+        objectMapper.setLocale(Locale.CHINA)
+                .setTimeZone(TimeZone.getTimeZone("Asia/Shanghai"))
                 .setDateFormat(new SimpleDateFormat(DateUtils.DEFAULT_DATE_TIME_FORMAT));
-
-        //反序列化时，属性不存在的兼容处理
-        objectMapper.getDeserializationConfig().withoutFeatures(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+        objectMapper.configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false);
+        objectMapper.configure(SerializationFeature.FAIL_ON_EMPTY_BEANS, false);
+        objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
         SimpleModule simpleModule = new SimpleModule()
                 .addSerializer(Long.class, ToStringSerializer.instance)
                 .addSerializer(Long.TYPE, ToStringSerializer.instance)
                 .addSerializer(BigInteger.class, ToStringSerializer.instance)
                 .addSerializer(BigDecimal.class, ToStringSerializer.instance)
+                .addSerializer(LocalDateTime.class, new LocalDateTimeSerializer(DateTimeFormatter.ofPattern(DateUtils.DEFAULT_DATE_TIME_FORMAT)))
+                .addSerializer(LocalDate.class, new LocalDateSerializer(DateTimeFormatter.ofPattern(DateUtils.DEFAULT_DATE_FORMAT)))
+                .addSerializer(LocalTime.class, new LocalTimeSerializer(DateTimeFormatter.ofPattern(DateUtils.DEFAULT_TIME_FORMAT)))
+                .addDeserializer(LocalDateTime.class, new LocalDateTimeDeserializer(DateTimeFormatter.ofPattern(DateUtils.DEFAULT_DATE_TIME_FORMAT)))
+                .addDeserializer(LocalDate.class, new LocalDateDeserializer(DateTimeFormatter.ofPattern(DateUtils.DEFAULT_DATE_FORMAT)))
+                .addDeserializer(LocalTime.class, new LocalTimeDeserializer(DateTimeFormatter.ofPattern(DateUtils.DEFAULT_TIME_FORMAT)))
                 .addDeserializer(Enum.class, EnumDeserializer.INSTANCE);
 
-        return objectMapper.registerModule(simpleModule);
+        objectMapper.registerModule(simpleModule);
+        // 注册容器内所有 Jackson 2 Module（如 xfqx-tools-xss 的字符串反序列化清洗）
+        jacksonModules.orderedStream().forEach(objectMapper::registerModule);
+        return objectMapper;
     }
 
     /**
-     * serializerByType 解决json中返回的 LocalDateTime 格式问题
-     * deserializerByType 解决string类型入参转为 LocalDateTime 格式问题
-     *
-     * @return
+     * Boot 4 默认注册的是 Jackson 3 的转换器，显式覆盖为上面的 Jackson 2 ObjectMapper。
      */
     @Bean
-    public Jackson2ObjectMapperBuilderCustomizer jackson2ObjectMapperBuilderCustomizer() {
-        return builder -> builder
-                .serializerByType(LocalDateTime.class, new LocalDateTimeSerializer(DateTimeFormatter.ofPattern(DateUtils.DEFAULT_DATE_TIME_FORMAT)))
-                .serializerByType(LocalDate.class, new LocalDateSerializer(DateTimeFormatter.ofPattern(DateUtils.DEFAULT_DATE_FORMAT)))
-                .serializerByType(LocalTime.class, new LocalTimeSerializer(DateTimeFormatter.ofPattern(DateUtils.DEFAULT_TIME_FORMAT)))
-                .deserializerByType(LocalDateTime.class, new LocalDateTimeDeserializer(DateTimeFormatter.ofPattern(DateUtils.DEFAULT_DATE_TIME_FORMAT)))
-                .deserializerByType(LocalDate.class, new LocalDateDeserializer(DateTimeFormatter.ofPattern(DateUtils.DEFAULT_DATE_FORMAT)))
-                .deserializerByType(LocalTime.class, new LocalTimeDeserializer(DateTimeFormatter.ofPattern(DateUtils.DEFAULT_TIME_FORMAT)));
+    public MappingJackson2HttpMessageConverter mappingJackson2HttpMessageConverter(ObjectMapper objectMapper) {
+        return new MappingJackson2HttpMessageConverter(objectMapper);
     }
 
     /**
-     * 解决 @RequestParam(value = "date") Date date
-     * date 类型参数 格式问题
-     *
-     * @return
+     * 解决 @RequestParam(value = "date") Date date 的格式问题
      */
     @Bean
     public Converter<String, Date> dateConvert() {
@@ -134,9 +107,7 @@ public abstract class BaseConfig {
     }
 
     /**
-     * 解决 @RequestParam(value = "time") LocalDate time
-     *
-     * @return
+     * 解决 @RequestParam(value = "time") LocalDate time 的格式问题
      */
     @Bean
     public Converter<String, LocalDate> localDateConverter() {
@@ -144,9 +115,7 @@ public abstract class BaseConfig {
     }
 
     /**
-     * 解决 @RequestParam(value = "time") LocalTime time
-     *
-     * @return
+     * 解决 @RequestParam(value = "time") LocalTime time 的格式问题
      */
     @Bean
     public Converter<String, LocalTime> localTimeConverter() {
@@ -154,9 +123,7 @@ public abstract class BaseConfig {
     }
 
     /**
-     * 解决 @RequestParam(value = "time") LocalDateTime time
-     *
-     * @return
+     * 解决 @RequestParam(value = "time") LocalDateTime time 的格式问题
      */
     @Bean
     public Converter<String, LocalDateTime> localDateTimeConverter() {
@@ -167,9 +134,6 @@ public abstract class BaseConfig {
 
     /**
      * 长度都是8位的字符串
-     *
-     * @param machineCode
-     * @return
      */
     @Bean("codeGenerate")
     public CodeGenerate codeGenerate(@Value("${id-generator.machine-code:1}") Long machineCode) {
@@ -178,20 +142,10 @@ public abstract class BaseConfig {
 
     /**
      * Spring 工具类
-     *
-     * @param applicationContext
-     * @return
      */
     @Bean
     public SpringUtils getSpringUtils(ApplicationContext applicationContext) {
         SpringUtils.setApplicationContext(applicationContext);
         return new SpringUtils();
-    }
-
-
-    @Bean
-    @ConditionalOnClass(Undertow.class)
-    public UndertowServerFactoryCustomizer getUndertowServerFactoryCustomizer() {
-        return new UndertowServerFactoryCustomizer();
     }
 }

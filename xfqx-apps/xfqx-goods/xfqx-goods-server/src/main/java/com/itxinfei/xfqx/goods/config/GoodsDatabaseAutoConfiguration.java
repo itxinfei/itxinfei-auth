@@ -1,7 +1,7 @@
 package com.itxinfei.xfqx.goods.config;
 
 import cn.hutool.core.util.ArrayUtil;
-import com.alibaba.druid.spring.boot.autoconfigure.DruidDataSourceBuilder;
+import com.alibaba.druid.spring.boot4.autoconfigure.DruidDataSourceBuilder;
 import com.baomidou.mybatisplus.autoconfigure.ConfigurationCustomizer;
 import com.baomidou.mybatisplus.autoconfigure.MybatisPlusProperties;
 import com.baomidou.mybatisplus.autoconfigure.MybatisPlusPropertiesCustomizer;
@@ -33,7 +33,6 @@ import org.springframework.transaction.interceptor.TransactionInterceptor;
 
 import javax.sql.DataSource;
 import java.util.List;
-
 /**
  * 事务 & 连接 & mybatis &  mp 等配置
  * <p>

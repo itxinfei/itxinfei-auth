@@ -2,15 +2,11 @@ package com.itxinfei.xfqx.authority.entity.auth;
 
 import java.time.LocalDateTime;
 
-import javax.validation.constraints.NotNull;
-
+import jakarta.validation.constraints.NotNull;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.itxinfei.xfqx.authority.enumeration.auth.AuthorizeType;
 import com.itxinfei.xfqx.base.entity.SuperEntity;
-
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -18,7 +14,7 @@ import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
 import lombok.experimental.Accessors;
-
+import io.swagger.v3.oas.annotations.media.Schema;
 /**
  * <p>
  * 实体类
@@ -33,7 +29,7 @@ import lombok.experimental.Accessors;
 @EqualsAndHashCode(callSuper = true)
 @Accessors(chain = true)
 @TableName("pd_auth_role_authority")
-@ApiModel(value = "RoleAuthority", description = "角色的资源")
+@Schema(name = "RoleAuthority", description = "角色的资源")
 public class RoleAuthority extends SuperEntity<Long> {
 
     private static final long serialVersionUID = 1L;
@@ -43,7 +39,7 @@ public class RoleAuthority extends SuperEntity<Long> {
      * #pd_auth_resource
      * #pd_auth_menu
      */
-    @ApiModelProperty(value = "资源id")
+    @Schema(description = "资源id")
     @NotNull(message = "资源id不能为空")
     @TableField("authority_id")
     private Long authorityId;
@@ -52,7 +48,7 @@ public class RoleAuthority extends SuperEntity<Long> {
      * 权限类型
      * #AuthorizeType{MENU:菜单;RESOURCE:资源;}
      */
-    @ApiModelProperty(value = "权限类型")
+    @Schema(description = "权限类型")
     @NotNull(message = "权限类型不能为空")
     @TableField("authority_type")
     private AuthorizeType authorityType;
@@ -61,7 +57,7 @@ public class RoleAuthority extends SuperEntity<Long> {
      * 角色id
      * #pd_auth_role
      */
-    @ApiModelProperty(value = "角色id")
+    @Schema(description = "角色id")
     @NotNull(message = "角色id不能为空")
     @TableField("role_id")
     private Long roleId;

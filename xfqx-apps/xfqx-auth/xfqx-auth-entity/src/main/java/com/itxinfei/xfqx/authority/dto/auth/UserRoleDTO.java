@@ -9,9 +9,6 @@ import java.io.Serializable;
 import java.util.List;
 
 import com.itxinfei.xfqx.authority.entity.auth.User;
-
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -19,7 +16,7 @@ import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
 import lombok.experimental.Accessors;
-
+import io.swagger.v3.oas.annotations.media.Schema;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -27,10 +24,10 @@ import lombok.experimental.Accessors;
 @ToString(callSuper = true)
 @EqualsAndHashCode(callSuper = false)
 @Builder
-@ApiModel(value = "UserRoleDTO", description = "用户角色DTO")
+@Schema(name = "UserRoleDTO", description = "用户角色DTO")
 public class UserRoleDTO implements Serializable {
-    @ApiModelProperty(value = "用户id")
+    @Schema(description = "用户id")
     private List<Long> idList;
-    @ApiModelProperty(value = "用户信息")
+    @Schema(description = "用户信息")
     private List<User> userList;
 }

@@ -14,7 +14,6 @@ import org.springframework.core.env.ConfigurableEnvironment;
 
 import java.net.InetAddress;
 import java.net.UnknownHostException;
-
 /**
  * 权限服务启动类
  */
@@ -29,6 +28,7 @@ import java.net.UnknownHostException;
 @EnableLoginArgResolver
 @EnableFormValidator
 public class AuthorityApplication {
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(AuthorityApplication.class);
     public static void main(String[] args) throws UnknownHostException{
         ConfigurableApplicationContext context = SpringApplication.run(AuthorityApplication.class, args);
         ConfigurableEnvironment environment = context.getEnvironment();

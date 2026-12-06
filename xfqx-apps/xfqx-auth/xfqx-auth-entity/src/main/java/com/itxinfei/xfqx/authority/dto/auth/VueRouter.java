@@ -6,10 +6,8 @@ import java.util.List;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.itxinfei.xfqx.model.ITreeNode;
-
-import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
-
+import io.swagger.v3.oas.annotations.media.Schema;
 /**
  * 构建 Vue路由
  *
@@ -25,24 +23,24 @@ public class VueRouter implements ITreeNode<VueRouter, Long>, Serializable {
     @JsonIgnore
     private Long parentId;
 
-    @ApiModelProperty(value = "路径")
+    @Schema(description = "路径")
     private String path;
-    @ApiModelProperty(value = "菜单名称")
+    @Schema(description = "菜单名称")
     private String name;
-    //    @ApiModelProperty(value = "功能描述")
+    //    @Schema(description = "功能描述")
 //    private String describe;
-    @ApiModelProperty(value = "组件")
+    @Schema(description = "组件")
     private String component;
-    @ApiModelProperty(value = "重定向")
+    @Schema(description = "重定向")
     private String redirect;
 
-    @ApiModelProperty(value = "元数据")
+    @Schema(description = "元数据")
     private RouterMeta meta;
-    @ApiModelProperty(value = "是否隐藏")
+    @Schema(description = "是否隐藏")
     private Boolean hidden = false;
-    @ApiModelProperty(value = "总是显示")
+    @Schema(description = "总是显示")
     private Boolean alwaysShow = false;
-    @ApiModelProperty(value = "子路由")
+    @Schema(description = "子路由")
     private List<VueRouter> children;
 
 //    @JsonIgnore

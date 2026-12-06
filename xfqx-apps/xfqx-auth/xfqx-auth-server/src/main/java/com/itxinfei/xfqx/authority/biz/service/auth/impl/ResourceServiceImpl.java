@@ -3,7 +3,7 @@ import java.io.Serializable;
 import java.util.Collection;
 import java.util.List;
 import java.util.stream.Collectors;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import com.itxinfei.xfqx.authority.biz.service.auth.ResourceService;
 import com.itxinfei.xfqx.authority.dto.auth.ResourceQueryDTO;
 import com.itxinfei.xfqx.authority.entity.auth.Resource;
@@ -72,7 +72,7 @@ public class ResourceServiceImpl extends ServiceImpl<ResourceMapper, Resource> i
     }
 
     @Override
-    public boolean removeByIds(Collection<? extends Serializable> idList) {
+    public boolean removeByIds(Collection<?> idList) {
         boolean result = super.removeByIds(idList);
         // 资源删除后，清除网关缓存的"需要鉴权的资源列表"
         evictResourceCache();

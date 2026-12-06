@@ -4,13 +4,8 @@ import cn.hutool.core.util.StrUtil;
 import com.itxinfei.xfqx.base.R;
 import com.itxinfei.xfqx.exception.BizException;
 import com.itxinfei.xfqx.exception.code.ExceptionCode;
-import com.itxinfei.xfqx.base.R;
-import com.itxinfei.xfqx.exception.BizException;
-import com.itxinfei.xfqx.exception.code.ExceptionCode;
 import com.itxinfei.xfqx.utils.StrPool;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.ibatis.exceptions.PersistenceException;
-import org.mybatis.spring.MyBatisSystemException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.MediaType;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -25,20 +20,17 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import org.springframework.web.multipart.MultipartException;
 import org.springframework.web.multipart.support.MissingServletRequestPartException;
 
-import javax.servlet.ServletException;
-import javax.servlet.http.HttpServletRequest;
-import javax.validation.ConstraintViolation;
-import javax.validation.ConstraintViolationException;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.ConstraintViolationException;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
-
 import static com.itxinfei.xfqx.exception.code.ExceptionCode.METHOD_NOT_ALLOWED;
 import static com.itxinfei.xfqx.exception.code.ExceptionCode.REQUIRED_FILE_PARAM_EX;
 import static com.itxinfei.xfqx.utils.StrPool.EMPTY;
-
-
 /**
  *
  */
@@ -203,26 +195,6 @@ public abstract class DefaultGlobalExceptionHandler {
     public R<String> handleHttpRequestMethodNotSupportedException(HttpRequestMethodNotSupportedException ex, HttpServletRequest request) {
         log.warn("HttpRequestMethodNotSupportedException:", ex);
         return R.result(ExceptionCode.METHOD_NOT_ALLOWED.getCode(), StrPool.EMPTY, ExceptionCode.METHOD_NOT_ALLOWED.getMsg()).setPath(request.getRequestURI());
-    }
-
-
-    @ExceptionHandler(PersistenceException.class)
-    public R<String> persistenceException(PersistenceException ex, HttpServletRequest request) {
-        log.warn("PersistenceException:", ex);
-        if (ex.getCause() instanceof BizException) {
-            BizException cause = (BizException) ex.getCause();
-            return R.result(cause.getCode(), StrPool.EMPTY, cause.getMessage());
-        }
-        return R.result(ExceptionCode.SQL_EX.getCode(), StrPool.EMPTY, ExceptionCode.SQL_EX.getMsg()).setPath(request.getRequestURI());
-    }
-
-    @ExceptionHandler(MyBatisSystemException.class)
-    public R<String> myBatisSystemException(MyBatisSystemException ex, HttpServletRequest request) {
-        log.warn("PersistenceException:", ex);
-        if (ex.getCause() instanceof PersistenceException) {
-            return this.persistenceException((PersistenceException) ex.getCause(), request);
-        }
-        return R.result(ExceptionCode.SQL_EX.getCode(), StrPool.EMPTY, ExceptionCode.SQL_EX.getMsg()).setPath(request.getRequestURI());
     }
 
     @ExceptionHandler(SQLException.class)

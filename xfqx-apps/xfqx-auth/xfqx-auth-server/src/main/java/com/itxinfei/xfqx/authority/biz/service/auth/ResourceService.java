@@ -1,6 +1,6 @@
 package com.itxinfei.xfqx.authority.biz.service.auth;
 import java.util.List;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.baomidou.mybatisplus.spring.service.IService;
 import com.itxinfei.xfqx.authority.dto.auth.ResourceQueryDTO;
 import com.itxinfei.xfqx.authority.entity.auth.Resource;
 /**

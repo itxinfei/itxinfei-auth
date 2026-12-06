@@ -176,3 +176,12 @@ xfqx                       # 聚合工程（仓库 xfqx，历史名称 pinda-aut
 ## 十、许可
 
 本仓库为个人学习归档，**不授予任何许可**，请勿用于商业用途。原始代码著作权归原作者／原课程机构，归属声明见 [NOTICE](NOTICE)。
+
+## 联系
+
+技术问题、bug 反馈、合作与闭源商用授权，都可以直接找我：
+
+- 邮箱：[747011882@qq.com](mailto:747011882@qq.com)
+- QQ：747011882 · QQ 群：[661543188](https://qm.qq.com/cgi-bin/qm/qr?k=gNgch-wCkfUu-QbI7DZSudrax2BN7vY0)
+- 微信公众号：心飞为你飞
+- Gitee：[gitee.com/itxinfei](https://gitee.com/itxinfei) · GitHub：[github.com/itxinfei](https://github.com/itxinfei)

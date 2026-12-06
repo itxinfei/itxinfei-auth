@@ -1,6 +1,5 @@
-FROM openjdk:8-jre
-RUN cp /usr/share/zoneinfo/Asia/Shanghai /etc/localtime \
-    && echo "Asia/Shanghai" > /etc/timezone
+FROM eclipse-temurin:25-jre
+RUN ln -snf /usr/share/zoneinfo/Asia/Shanghai /etc/localtime && echo "Asia/Shanghai" > /etc/timezone
 
 ARG JAR_FILE
 COPY ${JAR_FILE} /app.jar

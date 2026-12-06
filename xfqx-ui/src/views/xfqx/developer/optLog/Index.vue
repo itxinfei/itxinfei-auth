@@ -45,14 +45,14 @@
           {{ $t('table.more') }}
           <i class="el-icon-arrow-down el-icon--right" />
         </el-button>
-        <el-dropdown-menu slot="dropdown">
+        <el-dropdown-menu #dropdown>
           <el-dropdown-item
             v-has-permission="['optLog:delete']"
-            @click.native="batchDelete"
+            @click="batchDelete"
           >{{ $t('table.delete') }}</el-dropdown-item>
           <el-dropdown-item
             v-has-permission="['optLog:export']"
-            @click.native="exportExcel"
+            @click="exportExcel"
           >{{ $t('table.export') }}</el-dropdown-item>
         </el-dropdown-menu>
       </el-dropdown>
@@ -60,7 +60,7 @@
     <el-card shadow="never" style="margin-top: 10px;">
       <el-table
         :key="tableKey"
-        ref="table"
+        ref="tableRef"
         v-loading="loading"
         :data="tableData.records"
         :header-cell-style="{background:'#FCFBFF',border:'0'}"
@@ -78,7 +78,7 @@
           prop="userName"
           width="100px"
         >
-          <template slot-scope="scope">
+          <template #default="scope">
             <span>{{ scope.row.userName }}</span>
           </template>
         </el-table-column>
@@ -89,7 +89,7 @@
           min-width="120px"
           prop="requestUri"
         >
-          <template slot-scope="scope">
+          <template #default="scope">
             <span>{{ scope.row.requestUri }}</span>
           </template>
         </el-table-column>
@@ -103,7 +103,7 @@
           prop="httpMethod"
           width="100px"
         >
-          <template slot-scope="scope">
+          <template #default="scope">
             <span>{{ scope.row.httpMethod.desc }}</span>
           </template>
         </el-table-column>
@@ -114,7 +114,7 @@
           prop="requestIp"
           width="100px"
         >
-          <template slot-scope="scope">
+          <template #default="scope">
             <span>{{ scope.row.requestIp }}</span>
           </template>
         </el-table-column>
@@ -125,7 +125,7 @@
           min-width="100px"
           prop="description"
         >
-          <template slot-scope="scope">
+          <template #default="scope">
             <span>{{ scope.row.description }}</span>
           </template>
         </el-table-column>
@@ -140,10 +140,10 @@
           prop="type"
           width="80px"
         >
-          <template slot-scope="scope">
+          <template #default="scope">
             <span>
               <el-badge
-                :type="(scope.row.type && scope.row.type.code == 'OPT')? 'success':'danger' "
+                :type="(scope.row.type && scope.row.type.code == 'OPT') ? 'success' : 'danger' "
                 class="item"
                 is-dot
               />
@@ -158,7 +158,7 @@
           min-width="120px"
           prop="actionMethod"
         >
-          <template slot-scope="scope">
+          <template #default="scope">
             <span>{{ scope.row.classPath + '.' + scope.row.actionMethod }}</span>
           </template>
         </el-table-column>
@@ -171,7 +171,7 @@
           sortable="custom"
           width="170px"
         >
-          <template slot-scope="scope">
+          <template #default="scope">
             <span>{{ scope.row.startTime }}</span>
           </template>
         </el-table-column>
@@ -182,8 +182,8 @@
           prop="consumingTime"
           width="110px"
         >
-          <template slot-scope="{row}">
-            <el-tag :type="row.consumingTime | timeFilter">{{ transTime(row.consumingTime) }}</el-tag>
+          <template #default="{ row }">
+            <el-tag :type="timeTagType(row.consumingTime)">{{ transTime(row.consumingTime) }}</el-tag>
           </template>
         </el-table-column>
         <el-table-column :formatter="uaForamt" label="终端 | 浏览器" prop="ua" width="120" />
@@ -193,7 +193,7 @@
           class-name="small-padding fixed-width"
           width="110px"
         >
-          <template slot-scope="{row}">
+          <template #default="{ row }">
             <i
               v-has-permission="['optLog:delete']"
               style="color: #009EFF;"
@@ -209,29 +209,30 @@
         </el-table-column>
       </el-table>
       <pagination
-        v-show="tableData.total>0"
-        :limit.sync="pagination.size"
-        :page.sync="pagination.current"
+        v-show="tableData.total > 0"
+        v-model:limit="pagination.size"
+        v-model:page="pagination.current"
         :total="Number(tableData.total)"
         @pagination="fetch"
       />
     </el-card>
 
     <el-drawer
-      v-model="currentRow"
+      v-model="drawer"
       :before-close="closeDrawer"
-      :visible.sync="drawer"
       direction="rtl"
     >
-      <div slot="title" class="clearfix">
-        <el-badge
-          :type="(currentRow.type && currentRow.type.code == 'OPT')? 'success':'danger' "
-          class="item"
-          is-dot
-        />
-        {{ currentRow.type ? currentRow.type.desc : '' }}
-        {{ currentRow.requestUri }}
-      </div>
+      <template #title>
+        <div class="clearfix">
+          <el-badge
+            :type="(currentRow.type && currentRow.type.code == 'OPT') ? 'success' : 'danger' "
+            class="item"
+            is-dot
+          />
+          {{ currentRow.type ? currentRow.type.desc : '' }}
+          {{ currentRow.requestUri }}
+        </div>
+      </template>
       <el-scrollbar style="height: 100%;">
         <el-card class="box-card">
           <div class="box-item">
@@ -259,175 +260,190 @@
     </el-drawer>
   </div>
 </template>
-<script>
-import Pagination from '@/components/Pagination'
-import { readUserAgent } from '@/utils/utils'
+<script setup lang="ts">
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfqx
+ * 描述：操作日志列表（迁移自 Vue 2 Options API；timeFilter 管道改函数调用）
+ */
+import { reactive, ref, computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import Pagination from '@/components/Pagination/index.vue'
+import { readUserAgent, converEnum } from '@/utils/utils'
 import optLogApi from '@/api/OptLog.js'
+import { useCommonStore } from '@/store/modules/common'
 
-export default {
-  name: 'OptLog',
-  components: { Pagination },
-  filters: {
-    timeFilter(time) {
-      if (time < 500) {
-        return 'success'
-      } else if (time < 1000) {
-        return ''
-      } else if (time < 1500) {
-        return 'warning'
-      } else {
-        return 'danger'
-      }
-    }
-  },
-  data() {
-    return {
-      tableKey: 0,
-      loading: false,
-      queryParams: {
-        type: null,
-        httpMethod: null
-      },
-      sort: {},
-      selection: [],
-      tableData: {},
-      pagination: {
-        size: 10,
-        current: 1
-      },
-      drawer: false,
-      currentRow: {}
-    }
-  },
-  computed: {
-    typeFilters() {
-      return this.conver(this.$store.state.common.enums.LogType)
-    },
-    httpMethodFilters() {
-      return this.conver(this.$store.state.common.enums.HttpMethod)
-    }
-  },
-  mounted() {
-    this.fetch()
-  },
-  methods: {
-    conver(obj) {
-      const list = []
-      if (obj) {
-        for (let key in obj) {
-          list.push({
-            text: obj[key],
-            value: key
-          })
-        }
-      }
-      return list
-    },
-    onSelectChange(selection) {
-      this.selection = selection
-    },
-    exportExcel() {},
-    // filterHttpMethod (value, row) {
-    //   return row.httpMethod.code === value
-    // },
-    // filterStatus (value, row) {
-    //   return row.type.code === value
-    // },
-    fetch(params = {}) {
-      params.current = this.pagination.current
-      params.size = this.pagination.size
-      if (this.queryParams.timeRange) {
-        params.startCreateTime = this.queryParams.timeRange[0]
-        params.endCreateTime = this.queryParams.timeRange[1]
-      }
-      this.loading = true
+interface OptLogRow {
+  id: string | number
+  userName?: string
+  requestUri?: string
+  requestIp?: string
+  description?: string
+  type?: { code: string; desc?: string }
+  actionMethod?: string
+  classPath?: string
+  startTime?: string
+  consumingTime?: number
+  ua?: string
+  params?: string
+  result?: string
+  exDetail?: string
+  [key: string]: any
+}
 
-      optLogApi.page(params).then(response => {
-        const res = response.data
-        this.loading = false
-        this.tableData = res.data
-      })
-    },
-    singleDelete(row) {
-      this.$refs.table.toggleRowSelection(row, true)
-      this.batchDelete()
-    },
-    batchDelete() {
-      if (!this.selection.length) {
-        this.$message({
-          message: this.$t('tips.noDataSelected'),
-          type: 'warning'
-        })
-        return
-      }
-      this.$confirm(this.$t('tips.confirmDelete'), this.$t('common.tips'), {
-        confirmButtonText: this.$t('common.confirm'),
-        cancelButtonText: this.$t('common.cancel'),
-        type: 'warning'
-      })
-        .then(() => {
-          const logIds = this.selection.map(item => item.id)
-          this.delete(logIds)
-        })
-        .catch(() => {
-          this.clearSelections()
-        })
-    },
-    clearSelections() {
-      this.$refs.table.clearSelection()
-    },
-    delete(logIds) {
-      optLogApi.delete({ ids: logIds }).then(response => {
-        const res = response.data
-        if (res.isSuccess) {
-          this.$message({
-            message: this.$t('tips.deleteSuccess'),
-            type: 'success'
-          })
-        }
-        this.search()
-      })
-    },
-    search() {
-      this.fetch({
-        ...this.queryParams,
-        ...this.sort
-      })
-    },
-    reset() {
-      this.queryParams = {}
-      this.sort = {}
-      this.$refs.table.clearSort()
-      this.$refs.table.clearFilter()
-      this.search()
-    },
-    transTime(time) {
-      return `${time} ms`
-    },
-    sortChange(val) {
-      this.sort.field = val.prop
-      this.sort.order = val.order
-      this.search()
-    },
-    filterChange(filters) {
-      for (const key in filters) {
-        this.queryParams[key] = filters[key][0]
-      }
-      this.search()
-    },
-    onView(row) {
-      this.currentRow = row
-      this.drawer = true
-    },
-    closeDrawer(done) {
-      done()
-      this.currentRow = {}
-    },
-    uaForamt(row) {
-      let ua = readUserAgent(row.ua)
-      return ua.terminal + '  |  ' + ua.browser
-    }
+const { t } = useI18n()
+const commonStore = useCommonStore()
+
+const tableRef = ref<any>(null)
+const tableKey = ref(0)
+const loading = ref(false)
+const queryParams = reactive<{ type: any; httpMethod: any; [key: string]: any }>({
+  type: null,
+  httpMethod: null
+})
+const sort = reactive<Record<string, any>>({})
+const selection = ref<OptLogRow[]>([])
+const tableData = reactive<{ total: number; records: OptLogRow[] }>({ total: 0, records: [] })
+const pagination = reactive({ size: 10, current: 1 })
+const drawer = ref(false)
+const currentRow = ref<OptLogRow | Record<string, any>>({})
+
+// 原 filters.timeFilter 管道 → 函数调用（filter 函数源码内联）
+function timeTagType(time: number) {
+  if (time < 500) {
+    return 'success'
+  } else if (time < 1000) {
+    return ''
+  } else if (time < 1500) {
+    return 'warning'
+  } else {
+    return 'danger'
   }
+}
+
+// 原 methods.conver：枚举对象转表格 filters 列表（收敛到 utils.converEnum，与 myMsgs 同口径）
+const typeFilters = computed(() => converEnum(commonStore.enums.LogType))
+const httpMethodFilters = computed(() => converEnum(commonStore.enums.HttpMethod))
+
+// created/mounted 等价：setup 顶层执行
+fetch()
+
+function onSelectChange(selectionRows: OptLogRow[]) {
+  selection.value = selectionRows
+}
+
+function exportExcel() {}
+
+function fetch(params: Record<string, any> = {}) {
+  params.current = pagination.current
+  params.size = pagination.size
+  if (queryParams.timeRange) {
+    params.startCreateTime = queryParams.timeRange[0]
+    params.endCreateTime = queryParams.timeRange[1]
+  }
+  loading.value = true
+
+  optLogApi.page(params).then((response: any) => {
+    const res = response.data
+    loading.value = false
+    tableData.total = res.data.total
+    tableData.records = res.data.records
+  })
+}
+
+function singleDelete(row: OptLogRow) {
+  tableRef.value?.toggleRowSelection(row, true)
+  batchDelete()
+}
+
+function batchDelete() {
+  if (!selection.value.length) {
+    ElMessage({
+      message: t('tips.noDataSelected'),
+      type: 'warning'
+    })
+    return
+  }
+  ElMessageBox.confirm(t('tips.confirmDelete'), t('common.tips'), {
+    confirmButtonText: t('common.confirm'),
+    cancelButtonText: t('common.cancel'),
+    type: 'warning'
+  })
+    .then(() => {
+      const logIds = selection.value.map(item => item.id)
+      deleteLog(logIds)
+    })
+    .catch(() => {
+      clearSelections()
+    })
+}
+
+function clearSelections() {
+  tableRef.value?.clearSelection()
+}
+
+function deleteLog(logIds: (string | number)[]) {
+  optLogApi.delete({ ids: logIds }).then((response: any) => {
+    const res = response.data
+    if (res.isSuccess) {
+      ElMessage({
+        message: t('tips.deleteSuccess'),
+        type: 'success'
+      })
+    }
+    search()
+  })
+}
+
+function search() {
+  fetch({
+    ...queryParams,
+    ...sort
+  })
+}
+
+function reset() {
+  Object.keys(queryParams).forEach(key => delete queryParams[key])
+  Object.keys(sort).forEach(key => delete sort[key])
+  queryParams.type = null
+  queryParams.httpMethod = null
+  tableRef.value?.clearSort()
+  tableRef.value?.clearFilter()
+  search()
+}
+
+function transTime(time: number) {
+  return `${time} ms`
+}
+
+function sortChange(val: { prop: string; order: string | null }) {
+  sort.field = val.prop
+  sort.order = val.order
+  search()
+}
+
+function filterChange(filters: Record<string, any[]>) {
+  for (const key in filters) {
+    queryParams[key] = filters[key][0]
+  }
+  search()
+}
+
+function onView(row: OptLogRow) {
+  currentRow.value = row
+  drawer.value = true
+}
+
+function closeDrawer(done: () => void) {
+  done()
+  currentRow.value = {}
+}
+
+function uaForamt(row: OptLogRow) {
+  let ua = readUserAgent(row.ua)
+  return ua.terminal + '  |  ' + ua.browser
 }
 </script>
 <style lang="scss">

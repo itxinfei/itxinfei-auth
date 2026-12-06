@@ -1,6 +1,6 @@
 <template>
   <div class="app-container">
-    <el-form ref="form" :model="config" :rules="rules" label-position="right" label-width="150px">
+    <el-form ref="formRef" :model="config" :rules="rules" label-position="right" label-width="150px">
       <el-form-item :label="$t('table.gen.config.author')" prop="author">
         <el-input v-model="config.author" />
       </el-form-item>
@@ -40,97 +40,113 @@
     </el-form>
   </div>
 </template>
-<script>
-export default {
-  name: 'GeneratorConfig',
-  data() {
-    return {
-      config: this.initConfig(),
-      rules: {
-        author: [
-          { required: true, message: this.$t('rules.require'), trigger: 'blur' },
-          { max: 20, message: this.$t('rules.noMoreThan20'), trigger: 'blur' }
-        ],
-        basePackage: [
-          { required: true, message: this.$t('rules.require'), trigger: 'blur' },
-          { max: 50, message: this.$t('rules.noMoreThan50'), trigger: 'blur' }
-        ],
-        entityPackage: [
-          { required: true, message: this.$t('rules.require'), trigger: 'blur' },
-          { max: 20, message: this.$t('rules.noMoreThan20'), trigger: 'blur' }
-        ],
-        mapperPackage: [
-          { required: true, message: this.$t('rules.require'), trigger: 'blur' },
-          { max: 20, message: this.$t('rules.noMoreThan20'), trigger: 'blur' }
-        ],
-        mapperXmlPackage: [
-          { required: true, message: this.$t('rules.require'), trigger: 'blur' },
-          { max: 20, message: this.$t('rules.noMoreThan20'), trigger: 'blur' }
-        ],
-        servicePackage: [
-          { required: true, message: this.$t('rules.require'), trigger: 'blur' },
-          { max: 20, message: this.$t('rules.noMoreThan20'), trigger: 'blur' }
-        ],
-        serviceImplPackage: [
-          { required: true, message: this.$t('rules.require'), trigger: 'blur' },
-          { max: 20, message: this.$t('rules.noMoreThan20'), trigger: 'blur' }
-        ],
-        controllerPackage: [
-          { required: true, message: this.$t('rules.require'), trigger: 'blur' },
-          { max: 20, message: this.$t('rules.noMoreThan20'), trigger: 'blur' }
-        ],
-        trimValue: [
-          { validator: (rule, value, callback) => {
-            if (this.config.isTrim === '1' && !value.trim().length) {
-              callback(this.$t('rules.require'))
-            } else {
-              callback()
-            }
-          }, trigger: 'blur' },
-          { max: 10, message: this.$t('rules.noMoreThan10'), trigger: 'blur' }
-        ]
-      }
-    }
-  },
-  mounted() {
-    this.getConfig()
-  },
-  methods: {
-    initConfig() {
-      return {
-        id: '',
-        author: '',
-        basePackage: '',
-        entityPackage: '',
-        mapperPackage: '',
-        mapperXmlPackage: '',
-        servicePackage: '',
-        serviceImplPackage: '',
-        controllerPackage: '',
-        isTrim: '',
-        trimValue: ''
-      }
-    },
-    getConfig() {
-      this.$get('system/generatorConfig').then((r) => {
-        const data = r.data.data
-        this.config = { ...data }
-      })
-    },
-    submit() {
-      this.$refs.form.validate((valid) => {
-        if (valid) {
-          this.$post('system/generatorConfig', { ...this.config }).then(() => {
-            this.$message({
-              message: this.$t('tips.updateSuccess'),
-              type: 'success'
-            })
-          })
+
+<script setup lang="ts">
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfqx
+ * 描述：代码生成器配置页（迁移自 Vue 2 GeneratorConfig；配置加载与保存接口不变）
+ */
+import { reactive, ref, onMounted } from 'vue'
+import { ElMessage } from 'element-plus'
+import { useI18n } from 'vue-i18n'
+import request from '@/utils/request'
+
+const { t } = useI18n()
+
+const config = reactive<Record<string, any>>(initConfig())
+
+const rules = {
+  author: [
+    { required: true, message: t('rules.require'), trigger: 'blur' },
+    { max: 20, message: t('rules.noMoreThan20'), trigger: 'blur' }
+  ],
+  basePackage: [
+    { required: true, message: t('rules.require'), trigger: 'blur' },
+    { max: 50, message: t('rules.noMoreThan50'), trigger: 'blur' }
+  ],
+  entityPackage: [
+    { required: true, message: t('rules.require'), trigger: 'blur' },
+    { max: 20, message: t('rules.noMoreThan20'), trigger: 'blur' }
+  ],
+  mapperPackage: [
+    { required: true, message: t('rules.require'), trigger: 'blur' },
+    { max: 20, message: t('rules.noMoreThan20'), trigger: 'blur' }
+  ],
+  mapperXmlPackage: [
+    { required: true, message: t('rules.require'), trigger: 'blur' },
+    { max: 20, message: t('rules.noMoreThan20'), trigger: 'blur' }
+  ],
+  servicePackage: [
+    { required: true, message: t('rules.require'), trigger: 'blur' },
+    { max: 20, message: t('rules.noMoreThan20'), trigger: 'blur' }
+  ],
+  serviceImplPackage: [
+    { required: true, message: t('rules.require'), trigger: 'blur' },
+    { max: 20, message: t('rules.noMoreThan20'), trigger: 'blur' }
+  ],
+  controllerPackage: [
+    { required: true, message: t('rules.require'), trigger: 'blur' },
+    { max: 20, message: t('rules.noMoreThan20'), trigger: 'blur' }
+  ],
+  trimValue: [
+    {
+      validator: (rule: any, value: string, callback: (e?: Error | string) => void) => {
+        if (config.isTrim === '1' && !value.trim().length) {
+          callback(t('rules.require'))
         } else {
-          return false
+          callback()
         }
+      },
+      trigger: 'blur'
+    },
+    { max: 10, message: t('rules.noMoreThan10'), trigger: 'blur' }
+  ]
+}
+
+const formRef = ref<any>(null)
+
+onMounted(() => {
+  getConfig()
+})
+
+function initConfig() {
+  return {
+    id: '',
+    author: '',
+    basePackage: '',
+    entityPackage: '',
+    mapperPackage: '',
+    mapperXmlPackage: '',
+    servicePackage: '',
+    serviceImplPackage: '',
+    controllerPackage: '',
+    isTrim: '',
+    trimValue: ''
+  }
+}
+
+function getConfig() {
+  request.get('system/generatorConfig').then((r) => {
+    const data = r.data.data
+    Object.keys(config).forEach((k) => {
+      delete (config as any)[k]
+    })
+    Object.assign(config, { ...data })
+  })
+}
+
+function submit() {
+  formRef.value?.validate((valid: boolean) => {
+    if (valid) {
+      request.post('system/generatorConfig', { ...config }).then(() => {
+        ElMessage({
+          message: t('tips.updateSuccess'),
+          type: 'success'
+        })
       })
     }
-  }
+  })
 }
 </script>

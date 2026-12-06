@@ -1,7 +1,7 @@
 <template>
-  <div style="padding: 0 15px;" @click="toggleClick">
+  <div style="padding: 0 15px" @click="toggleClick">
     <svg
-      :class="{'is-active':isActive}"
+      :class="{ 'is-active': isActive }"
       class="hamburger"
       viewBox="0 0 1024 1024"
       xmlns="http://www.w3.org/2000/svg"
@@ -13,20 +13,25 @@
   </div>
 </template>
 
-<script>
-export default {
-  name: 'Hamburger',
-  props: {
-    // eslint-disable-next-line vue/require-prop-types
-    isActive: {
-      default: false
-    }
-  },
-  methods: {
-    toggleClick() {
-      this.$emit('toggleClick')
-    }
+<script setup lang="ts">
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfqx
+ * 描述：汉堡按钮（迁移自 Vue 2 Hamburger）
+ */
+defineProps({
+  isActive: {
+    default: false
   }
+})
+
+const emit = defineEmits<{
+  toggleClick: []
+}>()
+
+function toggleClick() {
+  emit('toggleClick')
 }
 </script>
 
@@ -36,6 +41,7 @@ export default {
   vertical-align: middle;
   width: 20px;
   height: 20px;
+  cursor: pointer;
 }
 
 .hamburger.is-active {

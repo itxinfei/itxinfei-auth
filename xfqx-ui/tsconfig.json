@@ -1,0 +1,27 @@
+{
+  "compilerOptions": {
+    "target": "esnext",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    // 存量 Vue 2 代码迁 TS 6 strict 会撞大量机械类型错，按 xfjz-admin 同批口径拍板显式宽松
+    "strict": false,
+    "noImplicitAny": false,
+    "noImplicitThis": false,
+    "ignoreDeprecations": "6.0",
+    "jsx": "preserve",
+    "importHelpers": true,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    // element-plus/@vueuse 自带 .d.ts 在 TS 6 下报 lib 级错误，
+    // 库声明文件不属本项目代码，skipLibCheck 跳过，避免升级基线后 vue-tsc 被第三方声明污染
+    "skipLibCheck": true,
+    "sourceMap": true,
+    "baseUrl": ".",
+    "types": ["node", "vite/client"],
+    "paths": {
+      "@/*": ["src/*"]
+    }
+  },
+  "include": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.vue", "vite.config.ts"],
+  "exclude": ["node_modules", "dist"]
+}

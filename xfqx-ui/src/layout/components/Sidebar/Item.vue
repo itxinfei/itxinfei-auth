@@ -1,29 +1,25 @@
-<script>
-export default {
-  name: 'MenuItem',
-  functional: true,
-  props: {
-    icon: {
-      type: String,
-      default: ''
-    },
-    title: {
-      type: String,
-      default: ''
-    }
+<template>
+  <span>
+    <i v-if="icon" :class="icon" />
+    <span v-if="title">{{ title }}</span>
+  </span>
+</template>
+
+<script setup lang="ts">
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfqx
+ * 描述：菜单项渲染（vue2 functional JSX 迁 template；slot=title 语义在 Vue 3 由父级 class 接管）
+ */
+defineProps({
+  icon: {
+    type: String,
+    default: ''
   },
-  render(h, context) {
-    const { icon, title } = context.props
-    const vnodes = []
-
-    if (icon) {
-      vnodes.push(<i class={icon}></i>)
-    }
-
-    if (title) {
-      vnodes.push(<span slot='title'>{(title)}</span>)
-    }
-    return vnodes
+  title: {
+    type: String,
+    default: ''
   }
-}
+})
 </script>

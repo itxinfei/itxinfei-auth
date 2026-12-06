@@ -9,30 +9,27 @@
   </div>
 </template>
 
-<script>
-export default {
-  name: 'PanThumb',
-  props: {
-    image: {
-      type: String,
-      required: true
-    },
-    zIndex: {
-      type: Number,
-      default: 1
-    },
-    width: {
-      type: String,
-      default: '150px'
-    },
-    height: {
-      type: String,
-      default: '150px'
-    }
+<script setup lang="ts">
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfqx
+ * 描述：圆形头像展示组件（迁移自 Vue 2 PanThumb，Props 逐项保留）
+ */
+withDefaults(
+  defineProps<{
+    image: string
+    zIndex?: number
+    width?: string
+    height?: string
+  }>(),
+  {
+    zIndex: 1,
+    width: '150px',
+    height: '150px'
   }
-}
+)
 </script>
-
 <style scoped>
 .pan-item {
   width: 200px;

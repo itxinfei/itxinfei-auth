@@ -21,20 +21,20 @@
       >
         <el-button>
           {{ $t('table.more') }}
-          <i class="el-icon-arrow-down el-icon--right" />
+          <el-icon class="el-icon--right"><ArrowDown /></el-icon>
         </el-button>
-        <el-dropdown-menu slot="dropdown">
+        <el-dropdown-menu #dropdown>
           <el-dropdown-item
             v-has-permission="['dict:add']"
-            @click.native="add"
+            @click="add"
           >{{ $t('table.add') }}</el-dropdown-item>
           <el-dropdown-item
             v-has-permission="['dict:delete']"
-            @click.native="batchDelete"
+            @click="batchDelete"
           >{{ $t('table.delete') }}</el-dropdown-item>
           <el-dropdown-item
             v-has-permission="['dict:export']"
-            @click.native="exportExcel"
+            @click="exportExcel"
           >{{ $t('table.export') }}</el-dropdown-item>
         </el-dropdown-menu>
       </el-dropdown>
@@ -42,7 +42,7 @@
 
     <el-table
       :key="tableKey"
-      ref="table"
+      ref="tableRef"
       v-loading="loading"
       :data="tableData.records"
       border
@@ -60,7 +60,7 @@
         align="center"
         prop="name"
       >
-        <template slot-scope="scope">
+        <template #default="scope">
           <span>{{ scope.row.code }}</span>
         </template>
       </el-table-column>
@@ -70,7 +70,7 @@
         align="center"
         prop="name"
       >
-        <template slot-scope="scope">
+        <template #default="scope">
           <span>{{ scope.row.name }}</span>
         </template>
       </el-table-column>
@@ -80,7 +80,7 @@
         align="center"
         prop="describe"
       >
-        <template slot-scope="scope">
+        <template #default="scope">
           <span>{{ scope.row.describe }}</span>
         </template>
       </el-table-column>
@@ -91,9 +91,9 @@
         class-name="status-col"
         width="70px"
       >
-        <template slot-scope="{row}">
+        <template #default="{row}">
           <el-tag
-            :type="row.status | statusFilter"
+            :type="statusFilter(row.status)"
           >{{ row.status ? $t('common.status.valid') : $t('common.status.invalid') }}</el-tag>
         </template>
       </el-table-column>
@@ -104,7 +104,7 @@
         sortable="custom"
         width="170px"
       >
-        <template slot-scope="scope">
+        <template #default="scope">
           <span>{{ scope.row.createTime }}</span>
         </template>
       </el-table-column>
@@ -114,19 +114,19 @@
         class-name="small-padding fixed-width"
         width="100px"
       >
-        <template slot-scope="{row}">
-          <i
+        <template #default="{row}">
+          <el-icon
             v-hasPermission="['dict:update']"
-            class="el-icon-edit table-operation"
+            class="table-operation"
             style="color: #2db7f5;"
             @click="edit(row)"
-          />
-          <i
+          ><Edit /></el-icon>
+          <el-icon
             v-hasPermission="['dict:delete']"
-            class="el-icon-delete table-operation"
+            class="table-operation"
             style="color: #f50;"
             @click="singleDelete(row)"
-          />
+          ><Delete /></el-icon>
           <el-link
             v-has-no-permission="['dict:update','dict:delete']"
             class="no-perm"
@@ -136,13 +136,13 @@
     </el-table>
     <pagination
       v-show="tableData.total>0"
-      :limit.sync="pagination.size"
-      :page.sync="pagination.current"
+      v-model:limit="pagination.size"
+      v-model:page="pagination.current"
       :total="Number(tableData.total)"
       @pagination="fetch"
     />
     <dictionary-edit
-      ref="edit"
+      ref="editRef"
       :dialog-visible="dialog.isVisible"
       :type="dialog.type"
       @close="editClose"
@@ -151,161 +151,180 @@
   </div>
 </template>
 
-<script>
-import Pagination from '@/components/Pagination'
-import DictionaryEdit from './Edit'
+<script setup lang="ts">
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfqx
+ * 描述：字典列表页（迁移自 Vue 2 DictionaryManage；筛选/表格/分页/新增编辑弹窗）
+ */
+import { reactive, ref, onMounted } from 'vue'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { ArrowDown, Edit, Delete } from '@element-plus/icons-vue'
+import { useI18n } from 'vue-i18n'
+import Pagination from '@/components/Pagination/index.vue'
+import DictionaryEdit from './Edit.vue'
 import dictionaryApi from '@/api/Dictionary.js'
 
-export default {
-  name: 'DictionaryManage',
-  components: { Pagination, DictionaryEdit },
-  filters: {
-    statusFilter(status) {
-      const map = {
-        false: 'danger',
-        true: 'success'
-      }
-      return map[status] || 'success'
-    }
-  },
-  data() {
-    return {
-      dialog: {
-        isVisible: false,
-        type: 'add'
-      },
-      tableKey: 0,
-      queryParams: {},
-      sort: {},
-      selection: [],
-      // 以下已修改
-      loading: false,
-      tableData: {
-        total: 0
-      },
-      pagination: {
-        size: 10,
-        current: 1
-      }
-    }
-  },
-  computed: {},
-  watch: {},
-  mounted() {
-    this.fetch()
-  },
-  methods: {
-    filterStatus(value, row) {
-      return row.status === value
-    },
-    editClose() {
-      this.dialog.isVisible = false
-    },
-    editSuccess() {
-      this.search()
-    },
-    onSelectChange(selection) {
-      this.selection = selection
-    },
-    search() {
-      this.fetch({
-        ...this.queryParams,
-        ...this.sort
-      })
-      this.$emit('dictionaryClick', { id: -1 })
-    },
-    reset() {
-      this.queryParams = {}
-      this.sort = {}
-      this.$refs.table.clearSort()
-      this.$refs.table.clearFilter()
-      this.search()
-    },
-    exportExcel() {
-      this.$message({
-        message: '待完善',
-        type: 'warning'
-      })
-    },
-    singleDelete(row) {
-      this.$refs.table.toggleRowSelection(row, true)
-      this.batchDelete()
-    },
-    batchDelete() {
-      if (!this.selection.length) {
-        this.$message({
-          message: this.$t('tips.noDataSelected'),
-          type: 'warning'
-        })
-        return
-      }
-      this.$confirm(this.$t('tips.confirmDelete'), this.$t('common.tips'), {
-        confirmButtonText: this.$t('common.confirm'),
-        cancelButtonText: this.$t('common.cancel'),
-        type: 'warning'
-      })
-        .then(() => {
-          const ids = []
-          this.selection.forEach(u => {
-            ids.push(u.id)
-          })
-          this.delete(ids)
-        })
-        .catch(() => {
-          this.clearSelections()
-        })
-    },
-    clearSelections() {
-      this.$refs.table.clearSelection()
-    },
-    delete(ids) {
-      dictionaryApi.delete({ ids: ids }).then(response => {
-        const res = response.data
-        if (res.isSuccess) {
-          this.$message({
-            message: this.$t('tips.deleteSuccess'),
-            type: 'success'
-          })
-        }
-        this.search()
-      })
-    },
-    add() {
-      this.dialog.type = 'add'
-      this.dialog.isVisible = true
-      this.$refs.edit.setDictionary(false)
-    },
-    edit(row) {
-      this.$refs.edit.setDictionary(row)
-      this.dialog.type = 'edit'
-      this.dialog.isVisible = true
-    },
-    fetch(params = {}) {
-      this.loading = true
-      params.size = this.pagination.size
-      params.current = this.pagination.current
-      // if (this.queryParams.timeRange) {
-      //   params.startCreateTime = this.queryParams.timeRange[0]
-      //   params.endCreateTime = this.queryParams.timeRange[1]
-      // }
-      dictionaryApi.page(params).then(response => {
-        const res = response.data
-        this.loading = false
-        if (res.isError) {
-          return
-        }
-        this.tableData = res.data
-      })
-    },
-    sortChange(val) {
-      this.sort.field = val.prop
-      this.sort.order = val.order
-      this.search()
-    },
-    rowClick(row) {
-      this.$emit('dictionaryClick', row)
-    }
+const { t } = useI18n()
+
+const emit = defineEmits<{
+  (e: 'dictionaryClick', row: any): void
+  (e: 'resetItem'): void
+}>()
+
+// filters.statusFilter 迁为组件内函数（Vue 3 移除过滤器管道语法）
+function statusFilter(status: boolean) {
+  const map: Record<string, string> = {
+    false: 'danger',
+    true: 'success'
   }
+  return map[String(status)] || 'success'
+}
+
+const dialog = reactive({
+  isVisible: false,
+  type: 'add'
+})
+const tableKey = ref(0)
+const queryParams = reactive<Record<string, any>>({})
+const sort = reactive<Record<string, any>>({})
+const selection = ref<any[]>([])
+const loading = ref(false)
+const tableData = reactive<any>({
+  total: 0
+})
+const pagination = reactive({
+  size: 10,
+  current: 1
+})
+
+const tableRef = ref<any>(null)
+const editRef = ref<any>(null)
+
+onMounted(() => {
+  fetch()
+})
+
+function filterStatus(value: boolean, row: any) {
+  return row.status === value
+}
+
+function editClose() {
+  dialog.isVisible = false
+}
+
+function editSuccess() {
+  search()
+}
+
+function onSelectChange(sel: any[]) {
+  selection.value = sel
+}
+
+function search() {
+  fetch({
+    ...queryParams,
+    ...sort
+  })
+}
+
+function reset() {
+  Object.keys(queryParams).forEach(k => delete queryParams[k])
+  Object.keys(sort).forEach(k => delete sort[k])
+  tableRef.value.clearSort()
+  tableRef.value.clearFilter()
+  search()
+}
+
+function exportExcel() {
+  ElMessage({
+    message: '待完善',
+    type: 'warning'
+  })
+}
+
+function singleDelete(row: any) {
+  tableRef.value.toggleRowSelection(row, true)
+  batchDelete()
+}
+
+function batchDelete() {
+  if (!selection.value.length) {
+    ElMessage({
+      message: t('tips.noDataSelected'),
+      type: 'warning'
+    })
+    return
+  }
+  ElMessageBox.confirm(t('tips.confirmDelete'), t('common.tips'), {
+    confirmButtonText: t('common.confirm'),
+    cancelButtonText: t('common.cancel'),
+    type: 'warning'
+  })
+    .then(() => {
+      const ids = []
+      selection.value.forEach((u: any) => {
+        ids.push(u.id)
+      })
+      deleteRows(ids)
+    })
+    .catch(() => {
+      clearSelections()
+    })
+}
+
+function clearSelections() {
+  tableRef.value.clearSelection()
+}
+
+function deleteRows(ids: any[]) {
+  dictionaryApi.delete({ ids: ids }).then((response: any) => {
+    const res = response.data
+    if (res.isSuccess) {
+      ElMessage({
+        message: t('tips.deleteSuccess'),
+        type: 'success'
+      })
+    }
+    search()
+  })
+}
+
+function add() {
+  dialog.type = 'add'
+  dialog.isVisible = true
+  editRef.value.setDictionary(false)
+}
+
+function edit(row: any) {
+  editRef.value.setDictionary(row)
+  dialog.type = 'edit'
+  dialog.isVisible = true
+}
+
+function fetch(params: Record<string, any> = {}) {
+  loading.value = true
+  params.size = pagination.size
+  params.current = pagination.current
+  dictionaryApi.page(params).then((response: any) => {
+    const res = response.data
+    loading.value = false
+    if (res.isError) {
+      return
+    }
+    Object.assign(tableData, res.data)
+  })
+}
+
+function sortChange(val: any) {
+  sort.field = val.prop
+  sort.order = val.order
+  search()
+}
+
+function rowClick(row: any) {
+  emit('dictionaryClick', row)
 }
 </script>
 <style lang="scss" scoped>

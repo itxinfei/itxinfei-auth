@@ -4,12 +4,12 @@
     :close-on-press-escape="true"
     :title="title"
     :type="type"
-    :visible.sync="isVisible"
+    v-model="isVisible"
     :width="width"
     top="50px"
   >
     <el-form
-      ref="form"
+      ref="formRef"
       :model="dictionaryItem"
       :rules="rules"
       label-position="right"
@@ -30,8 +30,8 @@
       </el-form-item>
       <el-form-item :label="$t('table.dictionaryItem.status')" prop="status">
         <el-radio-group v-model="dictionaryItem.status">
-          <el-radio :label="true">{{ $t('common.status.valid') }}</el-radio>
-          <el-radio :label="false">{{ $t('common.status.invalid') }}</el-radio>
+          <el-radio :value="true">{{ $t('common.status.valid') }}</el-radio>
+          <el-radio :value="false">{{ $t('common.status.invalid') }}</el-radio>
         </el-radio-group>
       </el-form-item>
       <el-form-item :label="$t('table.dictionaryItem.sortValue')" prop="sortValue">
@@ -41,190 +41,208 @@
         <el-input v-model="dictionaryItem.describe" />
       </el-form-item>
     </el-form>
-    <div slot="footer" class="dialog-footer">
-      <el-button plain type="warning" @click="isVisible = false">{{ $t('common.cancel') }}</el-button>
-      <el-button plain type="primary" @click="submitForm">{{ $t('common.confirm') }}</el-button>
-    </div>
+    <template #footer>
+      <div class="dialog-footer">
+        <el-button plain type="warning" @click="isVisible = false">{{ $t('common.cancel') }}</el-button>
+        <el-button plain type="primary" @click="submitForm">{{ $t('common.confirm') }}</el-button>
+      </div>
+    </template>
   </el-dialog>
 </template>
-<script>
+
+<script setup lang="ts">
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfqx
+ * 描述：字典项新增/编辑弹窗（迁移自 Vue 2 DictionaryItemEdit；code/dictionaryId 编辑态禁用）
+ */
+import { reactive, ref, computed, onMounted, onBeforeUnmount } from 'vue'
+import { ElMessage } from 'element-plus'
+import { useI18n } from 'vue-i18n'
 import dictionaryItemApi from '@/api/DictionaryItem.js'
 
-export default {
-  name: 'DictionaryItemEdit',
-  components: {},
-  props: {
-    dialogVisible: {
-      type: Boolean,
-      default: false
-    },
-    type: {
-      type: String,
-      default: 'add'
-    }
+const { t } = useI18n()
+
+const props = withDefaults(defineProps<{
+  dialogVisible?: boolean
+  type?: string
+}>(), {
+  dialogVisible: false,
+  type: 'add'
+})
+
+const emit = defineEmits<{
+  (e: 'close'): void
+  (e: 'success'): void
+}>()
+
+const dictionaryItem = reactive<Record<string, any>>(initDictionaryItem())
+const screenWidth = ref(0)
+const width = ref(initWidth())
+
+const formRef = ref<any>(null)
+
+const isVisible = computed<boolean>({
+  get: () => props.dialogVisible,
+  set: () => {
+    close()
+    reset()
+  }
+})
+
+const title = computed(() => {
+  return props.type === 'add'
+    ? t('common.add')
+    : t('common.edit')
+})
+
+const rules = {
+  dictionaryId: {
+    required: true,
+    message: t('rules.require'),
+    trigger: 'blur'
   },
-  data() {
-    return {
-      dictionaryItem: this.initDictionaryItem(),
-      screenWidth: 0,
-      width: this.initWidth(),
-      rules: {
-        dictionaryId: {
-          required: true,
-          message: this.$t('rules.require'),
-          trigger: 'blur'
-        },
-        code: [
-          {
-            required: true,
-            message: this.$t('rules.require'),
-            trigger: 'blur'
-          },
-          {
-            min: 1,
-            max: 64,
-            message: this.$t('rules.range4to10'),
-            trigger: 'blur'
-          }
-        ],
-        name: [
-          {
-            required: true,
-            message: this.$t('rules.require'),
-            trigger: 'blur'
-          },
-          {
-            min: 1,
-            max: 64,
-            message: this.$t('rules.range4to10'),
-            trigger: 'blur'
-          }
-        ],
-        describe: [
-          {
-            min: 1,
-            max: 200,
-            message: this.$t('rules.range4to10'),
-            trigger: 'blur'
-          }
-        ],
-        status: {
-          required: true,
-          message: this.$t('rules.require'),
-          trigger: 'blur'
-        }
-      }
+  code: [
+    {
+      required: true,
+      message: t('rules.require'),
+      trigger: 'blur'
+    },
+    {
+      min: 1,
+      max: 64,
+      message: t('rules.range4to10'),
+      trigger: 'blur'
     }
-  },
-  computed: {
-    isVisible: {
-      get() {
-        return this.dialogVisible
-      },
-      set() {
-        this.close()
-        this.reset()
-      }
+  ],
+  name: [
+    {
+      required: true,
+      message: t('rules.require'),
+      trigger: 'blur'
     },
-    title() {
-      return this.type === 'add'
-        ? this.$t('common.add')
-        : this.$t('common.edit')
+    {
+      min: 1,
+      max: 64,
+      message: t('rules.range4to10'),
+      trigger: 'blur'
     }
-  },
-  watch: {},
-  mounted() {
-    window.onresize = () => {
-      return (() => {
-        this.width = this.initWidth()
-      })()
+  ],
+  describe: [
+    {
+      min: 1,
+      max: 200,
+      message: t('rules.range4to10'),
+      trigger: 'blur'
     }
-  },
-  methods: {
-    initDictionaryItem() {
-      return {
-        id: '',
-        dictionaryId: null,
-        dictionaryCode: '',
-        name: '',
-        code: '',
-        status: true,
-        sortValue: 1,
-        describe: ''
-      }
-    },
-    initWidth() {
-      this.screenWidth = document.body.clientWidth
-      if (this.screenWidth < 991) {
-        return '90%'
-      } else if (this.screenWidth < 1400) {
-        return '45%'
-      } else {
-        return '800px'
-      }
-    },
-    setDictionaryItem(val) {
-      const vm = this
-      if (val) {
-        vm.dictionaryItem = { ...val }
-      }
-    },
-    close() {
-      this.$emit('close')
-    },
-    reset() {
-      // 先清除校验，再清除表单，不然有奇怪的bug
-      this.$refs.form.clearValidate()
-      this.$refs.form.resetFields()
-      this.dictionaryItem = this.initDictionaryItem()
-    },
-    submitForm() {
-      const vm = this
-      this.$refs.form.validate(valid => {
-        if (valid) {
-          vm.editSubmit()
-        } else {
-          return false
-        }
-      })
-    },
-    editSubmit() {
-      const vm = this
-      if (vm.type === 'add') {
-        vm.save()
-      } else {
-        vm.update()
-      }
-    },
-    save() {
-      const vm = this
-      dictionaryItemApi.save(this.dictionaryItem).then(response => {
-        const res = response.data
-        if (res.isSuccess) {
-          vm.isVisible = false
-          vm.$message({
-            message: vm.$t('tips.createSuccess'),
-            type: 'success'
-          })
-          vm.$emit('success')
-        }
-      })
-    },
-    update() {
-      dictionaryItemApi.update(this.dictionaryItem).then(response => {
-        const res = response.data
-        if (res.isSuccess) {
-          this.isVisible = false
-          this.$message({
-            message: this.$t('tips.updateSuccess'),
-            type: 'success'
-          })
-          this.$emit('success')
-        }
-      })
-    }
+  ],
+  status: {
+    required: true,
+    message: t('rules.require'),
+    trigger: 'blur'
   }
 }
+
+function initDictionaryItem() {
+  return {
+    id: '',
+    dictionaryId: null,
+    dictionaryCode: '',
+    name: '',
+    code: '',
+    status: true,
+    sortValue: 1,
+    describe: ''
+  }
+}
+
+function initWidth() {
+  screenWidth.value = document.body.clientWidth
+  if (screenWidth.value < 991) {
+    return '90%'
+  } else if (screenWidth.value < 1400) {
+    return '45%'
+  } else {
+    return '800px'
+  }
+}
+
+function onResize() {
+  width.value = initWidth()
+}
+
+function setDictionaryItem(val: any) {
+  if (val) {
+    Object.assign(dictionaryItem, { ...val })
+  }
+}
+
+function close() {
+  emit('close')
+}
+
+function reset() {
+  // 先清除校验，再清除表单，不然有奇怪的bug
+  formRef.value?.clearValidate()
+  formRef.value?.resetFields()
+  Object.assign(dictionaryItem, initDictionaryItem())
+}
+
+function submitForm() {
+  formRef.value?.validate((valid: boolean) => {
+    if (valid) {
+      editSubmit()
+    } else {
+      return false
+    }
+  })
+}
+
+function editSubmit() {
+  if (props.type === 'add') {
+    save()
+  } else {
+    update()
+  }
+}
+
+function save() {
+  dictionaryItemApi.save(dictionaryItem).then((response: any) => {
+    const res = response.data
+    if (res.isSuccess) {
+      isVisible.value = false
+      ElMessage({
+        message: t('tips.createSuccess'),
+        type: 'success'
+      })
+      emit('success')
+    }
+  })
+}
+
+function update() {
+  dictionaryItemApi.update(dictionaryItem).then((response: any) => {
+    const res = response.data
+    if (res.isSuccess) {
+      isVisible.value = false
+      ElMessage({
+        message: t('tips.updateSuccess'),
+        type: 'success'
+      })
+      emit('success')
+    }
+  })
+}
+
+onMounted(() => {
+  window.addEventListener('resize', onResize)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', onResize)
+})
 </script>
+
 <style lang="scss" scoped>
 </style>

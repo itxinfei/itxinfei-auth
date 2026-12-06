@@ -21,87 +21,96 @@
     </el-form-item>
   </el-form>
 </template>
-<script>
-import userApi from '@/api/User.js'
-export default {
-  props: {
-    user: {
-      type: Object,
-      default: () => {
-        return {}
-      }
-    }
-  },
-  data() {
-    return {
-      p: {
-        oldPassword: '',
-        password: '',
-        confirmPassword: ''
-      },
-      rules: {
-        oldPassword: [
-          { required: true, message: this.$t('rules.require'), trigger: 'blur' }
-        ],
-        password: [
-          {
-            required: true,
-            message: this.$t('rules.require'),
-            trigger: 'blur'
-          },
-          {
-            min: 6,
-            max: 20,
-            message: this.$t('rules.range6to20'),
-            trigger: 'blur'
-          }
-        ],
-        confirmPassword: [
-          {
-            required: true,
-            message: this.$t('rules.require'),
-            trigger: 'blur'
-          },
-          {
-            validator: (rule, value, callback) => {
-              if (this.p.password !== value) {
-                callback(this.$t('tips.notEqual'))
-              } else {
-                callback()
-              }
-            },
-            trigger: 'blur'
-          }
-        ]
-      }
-    }
-  },
-  methods: {
-    submit() {
-      this.$refs.form.validate(valid => {
-        if (valid) {
-          debugger
-          userApi
-            .updatePassword({
-              ...this.p,
-              ...{ id: this.user.id }
-            })
-            .then(response => {
-              const res = response.data
-              if (res.isSuccess) {
-                this.$message({
-                  message: this.$t('tips.updateSuccess'),
-                  type: 'success'
-                })
-                this.$refs.form.clearValidate()
-                this.$refs.form.resetFields()
-              }
-            })
-        } else {
-          return false
-        }
-      })
-    }
+<script setup lang="ts">
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfqx
+ * 描述：修改密码表单（迁移自 Vue 2 Password）
+ */
+import { reactive, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { ElMessage } from 'element-plus'
+import userApi from '@/api/User'
+
+const { t } = useI18n()
+
+const props = withDefaults(
+  defineProps<{
+    user?: any
+  }>(),
+  {
+    user: () => ({})
   }
+)
+
+const form = ref<any>(null)
+
+const p = reactive({
+  oldPassword: '',
+  password: '',
+  confirmPassword: ''
+})
+
+const rules = {
+  oldPassword: [
+    { required: true, message: t('rules.require'), trigger: 'blur' }
+  ],
+  password: [
+    {
+      required: true,
+      message: t('rules.require'),
+      trigger: 'blur'
+    },
+    {
+      min: 6,
+      max: 20,
+      message: t('rules.range6to20'),
+      trigger: 'blur'
+    }
+  ],
+  confirmPassword: [
+    {
+      required: true,
+      message: t('rules.require'),
+      trigger: 'blur'
+    },
+    {
+      validator: (rule: any, value: string, callback: any) => {
+        if (p.password !== value) {
+          callback(t('tips.notEqual'))
+        } else {
+          callback()
+        }
+      },
+      trigger: 'blur'
+    }
+  ]
+}
+
+function submit() {
+  form.value.validate((valid: boolean) => {
+    if (valid) {
+      debugger
+      userApi
+        .updatePassword({
+          ...p,
+          ...{ id: props.user.id }
+        })
+        .then((response: any) => {
+          const res = response.data
+          if (res.isSuccess) {
+            ElMessage({
+              message: t('tips.updateSuccess'),
+              type: 'success'
+            })
+            form.value.clearValidate()
+            form.value.resetFields()
+          }
+        })
+    } else {
+      return false
+    }
+  })
 }
 </script>

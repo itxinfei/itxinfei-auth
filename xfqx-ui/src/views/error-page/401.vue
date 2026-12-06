@@ -1,6 +1,6 @@
 <template>
   <div class="errPage-container">
-    <el-button class="pan-back-btn" icon="arrow-left" @click="back">返回</el-button>
+    <el-button class="pan-back-btn" :icon="ArrowLeft" @click="back">返回</el-button>
     <el-row>
       <el-col :span="12">
         <h1 class="text-jumbo text-ginormous">Oops!</h1>gif来源
@@ -16,7 +16,7 @@
             <a href="https://www.taobao.com/">随便看看</a>
           </li>
           <li>
-            <a href="#" @click.prevent="dialogVisible=true">点我看图</a>
+            <a href="#" @click.prevent="dialogVisible = true">点我看图</a>
           </li>
         </ul>
       </el-col>
@@ -24,33 +24,36 @@
         <img :src="errGif" alt="Girl has dropped her ice cream." height="428" width="313" />
       </el-col>
     </el-row>
-    <el-dialog :visible.sync="dialogVisible" title="随便看">
+    <el-dialog v-model="dialogVisible" title="随便看">
       <img :src="ewizardClap" class="pan-img" />
     </el-dialog>
   </div>
 </template>
 
-<script>
-import errGif from '@/assets/401_images/401.gif'
+<script setup lang="ts">
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfqx
+ * 描述：401 无权限页（迁移自 Vue 2 Page401；el-dialog .sync → v-model）
+ */
+import { ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { ArrowLeft } from '@element-plus/icons-vue'
+import errGifSrc from '@/assets/401_images/401.gif'
 
-export default {
-  name: 'Page401',
-  data() {
-    return {
-      errGif: errGif + '?' + +new Date(),
-      ewizardClap:
-        'https://wpimg.wallstcn.com/007ef517-bafd-4066-aae4-6883632d9646',
-      dialogVisible: false
-    }
-  },
-  methods: {
-    back() {
-      if (this.$route.query.noGoBack) {
-        this.$router.push({ path: '/dashboard' })
-      } else {
-        this.$router.go(-1)
-      }
-    }
+const route = useRoute()
+const router = useRouter()
+
+const errGif = errGifSrc + '?' + +new Date()
+const ewizardClap = 'https://wpimg.wallstcn.com/007ef517-bafd-4066-aae4-6883632d9646'
+const dialogVisible = ref(false)
+
+function back() {
+  if (route.query.noGoBack) {
+    router.push({ path: '/dashboard' })
+  } else {
+    router.go(-1)
   }
 }
 </script>
@@ -60,33 +63,41 @@ export default {
   width: 800px;
   max-width: 100%;
   margin: 100px auto;
+
   .pan-back-btn {
     background: #008489;
     color: #fff;
     border: none !important;
   }
+
   .pan-gif {
     margin: 0 auto;
     display: block;
   }
+
   .pan-img {
     display: block;
     margin: 0 auto;
     width: 100%;
   }
+
   .text-jumbo {
     font-size: 60px;
     font-weight: 700;
     color: #484848;
   }
+
   .list-unstyled {
     font-size: 14px;
+
     li {
       padding-bottom: 5px;
     }
+
     a {
       color: #008489;
       text-decoration: none;
+
       &:hover {
         text-decoration: underline;
       }

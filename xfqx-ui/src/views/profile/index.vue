@@ -25,30 +25,28 @@
   </div>
 </template>
 
-<script>
-import UserCard from './components/UserCard'
-import Password from './components/Password'
-import Timeline from './components/Timeline'
-import Account from './components/Account'
+<script setup lang="ts">
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfqx
+ * 描述：个人中心页（迁移自 Vue 2 profile；vuex account.user 迁 Pinia）
+ */
+import { ref, computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import UserCard from './components/UserCard.vue'
+import Password from './components/Password.vue'
+import Timeline from './components/Timeline.vue'
+import Account from './components/Account.vue'
+import { useUserStore } from '@/store/modules/account'
 
-export default {
-  name: 'Profile',
-  components: { UserCard, Password, Timeline, Account },
-  data () {
-    return {
-      activeTab: ''
-    }
-  },
-  computed: {
-    user () {
-      return this.$store.state.account.user
-    }
-  },
-  created () {
-    this.activeTab = 'timeline'
-  }
-}
+const { t } = useI18n()
+const userStore = useUserStore()
+
+const activeTab = ref('timeline')
+const user = computed(() => userStore.user)
 </script>
+
 <style lang="scss" scoped>
 .el-card.is-always-shadow {
   box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);

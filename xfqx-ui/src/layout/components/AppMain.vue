@@ -1,5 +1,5 @@
 <template>
-  <section class="app-main" style="padding-top:50px">
+  <section class="app-main">
     <transition name="fade-transform" mode="out-in">
       <keep-alive>
         <router-view :key="key" />
@@ -8,15 +8,18 @@
   </section>
 </template>
 
-<script>
-export default {
-  name: 'AppMain',
-  computed: {
-    key() {
-      return this.$route.path
-    }
-  }
-}
+<script setup lang="ts">
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfqx
+ * 描述：主内容区（迁移自 Vue 2 AppMain；keep-alive 按路由 key 缓存）
+ */
+import { computed } from 'vue'
+import { useRoute } from 'vue-router'
+
+const route = useRoute()
+const key = computed(() => route.path)
 </script>
 
 <style lang="scss" scoped>

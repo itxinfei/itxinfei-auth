@@ -26,26 +26,26 @@
                 style="height:40px;margin-top:6px;background-color: #fff;color: #606266;border-color: #DCDFE6"
               >
                 {{ $t('table.more') }}
-                <i class="el-icon-arrow-down el-icon--right" />
+                <el-icon class="el-icon--right"><ArrowDown /></el-icon>
               </el-button>
-              <el-dropdown-menu slot="dropdown">
+              <el-dropdown-menu #dropdown>
                 <el-dropdown-item
                   v-has-permission="['org:add']"
-                  @click.native="add"
+                  @click="add"
                 >{{ $t('table.add') }}</el-dropdown-item>
                 <el-dropdown-item
                   v-has-permission="['org:delete']"
-                  @click.native="deleteOrg"
+                  @click="deleteOrg"
                 >{{ $t('table.delete') }}</el-dropdown-item>
                 <el-dropdown-item
                   v-has-permission="['org:export']"
-                  @click.native="exportExcel"
+                  @click="exportExcel"
                 >{{ $t('table.export') }}</el-dropdown-item>
               </el-dropdown-menu>
             </el-dropdown>
           </div>
           <el-tree
-            ref="orgTree"
+            ref="orgTreeRef"
             :check-strictly="true"
             :data="orgTree"
             :filter-node-method="filterNode"
@@ -59,12 +59,14 @@
       </el-col>
       <el-col :sm="16" :xs="24">
         <el-card class="box-card">
-          <div slot="header" class="clearfix">
-            <span>{{ org.id === '' ? this.$t('common.add') : this.$t('common.edit') }}</span>
-          </div>
+          <template #header>
+            <div class="clearfix">
+              <span>{{ org.id === '' ? t('common.add') : t('common.edit') }}</span>
+            </div>
+          </template>
           <div>
             <el-form
-              ref="form"
+              ref="formRef"
               :model="org"
               :rules="rules"
               label-position="right"
@@ -91,8 +93,8 @@
               </el-form-item>
               <el-form-item :label="$t('table.org.status')" prop="status">
                 <el-radio-group v-model="org.status">
-                  <el-radio :label="true">{{ $t('common.status.valid') }}</el-radio>
-                  <el-radio :label="false">{{ $t('common.status.invalid') }}</el-radio>
+                  <el-radio :value="true">{{ $t('common.status.valid') }}</el-radio>
+                  <el-radio :value="false">{{ $t('common.status.invalid') }}</el-radio>
                 </el-radio-group>
               </el-form-item>
               <el-form-item :label="$t('table.org.sortValue')" prop="sortValue">
@@ -112,7 +114,7 @@
               <el-button
                 style="background-color: #E05635;color: #fff;"
                 @click="submit"
-              >{{ org.id === '' ? this.$t('common.add') : this.$t('common.edit') }}</el-button>
+              >{{ org.id === '' ? t('common.add') : t('common.edit') }}</el-button>
             </el-col>
           </el-row>
         </el-card>
@@ -120,173 +122,195 @@
     </el-row>
   </div>
 </template>
-<script>
+<script setup lang="ts">
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfqx
+ * 描述：单位管理页（迁移自 Vue 2 OrgManager；左侧单位树 + 右侧编辑表单）
+ */
+import { ref, reactive, onMounted } from 'vue'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { ArrowDown } from '@element-plus/icons-vue'
+import { useI18n } from 'vue-i18n'
 import orgApi from '@/api/Org.js'
-export default {
-  name: 'OrgManager',
-  data() {
-    return {
-      name: '',
-      orgTree: [],
-      org: this.initOrg(),
-      rules: {
-        name: [
-          {
-            required: true,
-            message: this.$t('rules.require'),
-            trigger: 'blur'
-          },
-          {
-            min: 1,
-            max: 255,
-            message: this.$t('rules.range3to10'),
-            trigger: 'blur'
-          }
-        ]
-      }
-    }
-  },
-  mounted() {
-    this.initOrgTree()
-  },
-  methods: {
-    initOrg() {
-      return {
-        id: '',
-        abbreviation: '',
-        name: '',
-        parentId: 0,
-        status: true,
-        describe: '',
-        sortValue: 0
-      }
-    },
-    initOrgTree() {
-      orgApi.allTree({}).then(response => {
-        const res = response.data
-        this.orgTree = res.data
-      })
-    },
-    exportExcel() {
-      this.$message({
-        message: '待完善',
-        type: 'warning'
-      })
-      // this.$download('system/org/excel', {
-      //   name: this.name
-      // }, `org_${new Date().getTime()}.xlsx`)
-    },
-    handleNumChange(val) {
-      this.org.sortValue = val
-    },
-    filterNode(value, data) {
-      if (!value) return true
-      return data.label.indexOf(value) !== -1
-    },
-    nodeClick(data) {
-      this.org = { ...data }
-      this.$refs.form.clearValidate()
-    },
-    add() {
-      this.resetForm()
-      const checked = this.$refs.orgTree.getCheckedKeys()
-      if (checked.length > 1) {
-        this.$message({
-          message: this.$t('tips.onlyChooseOne'),
-          type: 'warning'
-        })
-      } else if (checked.length > 0) {
-        this.org.parentId = checked[0]
-      } else {
-        this.org.parentId = 0
-      }
-    },
-    deleteOrg() {
-      const checked = this.$refs.orgTree.getCheckedKeys()
-      if (checked.length === 0) {
-        this.$message({
-          message: this.$t('tips.noNodeSelected'),
-          type: 'warning'
-        })
-      } else {
-        this.$confirm(
-          this.$t('tips.confirmDeleteNode'),
-          this.$t('common.tips'),
-          {
-            confirmButtonText: this.$t('common.confirm'),
-            cancelButtonText: this.$t('common.cancel'),
-            type: 'warning'
-          }
-        )
-          .then(() => {
-            orgApi.delete({ ids: checked }).then(response => {
-              const res = response.data
-              if (res.isSuccess) {
-                this.$message({
-                  message: this.$t('tips.deleteSuccess'),
-                  type: 'success'
-                })
-              }
-              this.reset()
-            })
-          })
-          .catch(() => {
-            this.$refs.orgTree.setCheckedKeys([])
-          })
-      }
-    },
-    search() {
-      this.$refs.orgTree.filter(this.name)
-    },
-    reset() {
-      this.initOrgTree()
-      this.name = ''
-      this.resetForm()
-    },
-    submit() {
-      this.$refs.form.validate(valid => {
-        if (valid) {
-          if (this.org.id) {
-            this.update()
-          } else {
-            this.save()
-          }
-        } else {
-          return false
-        }
-      })
-    },
-    save() {
-      orgApi.save({ ...this.org }).then(response => {
-        const res = response.data
-        if (res.isSuccess) {
-          this.$message({
-            message: this.$t('tips.createSuccess'),
-            type: 'success'
-          })
-        }
 
-        this.reset()
-      })
+const { t } = useI18n()
+
+const name = ref('')
+const orgTree = ref<any[]>([])
+const org = reactive<Record<string, any>>(initOrg())
+
+const rules = {
+  name: [
+    {
+      required: true,
+      message: t('rules.require'),
+      trigger: 'blur'
     },
-    update() {
-      orgApi.update({ ...this.org }).then(response => {
-        const res = response.data
-        if (res.isSuccess) {
-          this.$message({
-            message: this.$t('tips.updateSuccess'),
-            type: 'success'
-          })
-        }
-        this.reset()
-      })
-    },
-    resetForm() {
-      this.$refs.form.clearValidate()
-      this.$refs.form.resetFields()
-      this.org = this.initOrg()
+    {
+      min: 1,
+      max: 255,
+      message: t('rules.range3to10'),
+      trigger: 'blur'
     }
+  ]
+}
+
+const formRef = ref<any>(null)
+const orgTreeRef = ref<any>(null)
+
+function initOrg() {
+  return {
+    id: '',
+    abbreviation: '',
+    name: '',
+    parentId: 0,
+    status: true,
+    describe: '',
+    sortValue: 0
   }
+}
+
+onMounted(() => {
+  initOrgTree()
+})
+
+function initOrgTree() {
+  orgApi.allTree({}).then((response: any) => {
+    const res = response.data
+    orgTree.value = res.data
+  })
+}
+
+function exportExcel() {
+  ElMessage({
+    message: '待完善',
+    type: 'warning'
+  })
+  // request.download('system/org/excel', { name: name }, `org_${new Date().getTime()}.xlsx`)
+}
+
+function handleNumChange(_val: number) {
+  org.sortValue = _val
+}
+
+function filterNode(value: string, data: any) {
+  if (!value) return true
+  return data.label.indexOf(value) !== -1
+}
+
+function nodeClick(data: any) {
+  Object.assign(org, { ...data })
+  formRef.value?.clearValidate()
+}
+
+function add() {
+  resetForm()
+  const checked = orgTreeRef.value.getCheckedKeys()
+  if (checked.length > 1) {
+    ElMessage({
+      message: t('tips.onlyChooseOne'),
+      type: 'warning'
+    })
+  } else if (checked.length > 0) {
+    org.parentId = checked[0]
+  } else {
+    org.parentId = 0
+  }
+}
+
+function deleteOrg() {
+  const checked = orgTreeRef.value.getCheckedKeys()
+  if (checked.length === 0) {
+    ElMessage({
+      message: t('tips.noNodeSelected'),
+      type: 'warning'
+    })
+  } else {
+    ElMessageBox.confirm(
+      t('tips.confirmDeleteNode'),
+      t('common.tips'),
+      {
+        confirmButtonText: t('common.confirm'),
+        cancelButtonText: t('common.cancel'),
+        type: 'warning'
+      }
+    )
+      .then(() => {
+        orgApi.delete({ ids: checked }).then((response: any) => {
+          const res = response.data
+          if (res.isSuccess) {
+            ElMessage({
+              message: t('tips.deleteSuccess'),
+              type: 'success'
+            })
+          }
+          reset()
+        })
+      })
+      .catch(() => {
+        orgTreeRef.value.setCheckedKeys([])
+      })
+  }
+}
+
+function search() {
+  orgTreeRef.value.filter(name.value)
+}
+
+function reset() {
+  initOrgTree()
+  name.value = ''
+  resetForm()
+}
+
+function submit() {
+  formRef.value?.validate((valid: boolean) => {
+    if (valid) {
+      if (org.id) {
+        update()
+      } else {
+        save()
+      }
+    } else {
+      return false
+    }
+  })
+}
+
+function save() {
+  orgApi.save({ ...org }).then((response: any) => {
+    const res = response.data
+    if (res.isSuccess) {
+      ElMessage({
+        message: t('tips.createSuccess'),
+        type: 'success'
+      })
+    }
+
+    reset()
+  })
+}
+
+function update() {
+  orgApi.update({ ...org }).then((response: any) => {
+    const res = response.data
+    if (res.isSuccess) {
+      ElMessage({
+        message: t('tips.updateSuccess'),
+        type: 'success'
+      })
+    }
+    reset()
+  })
+}
+
+function resetForm() {
+  formRef.value?.clearValidate()
+  formRef.value?.resetFields()
+  Object.keys(org).forEach((k) => delete org[k])
+  Object.assign(org, initOrg())
 }
 </script>
 <style lang="scss">

@@ -1,22 +1,22 @@
 <template>
-  <div v-if="!item.hidden" class="menu-wrapper">
+  <div v-if="!isHidden(item)" class="menu-wrapper">
     <template
-      v-if="hasOneShowingChild(item.children,item) && (!onlyOneChild.children||onlyOneChild.noShowingChildren)&&!item.alwaysShow"
+      v-if="hasOneShowingChild(item.children, item) && (!onlyOneChild.children || onlyOneChild.noShowingChildren) && !item.alwaysShow"
     >
       <app-link v-if="onlyOneChild.meta" :to="resolvePath(onlyOneChild.path)">
         <el-menu-item
           :index="resolvePath(onlyOneChild.path)"
-          :class="{&quot;submenu-title-noDropdown&quot;:!isNest}"
+          :class="{ 'submenu-title-noDropdown': !isNest }"
         >
           <item
-            :icon="onlyOneChild.meta.icon||(item.meta&&item.meta.icon)"
+            :icon="onlyOneChild.meta.icon || (item.meta && item.meta.icon)"
             :title="generateTitle(onlyOneChild.meta.title)"
           />
         </el-menu-item>
       </app-link>
     </template>
-    <el-submenu v-else ref="subMenu" :index="resolvePath(item.path)" popper-append-to-body>
-      <template slot="title">
+    <el-submenu v-else :ref="setSubMenu" :index="resolvePath(item.path)" popper-append-to-body>
+      <template #title>
         <item
           v-if="item.meta"
           :icon="item.meta && item.meta.icon"
@@ -30,81 +30,92 @@
         :item="child"
         :base-path="resolvePath(child.path)"
         class="nest-menu"
-        style="margin-left:15px"
       />
     </el-submenu>
   </div>
 </template>
 
-<script>
-import path from 'path'
+<script setup lang="ts">
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfqx
+ * 描述：侧栏菜单递归项（vuex → Pinia 调用；path.resolve 换字符串拼接，浏览器无 node path）
+ */
+import { ref, watch } from 'vue'
 import { generateTitle } from '@/utils/i18n'
-import { isExternal } from '@/utils/my-validate'
-import Item from './Item'
-import AppLink from './Link'
-import FixiOSBug from './FixiOSBug'
+import Item from './Item.vue'
+import AppLink from './Link.vue'
+import { useSettingStore } from '@/store/modules/setting'
 
-export default {
-  name: 'SidebarItem',
-  components: { Item, AppLink },
-  mixins: [FixiOSBug],
-  props: {
-    // route object
-    item: {
-      type: Object,
-      required: true
-    },
-    isNest: {
-      type: Boolean,
-      default: false
-    },
-    basePath: {
-      type: String,
-      default: ''
-    }
+const props = defineProps({
+  item: {
+    type: Object,
+    required: true
   },
-  data() {
-    // To fix https://github.com/PanJiaChen/vue-admin-template/issues/237
-    // TODO: refactor with render function
-    this.onlyOneChild = null
-    return {}
+  isNest: {
+    type: Boolean,
+    default: false
   },
-  methods: {
-    hasOneShowingChild(children = [], parent) {
-      const showingChildren = children.filter(item => {
-        if (item.hidden) {
-          return false
-        } else {
-          // Temp set(will be used if only has one showing child)
-          this.onlyOneChild = item
-          return true
-        }
-      })
-
-      // When there is only one child router, the child router is displayed by default
-      if (showingChildren.length === 1) {
-        return true
-      }
-
-      // Show parent if there are no child router to display
-      if (showingChildren.length === 0) {
-        this.onlyOneChild = { ...parent, path: '', noShowingChildren: true }
-        return true
-      }
-
-      return false
-    },
-    resolvePath(routePath) {
-      if (isExternal(routePath)) {
-        return routePath
-      }
-      if (isExternal(this.basePath)) {
-        return this.basePath
-      }
-      return path.resolve(this.basePath, routePath)
-    },
-
-    generateTitle
+  basePath: {
+    type: String,
+    default: ''
   }
+})
+
+const settingStore = useSettingStore()
+const onlyOneChild = ref<any>(null)
+const subMenuRef = ref<any>(null)
+
+function setSubMenu(el: any) {
+  subMenuRef.value = el
+}
+
+// FixiOSBug：移动端拦截 submenu mouseleave（原 mixin 逻辑）
+watch(() => settingStore.device, () => {
+  const subMenu = subMenuRef.value
+  if (subMenu) {
+    const handleMouseleave = subMenu.handleMouseleave
+    subMenu.handleMouseleave = (e: any) => {
+      if (settingStore.device === 'mobile') {
+        return
+      }
+      handleMouseleave(e)
+    }
+  }
+}, { immediate: true })
+
+// hidden 可能落在顶层（store 原始结构）或 meta（filterAsyncRouter 下沉后），双兼容
+function isHidden(route: any): boolean {
+  return Boolean(route.hidden || route.meta?.hidden)
+}
+
+function hasOneShowingChild(children: any[] = [], parent: any) {
+  const showingChildren = children.filter((item) => {
+    if (isHidden(item)) {
+      return false
+    } else {
+      onlyOneChild.value = item
+      return true
+    }
+  })
+
+  if (showingChildren.length === 1) {
+    return true
+  }
+
+  if (showingChildren.length === 0) {
+    onlyOneChild.value = { ...parent, path: '', noShowingChildren: true }
+    return true
+  }
+
+  return false
+}
+
+function resolvePath(routePath: string): string {
+  if (!routePath) return props.basePath
+  if (routePath.startsWith('/')) return routePath
+  const base = props.basePath.endsWith('/') ? props.basePath.slice(0, -1) : props.basePath
+  return `${base}/${routePath}`.replace(/\/+/g, '/')
 }
 </script>

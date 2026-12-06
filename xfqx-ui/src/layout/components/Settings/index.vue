@@ -4,8 +4,9 @@
       <h3 class="drawer-title">{{ $t('settings.title') }}</h3>
       <div class="drawer-item">
         <span>{{ $t('settings.theme') }}</span>
-        <theme-picker
-          style="float: right;height: 26px;margin: -3px 8px 0 0;"
+        <el-color-picker
+          class="theme-picker"
+          :model-value="color"
           @change="themeChange"
         />
       </div>
@@ -28,44 +29,38 @@
   </div>
 </template>
 
-<script>
-import ThemePicker from '@/components/ThemePicker'
+<script setup lang="ts">
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfqx
+ * 描述：设置面板（原 ThemePicker 47.8K Vue2 渲染函数组件弃用，换 el-color-picker 直连 setting store）
+ */
+import { computed } from 'vue'
+import { useSettingStore } from '@/store/modules/setting'
 
-export default {
-  components: { ThemePicker },
-  data() {
-    return {}
-  },
-  computed: {
-    fixedHeader: {
-      get() {
-        return this.$store.state.setting.fixHeader
-      },
-      set(val) {
-        this.$store.commit('setting/fixHeader', val)
-      }
-    },
-    tagsView: {
-      get() {
-        return this.$store.state.setting.multipage
-      },
-      set(val) {
-        this.$store.commit('setting/setMultipage', val)
-      }
-    },
-    sidebarLogo: {
-      get() {
-        return this.$store.state.setting.sidebarLogo
-      },
-      set(val) {
-        this.$store.commit('setting/setSidebarLogo', val)
-      }
-    }
-  },
-  methods: {
-    themeChange(val) {
-      this.$store.commit('setting/setTheme', val)
-    }
+const settingStore = useSettingStore()
+
+const tagsView = computed({
+  get: () => settingStore.multipage,
+  set: (val: boolean) => settingStore.setMultipage(val)
+})
+const fixedHeader = computed({
+  get: () => settingStore.fixHeader,
+  set: (val: boolean) => settingStore.fixHeaderAction(val)
+})
+const sidebarLogo = computed({
+  get: () => settingStore.sidebarLogo,
+  set: (val: boolean) => settingStore.setSidebarLogo(val)
+})
+const color = computed(() => settingStore.color)
+
+function themeChange(val: string | null) {
+  if (val) {
+    settingStore.setColor(val)
+    // Element Plus 主色通过 CSS 变量注入
+    document.documentElement.style.setProperty('--el-color-primary', val)
+    settingStore.setTheme(val)
   }
 }
 </script>
@@ -92,6 +87,12 @@ export default {
 
   .drawer-switch {
     float: right;
+  }
+
+  .theme-picker {
+    float: right;
+    height: 26px;
+    margin: -3px 8px 0 0;
   }
 }
 </style>

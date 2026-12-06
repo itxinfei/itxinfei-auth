@@ -52,14 +52,14 @@
           {{ $t("table.more") }}
           <i class="el-icon-arrow-down el-icon--right" />
         </el-button>
-        <el-dropdown-menu slot="dropdown">
+        <el-dropdown-menu #dropdown>
           <el-dropdown-item
             v-has-permission="['loginLog:delete']"
-            @click.native="batchDelete"
+            @click="batchDelete"
           >{{ $t("table.delete") }}</el-dropdown-item>
           <el-dropdown-item
             v-has-permission="['loginLog:export']"
-            @click.native="exportExcel"
+            @click="exportExcel"
           >{{ $t("table.export") }}</el-dropdown-item>
         </el-dropdown-menu>
       </el-dropdown>
@@ -67,7 +67,7 @@
     <el-card shadow="never" style="margin-top: 10px;">
       <el-table
         :key="tableKey"
-        ref="table"
+        ref="tableRef"
         v-loading="loading"
         :data="tableData.records"
         :header-cell-style="{background:'#FCFBFF',border:'0'}"
@@ -84,7 +84,7 @@
           min-width="80px"
           prop="userName"
         >
-          <template slot-scope="scope">
+          <template #default="scope">
             <span>{{ scope.row.userName }}</span>
           </template>
         </el-table-column>
@@ -95,7 +95,7 @@
           min-width="80px"
           prop="requestIp"
         >
-          <template slot-scope="scope">
+          <template #default="scope">
             <span>{{ scope.row.requestIp }}</span>
           </template>
         </el-table-column>
@@ -106,7 +106,7 @@
           prop="browser"
           width="120px"
         >
-          <template slot-scope="scope">
+          <template #default="scope">
             <span>{{ scope.row.browser }}</span>
           </template>
         </el-table-column>
@@ -117,7 +117,7 @@
           prop="browserVersion"
           width="120px"
         >
-          <template slot-scope="scope">
+          <template #default="scope">
             <span>{{ scope.row.browserVersion }}</span>
           </template>
         </el-table-column>
@@ -129,7 +129,7 @@
           prop="operatingSystem"
           width="170px"
         >
-          <template slot-scope="scope">
+          <template #default="scope">
             <span>{{ scope.row.operatingSystem }}</span>
           </template>
         </el-table-column>
@@ -140,7 +140,7 @@
           min-width="150px"
           prop="location"
         >
-          <template slot-scope="scope">
+          <template #default="scope">
             <span>{{ scope.row.location }}</span>
           </template>
         </el-table-column>
@@ -151,7 +151,7 @@
           prop="createTime"
           width="170px"
         >
-          <template slot-scope="scope">
+          <template #default="scope">
             <span>{{ scope.row.createTime }}</span>
           </template>
         </el-table-column>
@@ -162,7 +162,7 @@
           column-key="description"
           prop="description"
         >
-          <template slot-scope="scope">
+          <template #default="scope">
             <span>
               <el-badge
                 :type="
@@ -184,7 +184,7 @@
           class-name="small-padding fixed-width"
           width="100px"
         >
-          <template slot-scope="{ row }">
+          <template #default="{ row }">
             <i
               v-has-permission="['loginLog:delete']"
               style="color: #E05635;"
@@ -200,121 +200,141 @@
       </el-table>
       <pagination
         v-show="tableData.total > 0"
-        :limit.sync="pagination.size"
-        :page.sync="pagination.current"
+        v-model:limit="pagination.size"
+        v-model:page="pagination.current"
         :total="Number(tableData.total)"
         @pagination="fetch"
       />
     </el-card>
   </div>
 </template>
-<script>
-import Pagination from '@/components/Pagination'
+<script setup lang="ts">
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfqx
+ * 描述：登录日志列表（迁移自 Vue 2 Options API）
+ */
+import { reactive, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import Pagination from '@/components/Pagination/index.vue'
 import loginLogApi from '@/api/LoginLog.js'
 
-export default {
-  name: 'LoginLog',
-  components: { Pagination },
-  filters: {},
-  data() {
-    return {
-      tableKey: 0,
-      loading: false,
-      queryParams: {},
-      sort: {},
-      selection: [],
-      tableData: {},
-      pagination: {
-        size: 10,
-        current: 1
-      }
-    }
-  },
-  computed: {},
-  mounted() {
-    this.fetch()
-  },
-  methods: {
-    onSelectChange(selection) {
-      this.selection = selection
-    },
-    exportExcel() {},
+interface LoginLogRow {
+  id: string | number
+  userName?: string
+  requestIp?: string
+  browser?: string
+  browserVersion?: string
+  operatingSystem?: string
+  location?: string
+  createTime?: string
+  description?: string
+  [key: string]: any
+}
 
-    fetch(params = {}) {
-      params.current = this.pagination.current
-      params.size = this.pagination.size
-      if (this.queryParams.timeRange) {
-        params.startCreateTime = this.queryParams.timeRange[0]
-        params.endCreateTime = this.queryParams.timeRange[1]
-      }
-      this.loading = true
+const { t } = useI18n()
 
-      loginLogApi.page(params).then(response => {
-        const res = response.data
-        this.loading = false
-        this.tableData = res.data
-      })
-    },
-    singleDelete(row) {
-      this.$refs.table.toggleRowSelection(row, true)
-      this.batchDelete()
-    },
-    batchDelete() {
-      if (!this.selection.length) {
-        this.$message({
-          message: this.$t('tips.noDataSelected'),
-          type: 'warning'
-        })
-        return
-      }
-      this.$confirm(this.$t('tips.confirmDelete'), this.$t('common.tips'), {
-        confirmButtonText: this.$t('common.confirm'),
-        cancelButtonText: this.$t('common.cancel'),
-        type: 'warning'
-      })
-        .then(() => {
-          const logIds = this.selection.map(item => item.id)
-          this.delete(logIds)
-        })
-        .catch(() => {
-          this.clearSelections()
-        })
-    },
-    clearSelections() {
-      this.$refs.table.clearSelection()
-    },
-    delete(logIds) {
-      loginLogApi.delete({ ids: logIds }).then(response => {
-        const res = response.data
-        if (res.isSuccess) {
-          this.$message({
-            message: this.$t('tips.deleteSuccess'),
-            type: 'success'
-          })
-        }
+const tableRef = ref<any>(null)
+const tableKey = ref(0)
+const loading = ref(false)
+const queryParams = reactive<Record<string, any>>({})
+const sort = reactive<Record<string, any>>({})
+const selection = ref<LoginLogRow[]>([])
+const tableData = reactive<{ total: number; records: LoginLogRow[] }>({ total: 0, records: [] })
+const pagination = reactive({ size: 10, current: 1 })
 
-        this.search()
-      })
-    },
-    search() {
-      this.fetch({
-        ...this.queryParams,
-        ...this.sort
-      })
-    },
-    reset() {
-      this.queryParams = {}
-      this.sort = {}
-      this.$refs.table.clearSort()
-      this.$refs.table.clearFilter()
-      this.search()
-    },
-    sortChange(val) {
-      this.sort.field = val.prop
-      this.sort.order = val.order
-      this.search()
-    }
+// created/mounted 等价：setup 顶层执行
+fetch()
+
+function onSelectChange(selectionRows: LoginLogRow[]) {
+  selection.value = selectionRows
+}
+
+function exportExcel() {}
+
+function fetch(params: Record<string, any> = {}) {
+  params.current = pagination.current
+  params.size = pagination.size
+  if (queryParams.timeRange) {
+    params.startCreateTime = queryParams.timeRange[0]
+    params.endCreateTime = queryParams.timeRange[1]
   }
+  loading.value = true
+
+  loginLogApi.page(params).then((response: any) => {
+    const res = response.data
+    loading.value = false
+    tableData.total = res.data.total
+    tableData.records = res.data.records
+  })
+}
+
+function singleDelete(row: LoginLogRow) {
+  tableRef.value?.toggleRowSelection(row, true)
+  batchDelete()
+}
+
+function batchDelete() {
+  if (!selection.value.length) {
+    ElMessage({
+      message: t('tips.noDataSelected'),
+      type: 'warning'
+    })
+    return
+  }
+  ElMessageBox.confirm(t('tips.confirmDelete'), t('common.tips'), {
+    confirmButtonText: t('common.confirm'),
+    cancelButtonText: t('common.cancel'),
+    type: 'warning'
+  })
+    .then(() => {
+      const logIds = selection.value.map(item => item.id)
+      deleteLog(logIds)
+    })
+    .catch(() => {
+      clearSelections()
+    })
+}
+
+function clearSelections() {
+  tableRef.value?.clearSelection()
+}
+
+function deleteLog(logIds: (string | number)[]) {
+  loginLogApi.delete({ ids: logIds }).then((response: any) => {
+    const res = response.data
+    if (res.isSuccess) {
+      ElMessage({
+        message: t('tips.deleteSuccess'),
+        type: 'success'
+      })
+    }
+
+    search()
+  })
+}
+
+function search() {
+  fetch({
+    ...queryParams,
+    ...sort
+  })
+}
+
+function reset() {
+  Object.keys(queryParams).forEach(key => delete queryParams[key])
+  Object.keys(sort).forEach(key => delete sort[key])
+  tableRef.value?.clearSort()
+  tableRef.value?.clearFilter()
+  search()
+}
+
+function sortChange(val: { prop: string; order: string | null }) {
+  sort.field = val.prop
+  sort.order = val.order
+  search()
 }
 </script>
 <style lang="scss">

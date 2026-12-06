@@ -22,7 +22,7 @@
 
     <el-table
       :key="tableKey"
-      ref="table"
+      ref="tableRef"
       v-loading="loading"
       :data="tableData.records"
       border
@@ -40,7 +40,7 @@
         prop="receiver"
         width="120px"
       >
-        <template slot-scope="scope">
+        <template #default="scope">
           <span>{{ scope.row.receiver }}</span>
         </template>
       </el-table-column>
@@ -54,7 +54,7 @@
         prop="sendStatus"
         width="100px"
       >
-        <template slot-scope="scope">
+        <template #default="scope">
           <span>{{ scope.row.sendStatus.desc }}</span>
         </template>
       </el-table-column>
@@ -65,7 +65,7 @@
         align="center"
         prop="bizId"
       >
-        <template slot-scope="scope">
+        <template #default="scope">
           <span>{{ scope.row.bizId }}</span>
         </template>
       </el-table-column>
@@ -76,7 +76,7 @@
         prop="ext"
         width="150px"
       >
-        <template slot-scope="scope">
+        <template #default="scope">
           <span>{{ scope.row.ext }}</span>
         </template>
       </el-table-column>
@@ -87,7 +87,7 @@
         prop="code"
         width="120px"
       >
-        <template slot-scope="scope">
+        <template #default="scope">
           <span>{{ scope.row.code }}</span>
         </template>
       </el-table-column>
@@ -96,12 +96,12 @@
         :show-overflow-tooltip="true"
         align="center"
       >
-        <template slot-scope="scope">
+        <template #default="scope">
           <span>{{ scope.row.message }}</span>
         </template>
       </el-table-column>
       <el-table-column :label="$t('table.smsSendStatus.fee')" align="center" width="80px">
-        <template slot-scope="scope">
+        <template #default="scope">
           <span>{{ scope.row.fee }}</span>
         </template>
       </el-table-column>
@@ -112,135 +112,125 @@
         sortable="custom"
         width="170px"
       >
-        <template slot-scope="scope">
+        <template #default="scope">
           <span>{{ scope.row.createTime }}</span>
         </template>
       </el-table-column>
     </el-table>
     <pagination
       v-show="tableData.total>0"
-      :limit.sync="pagination.size"
-      :page.sync="pagination.current"
+      v-model:limit="pagination.size"
+      v-model:page="pagination.current"
       :total="Number(tableData.total)"
       @pagination="fetch"
     />
   </div>
 </template>
 
-<script>
-import Pagination from '@/components/Pagination'
+<script setup lang="ts">
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfqx
+ * 描述：短信发送状态列表（嵌入短信编辑页 view 态展示，迁移自 Vue 2 Options API）
+ */
+import { computed, reactive, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import Pagination from '@/components/Pagination/index.vue'
 import smsSendStatusApi from '@/api/SmsSendStatus.js'
 import { converEnum } from '@/utils/utils'
+import { useCommonStore } from '@/store/modules/common'
 
-export default {
-  name: 'SmsSendStatusManage',
-  components: { Pagination },
-  filters: {
-    statusFilter(status) {
-      const map = {
-        false: 'danger',
-        true: 'success'
-      }
-      return map[status] || 'success'
-    }
-  },
-  props: {
-    dialogVisible: {
-      type: Boolean,
-      default: false
-    }
-  },
-  data() {
-    return {
-      dialog: {
-        isVisible: false,
-        type: 'add'
-      },
-      tableKey: 0,
-      // total: 0,
-      queryParams: {
-        taskId: 0
-      },
-      sort: {},
-      selection: [],
-      // 以下已修改
-      loading: false,
-      tableData: {
-        total: 0
-      },
-      pagination: {
-        size: 10,
-        current: 1
-      }
-    }
-  },
-  computed: {
-    sendStatusFilters() {
-      return converEnum(this.$store.state.common.enums.SendStatus)
-    },
-    isVisible: {
-      get() {
-        return this.dialogVisible
-      },
-      set() {
-        // this.close()
-        // this.reset()
-      }
-    }
-  },
-  mounted() {
-    // this.fetch()
-  },
-  methods: {
-    onSelectChange(selection) {
-      this.selection = selection
-    },
-    search() {
-      this.fetch({
-        ...this.queryParams,
-        ...this.sort
-      })
-    },
-    setTaskId(taskId) {
-      this.queryParams.taskId = taskId
-      this.fetch({
-        ...this.queryParams,
-        ...this.sort
-      })
-    },
-    reset() {
-      const taskId = this.queryParams.taskId
-      this.queryParams = { taskId: taskId }
-      this.sort = {}
-      this.$refs.table.clearSort()
-      this.$refs.table.clearFilter()
-      this.search()
-    },
-    clearSelections() {
-      this.$refs.table.clearSelection()
-    },
-    fetch(params = {}) {
-      this.loading = true
-      params.size = this.pagination.size
-      params.current = this.pagination.current
-      smsSendStatusApi.page(params).then(response => {
-        const res = response.data
-        this.loading = false
-        this.tableData = res.data
-      })
-    },
-    sortChange(val) {
-      this.sort.field = val.prop
-      this.sort.order = val.order
-      this.search()
-    },
-    filterChange(filters) {
-      for (const key in filters) {
-        this.queryParams[key] = filters[key][0]
-      }
-      this.search()
-    }
+interface SmsSendStatusRow {
+  receiver: string
+  sendStatus: { code: string; desc: string }
+  bizId: string
+  ext: string
+  code: string
+  message: string
+  fee: number
+  createTime: string
+}
+
+withDefaults(defineProps<{ dialogVisible?: boolean }>(), {
+  dialogVisible: false
+})
+
+const { t } = useI18n()
+const commonStore = useCommonStore()
+
+const tableRef = ref<any>(null)
+const tableKey = ref(0)
+const queryParams = reactive<{ taskId: number | string; receiver?: string; bizId?: string; ext?: string }>({ taskId: 0 })
+const sort = reactive<Record<string, any>>({})
+const selection = ref<SmsSendStatusRow[]>([])
+const loading = ref(false)
+const tableData = reactive<{ total: number; records: SmsSendStatusRow[] }>({ total: 0, records: [] })
+const pagination = reactive({ size: 10, current: 1 })
+
+const sendStatusFilters = computed(() => converEnum(commonStore.enums.SendStatus))
+
+// 注意：原组件 mounted 中 fetch 被注释，首屏不自动查询，由父组件 setTaskId 触发
+function onSelectChange(selectionRows: SmsSendStatusRow[]) {
+  selection.value = selectionRows
+}
+
+function search() {
+  fetch({
+    ...queryParams,
+    ...sort
+  })
+}
+
+function setTaskId(taskId: number | string) {
+  queryParams.taskId = taskId
+  fetch({
+    ...queryParams,
+    ...sort
+  })
+}
+
+// script setup 组件默认不暴露方法，父组件需经 ref 调用 setTaskId
+defineExpose({ setTaskId })
+
+function reset() {
+  const taskId = queryParams.taskId
+  Object.keys(queryParams).forEach(key => {
+    if (key !== 'taskId') delete queryParams[key]
+  })
+  queryParams.taskId = taskId
+  Object.keys(sort).forEach(key => delete sort[key])
+  tableRef.value?.clearSort()
+  tableRef.value?.clearFilter()
+  search()
+}
+
+function clearSelections() {
+  tableRef.value?.clearSelection()
+}
+
+function fetch(params: Record<string, any> = {}) {
+  loading.value = true
+  params.size = pagination.size
+  params.current = pagination.current
+  smsSendStatusApi.page(params).then((response: any) => {
+    const res = response.data
+    loading.value = false
+    Object.assign(tableData, res.data)
+  })
+}
+
+function sortChange(val: { prop: string; order: string | null }) {
+  sort.field = val.prop
+  sort.order = val.order
+  search()
+}
+
+function filterChange(filters: Record<string, any[]>) {
+  for (const key in filters) {
+    queryParams[key] = filters[key][0]
   }
+  search()
 }
 </script>
 <style lang="scss" scoped>

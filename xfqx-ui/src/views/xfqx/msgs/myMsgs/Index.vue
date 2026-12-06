@@ -32,18 +32,18 @@
           {{ $t("table.more") }}
           <i class="el-icon-arrow-down el-icon--right" />
         </el-button>
-        <el-dropdown-menu slot="dropdown">
+        <el-dropdown-menu #dropdown>
           <router-link :to="{ path: '/msgs/sendMsgs', query: { type: 'add' } }">
             <el-dropdown-item v-has-permission="['msgs:add']">{{ $t("table.add") }}</el-dropdown-item>
           </router-link>
           <el-dropdown-item
             v-has-permission="['msgs:delete']"
-            @click.native="batchDelete"
+            @click="batchDelete"
           >{{ $t("table.delete") }}</el-dropdown-item>
-          <el-dropdown-item v-has-permission="['msgs:mark']" @click.native="batchMark">标记已读</el-dropdown-item>
+          <el-dropdown-item v-has-permission="['msgs:mark']" @click="batchMark">标记已读</el-dropdown-item>
           <el-dropdown-item
             v-has-permission="['msgs:export']"
-            @click.native="exportExcel"
+            @click="exportExcel"
           >{{ $t("table.export") }}</el-dropdown-item>
         </el-dropdown-menu>
       </el-dropdown>
@@ -51,7 +51,7 @@
 
     <el-table
       :key="tableKey"
-      ref="table"
+      ref="tableRef"
       v-loading="loading"
       :data="tableData.records"
       border
@@ -68,7 +68,7 @@
         align="center"
         prop="templateId"
       >
-        <template slot-scope="scope">
+        <template #default="scope">
           <span>{{ scope.row.title }}</span>
         </template>
       </el-table-column>
@@ -78,7 +78,7 @@
         align="center"
         prop="receiver"
       >
-        <template slot-scope="scope">
+        <template #default="scope">
           <span>{{ scope.row.content }}</span>
         </template>
       </el-table-column>
@@ -88,7 +88,7 @@
         align="center"
         width="100px"
       >
-        <template slot-scope="scope">
+        <template #default="scope">
           <span>{{ scope.row.author }}</span>
         </template>
       </el-table-column>
@@ -101,7 +101,7 @@
         column-key="bizType"
         width="100px"
       >
-        <template slot-scope="scope">
+        <template #default="scope">
           <span>{{ scope.row.bizType ? scope.row.bizType.desc : "" }}</span>
         </template>
       </el-table-column>
@@ -114,7 +114,7 @@
         column-key="msgsCenterType"
         width="100px"
       >
-        <template slot-scope="scope">
+        <template #default="scope">
           <span>{{ scope.row.msgsCenterType ? scope.row.msgsCenterType.desc: scope.row.msgsCenterType }}</span>
         </template>
       </el-table-column>
@@ -130,12 +130,9 @@
         prop="isRead"
         width="100px"
       >
-        <template slot-scope="scope">
+        <template #default="scope">
           <span>
-            <el-tag
-              slot
-              :type="scope.row.isRead ? 'success' : 'danger'"
-            >{{ scope.row.isRead ? "已读" : "未读" }}</el-tag>
+            <el-tag :type="scope.row.isRead ? 'success' : 'danger'">{{ scope.row.isRead ? "已读" : "未读" }}</el-tag>
           </span>
         </template>
       </el-table-column>
@@ -146,7 +143,7 @@
         sortable="custom"
         width="170px"
       >
-        <template slot-scope="scope">
+        <template #default="scope">
           <span>{{ scope.row.createTime }}</span>
         </template>
       </el-table-column>
@@ -156,7 +153,7 @@
         class-name="small-padding fixed-width"
         width="100px"
       >
-        <template slot-scope="{ row }">
+        <template #default="{ row }">
           <i
             v-hasPermission="['msgs:view']"
             class="el-icon-view table-operation"
@@ -178,233 +175,224 @@
     </el-table>
     <pagination
       v-show="tableData.total > 0"
-      :limit.sync="pagination.size"
-      :page.sync="pagination.current"
+      v-model:limit="pagination.size"
+      v-model:page="pagination.current"
       :total="Number(tableData.total)"
       @pagination="fetch"
     />
   </div>
 </template>
 
-<script>
-import Pagination from '@/components/Pagination'
+<script setup lang="ts">
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfqx
+ * 描述：我的消息列表页（迁移自 Vue 2 Options API 到组合式 API）
+ */
+import { computed, reactive, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import Pagination from '@/components/Pagination/index.vue'
 import msgsApi from '@/api/Msgs.js'
 import { converEnum } from '@/utils/utils'
+import { useCommonStore } from '@/store/modules/common'
 
-export default {
-  name: 'MsgsList',
-  components: { Pagination },
-  filters: {
-    statusFilter(status) {
-      const map = {
-        WAITING: 'danger',
-        SUCCESS: 'success',
-        FAIL: 'error'
-      }
-      return map[status] || 'success'
-    }
-  },
-  data() {
-    return {
-      dialog: {
-        isVisible: false,
-        type: 'add'
-      },
-      tableKey: 0,
-      queryParams: {},
-      sort: {},
-      selection: [],
-      // 以下已修改
-      loading: false,
-      tableData: {
-        total: 0
-      },
-      pagination: {
-        size: 10,
-        current: 1
-      }
-    }
-  },
-  computed: {
-    msgsCenterTypeFilters() {
-      return converEnum(this.$store.state.common.enums.MsgsCenterType)
-    },
-    bizTypeFilters() {
-      return converEnum(this.$store.state.common.enums.MsgsBizType)
-    }
-  },
-  watch: {
-    $route() {
-      this.fetch()
-    }
-  },
-  mounted() {
-    this.fetch()
-  },
-  methods: {
-    filterStatus(value, row) {
-      return row.status === value
-    },
-    onSelectChange(selection) {
-      this.selection = selection
-    },
-    search() {
-      this.fetch({
-        ...this.queryParams,
-        ...this.sort
-      })
-    },
-    reset() {
-      this.queryParams = {}
-      this.sort = {}
-      this.$refs.table.clearSort()
-      this.$refs.table.clearFilter()
-      this.search()
-    },
-    exportExcel() {
-      this.$message({
-        message: '待完善',
-        type: 'warning'
-      })
-    },
-    singleDelete(row) {
-      this.$refs.table.toggleRowSelection(row, true)
-      this.batchDelete()
-    },
-    batchDelete() {
-      if (!this.selection.length) {
-        this.$message({
-          message: this.$t('tips.noDataSelected'),
-          type: 'warning'
-        })
-        return
-      }
-      this.$confirm(this.$t('tips.confirmDelete'), this.$t('common.tips'), {
-        confirmButtonText: this.$t('common.confirm'),
-        cancelButtonText: this.$t('common.cancel'),
-        type: 'warning'
-      })
-        .then(() => {
-          const ids = []
-          this.selection.forEach(u => {
-            ids.push(u.id)
-          })
-          this.delete(ids)
-        })
-        .catch(() => {
-          this.clearSelections()
-        })
-    },
-    clearSelections() {
-      this.$refs.table.clearSelection()
-    },
+interface MsgsCenterInfoRow {
+  id: string | number
+  title: string
+  content: string
+  author: string
+  bizType: { desc: string } | null
+  msgsCenterType: { desc: string } | null
+  isRead: boolean
+  createTime: string
+}
 
-    delete(ids) {
-      msgsApi.delete({ ids: ids }).then(response => {
-        const res = response.data
-        if (res.isSuccess) {
-          this.$message({
-            message: this.$t('tips.deleteSuccess'),
-            type: 'success'
-          })
-        }
-        this.search()
-      })
-    },
+const { t } = useI18n()
+const route = useRoute()
+const router = useRouter()
+const commonStore = useCommonStore()
 
-    batchMark() {
-      if (!this.selection.length) {
-        this.$message({
-          message: this.$t('tips.noDataSelected'),
-          type: 'warning'
-        })
-        return
-      }
-      this.$confirm('确认全部标记为已读吗？', this.$t('common.tips'), {
-        confirmButtonText: this.$t('common.confirm'),
-        cancelButtonText: this.$t('common.cancel'),
-        type: 'warning'
+const tableRef = ref<any>(null)
+const tableKey = ref(0)
+const queryParams = reactive<Record<string, any>>({})
+const sort = reactive<Record<string, any>>({})
+const selection = ref<MsgsCenterInfoRow[]>([])
+const loading = ref(false)
+const tableData = reactive<{ total: number; records: MsgsCenterInfoRow[] }>({ total: 0, records: [] })
+const pagination = reactive({ size: 10, current: 1 })
+
+const msgsCenterTypeFilters = computed(() => converEnum(commonStore.enums.MsgsCenterType))
+const bizTypeFilters = computed(() => converEnum(commonStore.enums.MsgsBizType))
+
+// 原组件 watch $route 重新查询
+watch(route, () => {
+  fetch()
+})
+
+// created/mounted 等价：setup 顶层执行
+fetch()
+
+function onSelectChange(selectionRows: MsgsCenterInfoRow[]) {
+  selection.value = selectionRows
+}
+
+function search() {
+  fetch({
+    ...queryParams,
+    ...sort
+  })
+}
+
+function reset() {
+  Object.keys(queryParams).forEach(key => delete queryParams[key])
+  Object.keys(sort).forEach(key => delete sort[key])
+  tableRef.value?.clearSort()
+  tableRef.value?.clearFilter()
+  search()
+}
+
+function exportExcel() {
+  ElMessage({
+    message: '待完善',
+    type: 'warning'
+  })
+}
+
+function singleDelete(row: MsgsCenterInfoRow) {
+  tableRef.value?.toggleRowSelection(row, true)
+  batchDelete()
+}
+
+function clearSelections() {
+  tableRef.value?.clearSelection()
+}
+
+function deleteMsgs(ids: (string | number)[]) {
+  msgsApi.delete({ ids: ids }).then((response: any) => {
+    const res = response.data
+    if (res.isSuccess) {
+      ElMessage({
+        message: t('tips.deleteSuccess'),
+        type: 'success'
       })
-        .then(() => {
-          const ids = []
-          this.selection.forEach(u => {
-            ids.push(u.id)
-          })
-          this.mark(ids)
-        })
-        .catch(() => {
-          this.clearSelections()
-        })
-    },
-    mark(ids, callback) {
-      msgsApi.mark({ msgCenterIds: ids }).then(response => {
-        // eslint-disable-next-line no-unused-vars
-        const res = response.data
-        if (typeof callback === 'function') {
-          callback(ids)
-        }
+    }
+    search()
+  })
+}
+
+function batchDelete() {
+  if (!selection.value.length) {
+    ElMessage({
+      message: t('tips.noDataSelected'),
+      type: 'warning'
+    })
+    return
+  }
+  ElMessageBox.confirm(t('tips.confirmDelete'), t('common.tips'), {
+    confirmButtonText: t('common.confirm'),
+    cancelButtonText: t('common.cancel'),
+    type: 'warning'
+  })
+    .then(() => {
+      const ids: (string | number)[] = []
+      selection.value.forEach(u => {
+        ids.push(u.id)
       })
-    },
-    view(row) {
-      if (row.isRead) {
-        this.$router.push({
-          path: '/msgs/sendMsgs',
-          query: {
-            id: row.id,
-            type: 'view'
-          }
-        })
-      } else {
-        // eslint-disable-next-line no-unused-vars
-        this.mark([row.id], ids => {
-          this.$router.push({
-            path: '/msgs/sendMsgs',
-            query: {
-              id: row.id,
-              type: 'view'
-            }
-          })
-        })
+      deleteMsgs(ids)
+    })
+    .catch(() => {
+      clearSelections()
+    })
+}
+
+function mark(ids: (string | number)[], callback?: (ids: (string | number)[]) => void) {
+  msgsApi.mark({ msgCenterIds: ids }).then((response: any) => {
+    const res = response.data
+    if (typeof callback === 'function') {
+      callback(ids)
+    }
+  })
+}
+
+function batchMark() {
+  if (!selection.value.length) {
+    ElMessage({
+      message: t('tips.noDataSelected'),
+      type: 'warning'
+    })
+    return
+  }
+  ElMessageBox.confirm('确认全部标记为已读吗？', t('common.tips'), {
+    confirmButtonText: t('common.confirm'),
+    cancelButtonText: t('common.cancel'),
+    type: 'warning'
+  })
+    .then(() => {
+      const ids: (string | number)[] = []
+      selection.value.forEach(u => {
+        ids.push(u.id)
+      })
+      mark(ids)
+    })
+    .catch(() => {
+      clearSelections()
+    })
+}
+
+function view(row: MsgsCenterInfoRow) {
+  if (row.isRead) {
+    router.push({
+      path: '/msgs/sendMsgs',
+      query: {
+        id: row.id,
+        type: 'view'
       }
-    },
-    edit(row) {
-      this.$router.push({
+    })
+  } else {
+    mark([row.id], ids => {
+      router.push({
         path: '/msgs/sendMsgs',
         query: {
           id: row.id,
-          type: 'edit'
+          type: 'view'
         }
       })
-    },
-    fetch(params = {}) {
-      this.loading = true
-      params.size = this.pagination.size
-      params.current = this.pagination.current
-      if (this.queryParams.timeRange) {
-        params.startCreateTime = this.queryParams.timeRange[0]
-        params.endCreateTime = this.queryParams.timeRange[1]
-      }
-      msgsApi.page(params).then(response => {
-        const res = response.data
-        this.loading = false
-        if (res.isError) {
-          return
-        }
-        this.tableData = res.data
-      })
-    },
-    sortChange(val) {
-      this.sort.field = val.prop
-      this.sort.order = val.order
-      this.search()
-    },
-    filterChange(filters) {
-      for (const key in filters) {
-        this.queryParams[key] = filters[key][0]
-      }
-      this.search()
-    }
+    })
   }
+}
+
+function fetch(params: Record<string, any> = {}) {
+  loading.value = true
+  params.size = pagination.size
+  params.current = pagination.current
+  if (queryParams.timeRange) {
+    params.startCreateTime = queryParams.timeRange[0]
+    params.endCreateTime = queryParams.timeRange[1]
+  }
+  msgsApi.page(params).then((response: any) => {
+    const res = response.data
+    loading.value = false
+    if (res.isError) {
+      return
+    }
+    Object.assign(tableData, res.data)
+  })
+}
+
+function sortChange(val: { prop: string; order: string | null }) {
+  sort.field = val.prop
+  sort.order = val.order
+  search()
+}
+
+function filterChange(filters: Record<string, any[]>) {
+  for (const key in filters) {
+    queryParams[key] = filters[key][0]
+  }
+  search()
 }
 </script>
 <style lang="scss" scoped></style>

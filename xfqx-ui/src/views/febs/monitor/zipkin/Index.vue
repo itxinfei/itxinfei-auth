@@ -1,24 +1,21 @@
 <template>
-  <i-frame
-    :src="zipkinUrl"
-    @refresh="refresh"
-  />
+  <i-frame :src="zipkin" @refresh="refresh" />
 </template>
-<script>
-import iFrame from '@/components/iFrame'
+
+<script setup lang="ts">
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfqx
+ * 描述：Zipkin 监控页（迁移自 Vue 2 iFrame 包装页）
+ */
+import { ref } from 'vue'
+import iFrame from '@/components/iFrame/index.vue'
 import { zipkinUrl } from '@/settings'
 
-export default {
-  components: { iFrame },
-  data() {
-    return {
-      zipkinUrl: zipkinUrl
-    }
-  },
-  methods: {
-    refresh(u) {
-      this.zipkinUrl = u
-    }
-  }
+const zipkin = ref(zipkinUrl)
+
+function refresh(u: string) {
+  zipkin.value = u
 }
 </script>

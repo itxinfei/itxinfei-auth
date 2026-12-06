@@ -30,78 +30,82 @@
   </el-form>
 </template>
 
-<script>
+<script setup lang="ts">
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfqx
+ * 描述：个人资料编辑表单（迁移自 Vue 2 Account；vuex common.enums 迁 Pinia）
+ */
+import { reactive, ref, computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { ElMessage } from 'element-plus'
 import { validMobile } from '@/utils/my-validate'
-import userApi from '@/api/User.js'
+import userApi from '@/api/User'
+import { useUserStore } from '@/store/modules/account'
+import { useCommonStore } from '@/store/modules/common'
 
-export default {
-  components: {},
-  props: {
-    user: {
-      type: Object,
-      default: () => {
-        return {
-          name: '',
-          email: ''
-        }
-      }
-    }
-  },
-  data() {
-    return {
-      rules: {
-        email: {
-          type: 'email',
-          message: this.$t('rules.email'),
-          trigger: 'blur'
-        },
-        mobile: {
-          validator: (rule, value, callback) => {
-            if (value !== '' && !validMobile(value)) {
-              callback(this.$t('rules.mobile'))
-            } else {
-              callback()
-            }
-          },
-          trigger: 'blur'
-        },
-        sex: {
-          required: true,
-          message: this.$t('rules.require'),
-          trigger: 'change'
-        },
-        workDescribe: { max: 255, message: '内容超过255字符', trigger: 'blur' }
-      }
-    }
-  },
-  computed: {
-    enums() {
-      return this.$store.state.common.enums
-    }
-  },
-  mounted() {},
-  methods: {
-    submit() {
-      this.$refs.form.validate(valid => {
-        if (valid) {
-          const temp = { ...this.user }
-          temp.account = temp.status = temp.avatar = temp.avatar = null
-          userApi.update({ ...temp }).then(response => {
-            const res = response.data
-            if (res.isSuccess) {
-              this.$message({
-                message: this.$t('tips.updateSuccess'),
-                type: 'success'
-              })
-            }
-            this.$store.commit('account/setUser', this.user)
-          })
-        } else {
-          return false
-        }
-      })
-    }
+const { t } = useI18n()
+const userStore = useUserStore()
+const commonStore = useCommonStore()
+
+const props = withDefaults(
+  defineProps<{
+    user?: any
+  }>(),
+  {
+    user: () => ({ name: '', email: '' })
   }
+)
+
+const form = ref<any>(null)
+
+const rules = reactive({
+  email: {
+    type: 'email',
+    message: t('rules.email'),
+    trigger: 'blur'
+  },
+  mobile: {
+    validator: (rule: any, value: string, callback: any) => {
+      if (value !== '' && !validMobile(value)) {
+        callback(t('rules.mobile'))
+      } else {
+        callback()
+      }
+    },
+    trigger: 'blur'
+  },
+  sex: {
+    required: true,
+    message: t('rules.require'),
+    trigger: 'change'
+  },
+  workDescribe: { max: 255, message: '内容超过255字符', trigger: 'blur' }
+})
+
+const user = computed(() => props.user || {})
+const enums = computed(() => commonStore.enums)
+
+function submit() {
+  form.value.validate((valid: boolean) => {
+    if (valid) {
+      const temp = { ...user.value }
+      temp.account = temp.status = temp.avatar = temp.avatar = null
+      userApi.update({ ...temp }).then((response: any) => {
+        const res = response.data
+        if (res.isSuccess) {
+          ElMessage({
+            message: t('tips.updateSuccess'),
+            type: 'success'
+          })
+        }
+        userStore.setUser(user.value)
+      })
+    } else {
+      return false
+    }
+  })
 }
 </script>
 <style lang="scss" scoped>

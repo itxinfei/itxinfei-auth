@@ -1,10 +1,10 @@
 <template>
-  <el-dialog :title="$t('common.view')" :visible.sync="isVisible" :width="width" class="user-view">
+  <el-dialog :title="$t('common.view')" v-model="isVisible" :width="width" class="user-view">
     <el-row :gutter="10">
       <el-col :sm="24" :xs="24">
         <div class="img-wrapper">
           <el-avatar :key="user.avatar" :src="user.avatar" fit="fill">
-            <el-avatar>{{ user.name | userAvatarFilter }}</el-avatar>
+            <el-avatar>{{ userAvatarChar(user.name) }}</el-avatar>
           </el-avatar>
         </div>
       </el-col>
@@ -12,14 +12,14 @@
     <el-row :gutter="10">
       <el-col :sm="12" :xs="24">
         <div class="view-item">
-          <i class="el-icon-user" />
+          <el-icon><User /></el-icon>
           <span>{{ $t('table.user.account') +'：' }}</span>
           {{ user.account }}
         </div>
       </el-col>
       <el-col :sm="12" :xs="24">
         <div class="view-item">
-          <i class="el-icon-suitcase" />
+          <el-icon><Briefcase /></el-icon>
           <span>{{ $t('table.user.name') +'：' }}</span>
           {{ user.name }}
         </div>
@@ -28,14 +28,14 @@
     <el-row :gutter="10">
       <el-col :sm="12" :xs="24">
         <div class="view-item">
-          <i class="el-icon-user" />
+          <el-icon><User /></el-icon>
           <span>{{ $t('table.user.email') +'：' }}</span>
           {{ user.email }}
         </div>
       </el-col>
       <el-col :sm="12" :xs="24">
         <div class="view-item">
-          <i class="el-icon-suitcase" />
+          <el-icon><Briefcase /></el-icon>
           <span>{{ $t('table.user.mobile') +'：' }}</span>
           {{ user.mobile }}
         </div>
@@ -44,14 +44,14 @@
     <el-row :gutter="10">
       <el-col :sm="12" :xs="24">
         <div class="view-item">
-          <i class="el-icon-trophy" />
+          <el-icon><Trophy /></el-icon>
           <span>{{ $t('table.user.orgId') +'：' }}</span>
           {{ user.orgId }}
         </div>
       </el-col>
       <el-col :sm="12" :xs="24">
         <div class="view-item">
-          <i class="el-icon-phone-outline" />
+          <el-icon><Phone /></el-icon>
           <span>{{ $t('table.user.stationId') +'：' }}</span>
           {{ user.stationId }}
         </div>
@@ -60,14 +60,14 @@
     <el-row :gutter="10">
       <el-col :sm="12" :xs="24">
         <div class="view-item">
-          <i class="el-icon-star-off" />
+          <el-icon><Star /></el-icon>
           <span>{{ $t('table.user.sex') +'：' }}</span>
-          {{ user.sex.desc }}
+          {{ user.sex?.desc }}
         </div>
       </el-col>
       <el-col :sm="12" :xs="24">
         <div class="view-item">
-          <i class="el-icon-bangzhu" />
+          <el-icon><QuestionFilled /></el-icon>
           <span>{{ $t('table.user.status') +'：' }}</span>
           {{ user.status ? $t('common.status.valid') : $t('common.status.invalid') }}
         </div>
@@ -76,14 +76,14 @@
     <el-row :gutter="10">
       <el-col :sm="12" :xs="24">
         <div class="view-item">
-          <i class="el-icon-time" />
+          <el-icon><Clock /></el-icon>
           <span>{{ $t('table.user.createTime') +'：' }}</span>
           {{ user.createTime }}
         </div>
       </el-col>
       <el-col :sm="12" :xs="24">
         <div class="view-item">
-          <i class="el-icon-brush" />
+          <el-icon><Brush /></el-icon>
           <span>{{ $t('table.user.updateTime') +'：' }}</span>
           {{ user.updateTime }}
         </div>
@@ -92,14 +92,14 @@
     <el-row :gutter="10">
       <el-col :sm="12" :xs="24">
         <div class="view-item">
-          <i class="el-icon-date" />
+          <el-icon><Calendar /></el-icon>
           <span>{{ $t('table.user.lastLoginTime') +'：' }}</span>
           {{ user.lastLoginTime ? user.lastLoginTime: $t('tips.neverLogin') }}
         </div>
       </el-col>
       <el-col :sm="12" :xs="24">
         <div class="view-item">
-          <i class="el-icon-date" />
+          <el-icon><Calendar /></el-icon>
           <span>{{ $t('table.user.passwordExpireTime') +'：' }}</span>
           {{ user.passwordExpireTime }}
         </div>
@@ -108,14 +108,14 @@
     <el-row :gutter="10">
       <el-col :sm="12" :xs="24">
         <div class="view-item">
-          <i class="el-icon-date" />
+          <el-icon><Calendar /></el-icon>
           <span>{{ $t('table.user.passwordErrorLastTime') +'：' }}</span>
           {{ user.passwordErrorLastTime }}
         </div>
       </el-col>
       <el-col :sm="12" :xs="24">
         <div class="view-item">
-          <i class="el-icon-date" />
+          <el-icon><Calendar /></el-icon>
           <span>{{ $t('table.user.passwordErrorNum') +'：' }}</span>
           {{ user.passwordErrorNum }}
         </div>
@@ -124,7 +124,7 @@
     <el-row :gutter="10">
       <el-col :sm="24" :xs="24">
         <div class="view-item">
-          <i class="el-icon-document" />
+          <el-icon><Document /></el-icon>
           <span>{{ $t('table.user.workDescribe') +'：' }}</span>
           {{ user.workDescribe ? user.workDescribe: $t('tips.nothing') }}
         </div>
@@ -133,69 +133,81 @@
   </el-dialog>
 </template>
 
-<script>
-export default {
-  name: 'UserView',
-  filters: {
-    userAvatarFilter(name) {
-      return name ? name.charAt(0) : '无'
-    }
-  },
-  props: {
-    dialogVisible: {
-      type: Boolean,
-      default: false
-    }
-  },
-  data() {
-    return {
-      screenWidth: 0,
-      width: this.initWidth(),
-      user: {
-        sex: {
-          desc: ''
-        }
-      }
-    }
-  },
-  computed: {
-    isVisible: {
-      get() {
-        return this.dialogVisible
-      },
-      set() {
-        this.close()
-      }
-    }
-  },
-  mounted() {
-    window.onresize = () => {
-      return (() => {
-        this.width = this.initWidth()
-      })()
-    }
-  },
-  methods: {
-    initWidth() {
-      this.screenWidth = document.body.clientWidth
-      if (this.screenWidth < 550) {
-        return '95%'
-      } else if (this.screenWidth < 990) {
-        return '580px'
-      } else if (this.screenWidth < 1400) {
-        return '600px'
-      } else {
-        return '650px'
-      }
-    },
-    setUser(val) {
-      this.user = { ...val }
-    },
-    close() {
-      this.$emit('close')
-    }
+<script setup lang="ts">
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfqx
+ * 描述：用户查看弹窗（迁移自 Vue 2 UserView；过滤器迁函数、el-icon-xxx 迁 EP 图标组件）
+ */
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { User, Briefcase, Trophy, Phone, Star, QuestionFilled, Clock, Brush, Calendar, Document } from '@element-plus/icons-vue'
+
+const { t } = useI18n()
+
+const props = withDefaults(defineProps<{
+  dialogVisible?: boolean
+}>(), {
+  dialogVisible: false
+})
+
+const emit = defineEmits<{
+  (e: 'close'): void
+}>()
+
+const screenWidth = ref(0)
+const width = ref(initWidth())
+const user = ref<Record<string, any>>({
+  sex: {
+    desc: ''
+  }
+})
+
+// userAvatarFilter(name) 迁为函数（Vue 3 移除过滤器管道语法）
+function userAvatarChar(name: string) {
+  return name ? name.charAt(0) : '无'
+}
+
+const isVisible = computed<boolean>({
+  get: () => props.dialogVisible,
+  set: () => {
+    close()
+  }
+})
+
+function initWidth() {
+  screenWidth.value = document.body.clientWidth
+  if (screenWidth.value < 550) {
+    return '95%'
+  } else if (screenWidth.value < 990) {
+    return '580px'
+  } else if (screenWidth.value < 1400) {
+    return '600px'
+  } else {
+    return '650px'
   }
 }
+
+function setUser(val: any) {
+  user.value = { ...val }
+}
+
+function close() {
+  emit('close')
+}
+
+function onResize() {
+  width.value = initWidth()
+}
+
+onMounted(() => {
+  window.addEventListener('resize', onResize)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', onResize)
+})
 </script>
 <style lang="scss" scoped>
 .user-view {

@@ -1,35 +1,49 @@
 <template>
   <el-dropdown trigger="click" class="international" @command="handleSetLanguage">
     <div>
-      <svg-icon class-name="international-icon" icon-class="language" style="color: #a8a9a9;" />
+      <svg-icon
+        class-name="international-icon"
+        icon-class="language"
+      />
     </div>
-    <el-dropdown-menu slot="dropdown">
-      <el-dropdown-item :disabled="language==='zh'" command="zh">
-        中文
-      </el-dropdown-item>
-      <el-dropdown-item :disabled="language==='en'" command="en">
-        English
-      </el-dropdown-item>
-    </el-dropdown-menu>
+    <template #dropdown>
+      <el-dropdown-menu>
+        <el-dropdown-item :disabled="language === 'zh'" command="zh">
+          中文
+        </el-dropdown-item>
+        <el-dropdown-item :disabled="language === 'en'" command="en">
+          English
+        </el-dropdown-item>
+      </el-dropdown-menu>
+    </template>
   </el-dropdown>
 </template>
 
-<script>
-export default {
-  computed: {
-    language() {
-      return this.$store.state.setting.language
-    }
-  },
-  methods: {
-    handleSetLanguage(lang) {
-      this.$i18n.locale = lang
-      this.$store.commit('setting/setLanguage', lang)
-      this.$message({
-        message: this.$t('tips.switchLanguageSuccess'),
-        type: 'success'
-      })
-    }
-  }
+<script setup lang="ts">
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfqx
+ * 描述：语言切换（迁移自 Vue 2 LangSelect；vuex setting/commit → Pinia setting store）
+ */
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { ElMessage } from 'element-plus'
+import { useSettingStore } from '@/store/modules/setting'
+
+const { t } = useI18n()
+const settingStore = useSettingStore()
+
+const language = computed(() => settingStore.language)
+
+function handleSetLanguage(lang: string) {
+  settingStore.setLanguage(lang)
+  ElMessage.success(t('tips.switchLanguageSuccess'))
 }
 </script>
+
+<style scoped>
+.international-icon {
+  color: var(--text-caption);
+}
+</style>

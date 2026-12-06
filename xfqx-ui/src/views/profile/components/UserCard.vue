@@ -1,8 +1,10 @@
 <template>
   <el-card style="margin-bottom:20px;">
-    <div slot="header" class="clearfix">
-      <span>{{ $t('common.aboutMe') }}</span>
-    </div>
+    <template #header>
+      <div class="clearfix">
+        <span>{{ $t('common.aboutMe') }}</span>
+      </div>
+    </template>
     <div class="user-profile">
       <div class="box-center">
         <pan-thumb :height="'100px'" :hoverable="false" :image="avatar" :width="'100px'">
@@ -24,7 +26,7 @@
     <div class="user-bio">
       <div class="user-education user-bio-section">
         <div class="user-bio-section-header">
-          <el-icon class="el-icon-tickets" />
+          <el-icon><Tickets /></el-icon>
           <span>{{ $t('table.user.workDescribe') }}</span>
         </div>
         <div class="user-bio-section-body">
@@ -33,19 +35,19 @@
       </div>
       <div class="user-education user-bio-section">
         <div class="user-bio-section-header">
-          <el-icon class="el-icon-connection" />
+          <el-icon><Connection /></el-icon>
           <span>{{ $t('table.user.social') }}</span>
         </div>
         <div class="user-bio-section-body">
           <div class="text-muted">
-            <template v-for="(l, index) in logo">
-              <div :key="index" class="logo-wrapper">
+            <template v-for="(l, index) in logo" :key="index">
+              <div class="logo-wrapper">
                 <img
                   v-if="l.bind"
                   :class="{ 'radius': l.radius }"
                   :src="resolveLogo(l.img)"
                   :title="$t('common.unbind')"
-                  alt
+                  alt=""
                   @click="unbind(l.name)"
                 />
                 <img
@@ -53,7 +55,7 @@
                   :class="{ 'radius': l.radius }"
                   :src="resolveLogo(l.img)"
                   :title="$t('common.bind')"
-                  alt
+                  alt=""
                   class="unbind"
                   @click="bind(l.name)"
                 />
@@ -72,151 +74,158 @@
   </el-card>
 </template>
 
-<script>
-import PanThumb from '@/components/PanThumb'
-import Avatar from './Avatar'
+<script setup lang="ts">
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfqx
+ * 描述：个人资料卡片（迁移自 Vue 2 UserCard；require 改 import.meta.glob，$get/$delete 改 request 模块）
+ */
+import { ref, computed, onBeforeUnmount } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { Tickets, Connection } from '@element-plus/icons-vue'
+import PanThumb from '@/components/PanThumb/index.vue'
+import Avatar from './Avatar.vue'
+import request from '@/utils/request'
+import { useUserStore } from '@/store/modules/account'
 
-export default {
-  components: { PanThumb, Avatar },
-  props: {
-    user: {
-      type: Object,
-      default: () => {
-        return {}
-      }
-    }
+const { t } = useI18n()
+const userStore = useUserStore()
+
+const myAvatar = ref<any>(null)
+const dialogVisible = ref(false)
+const socialLoginUrl = `${import.meta.env.VITE_APP_BASE_API}/authority/social/login`
+const logo = ref([
+  { img: 'gitee.png', name: 'gitee', bind: false, radius: true },
+  { img: 'github.png', name: 'github', bind: false, radius: true },
+  {
+    img: 'tencent_cloud.png',
+    name: 'tencent_cloud',
+    bind: false,
+    radius: true
   },
-  data() {
-    return {
-      dialogVisible: false,
-      socialLoginUrl: `${process.env.VUE_APP_BASE_API}/authority/social/login`,
-      logo: [
-        { img: 'gitee.png', name: 'gitee', bind: false, radius: true },
-        { img: 'github.png', name: 'github', bind: false, radius: true },
-        {
-          img: 'tencent_cloud.png',
-          name: 'tencent_cloud',
-          bind: false,
-          radius: true
-        },
-        { img: 'qq.png', name: 'qq', bind: false, radius: false },
-        { img: 'dingtalk.png', name: 'dingtalk', bind: false, radius: true },
-        { img: 'microsoft.png', name: 'microsoft', bind: false, radius: false }
-      ],
-      oauthType: '',
-      page: {
-        width: window.screen.width * 0.5,
-        height: window.screen.height * 0.5
-      }
-    }
-  },
-  computed: {
-    avatar() {
-      if (!this.user['avatar']) {
-        return require(`@/assets/avatar/default.jpg`)
-      } else {
-        if (
-          this.user['avatar'].startsWith('http://') ||
-          this.user['avatar'].startsWith('https://')
-        ) {
-          return this.user['avatar']
-        } else {
-          return require(`@/assets/avatar/${this.user.avatar}`)
-        }
-      }
-    }
-  },
-  mounted() {
-    // this.findUserConnections()
-  },
-  destroyed() {
-    window.removeEventListener('message', this.resolveBindResult)
-  },
-  methods: {
-    openAvatar() {
-      this.dialogVisible = true
-      debugger
-      this.$refs.myAvatar.init()
-    },
-    changeSuccess(avatar) {
-      this.dialogVisible = false
-      this.$message({
-        message: this.$t('tips.updateSuccess'),
-        type: 'success'
-      })
-      this.user.avatar = avatar
-      this.$store.commit('account/setUser', this.user)
-    },
-    resolveLogo(logo) {
-      return require(`@/assets/logo/${logo}`)
-    },
-    findUserConnections() {
-      this.$get(`auth/social/connections/${this.user.username}`).then(r => {
-        const data = r.data.data
-        data.forEach(d => {
-          this.logo.forEach(l => {
-            if (l.name === d.providerName.toLowerCase()) {
-              l.bind = true
-            }
-          })
-        })
-      })
-    },
-    bind(name) {
-      this.$message({
-        message: '待完善',
-        type: 'warning'
-      })
-      console.log(name)
-      this.oauthType = name
-      // const url = `${this.socialLoginUrl}/${name}/bind`
-      // window.open(url, 'newWindow', `height=${this.page.height}, width=${this.page.width}, top=10%, left=10%, toolbar=no, menubar=no, scrollbars=no, resizable=no,location=no, status=no`)
-      // window.addEventListener('message', this.resolveBindResult, false)
-    },
-    resolveBindResult(e) {
-      const data = e.data.data
-      data.token = null
-      // this.$post('auth/social/bind', {
-      //   ...data,
-      //   bindUsername: this.user.username
-      // }).then((r) => {
-      //   this.logo.forEach(l => {
-      //     if (l.name === this.oauthType) {
-      //       l.bind = true
-      //     }
-      //   })
-      //   this.$message({
-      //     message: this.$t('common.bindSuccess'),
-      //     type: 'success'
-      //   })
-      // })
-    },
-    unbind(name) {
-      this.$confirm(this.$t('common.confirmUnbind'), this.$t('common.tips'), {
-        confirmButtonText: this.$t('common.confirm'),
-        cancelButtonText: this.$t('common.cancel'),
-        type: 'warning'
-      })
-        .then(() => {
-          this.$delete('auth/social/unbind', {
-            bindUsername: this.user.username,
-            oauthType: name
-          }).then(() => {
-            this.logo.forEach(l => {
-              if (l.name === name) {
-                l.bind = false
-              }
-            })
-            this.$message({
-              message: this.$t('common.unbindSuccess'),
-              type: 'success'
-            })
-          })
-        })
-        .catch(() => {})
-    }
-  }
+  { img: 'qq.png', name: 'qq', bind: false, radius: false },
+  { img: 'dingtalk.png', name: 'dingtalk', bind: false, radius: true },
+  { img: 'microsoft.png', name: 'microsoft', bind: false, radius: false }
+])
+const oauthType = ref('')
+const page = {
+  width: window.screen.width * 0.5,
+  height: window.screen.height * 0.5
 }
+
+const user = computed(() => userStore.user || {})
+
+const avatarModules = import.meta.glob('@/assets/avatar/*')
+const logoModules = import.meta.glob('@/assets/logo/*')
+
+const avatar = computed(() => {
+  const avatarVal = user.value.avatar
+  if (!avatarVal) {
+    const file = Object.keys(avatarModules).find((f) => f.endsWith('/default.jpg'))
+    return file ? (avatarModules[file] as any) : ''
+  }
+  if (avatarVal.startsWith('http://') || avatarVal.startsWith('https://')) {
+    return avatarVal
+  }
+  const file = Object.keys(avatarModules).find((f) => f.endsWith(`/${avatarVal}`))
+  return file ? (avatarModules[file] as any) : ''
+})
+
+function openAvatar() {
+  dialogVisible.value = true
+  debugger
+  myAvatar.value?.init()
+}
+
+function changeSuccess(avatar: string) {
+  dialogVisible.value = false
+  ElMessage({
+    message: t('tips.updateSuccess'),
+    type: 'success'
+  })
+  user.value.avatar = avatar
+  userStore.setUser(user.value)
+}
+
+function resolveLogo(logo: string) {
+  const file = Object.keys(logoModules).find((f) => f.endsWith(`/${logo}`))
+  return file ? (logoModules[file] as any) : ''
+}
+
+function findUserConnections() {
+  request.get(`auth/social/connections/${user.value.username}`).then((r: any) => {
+    const data = r.data.data
+    data.forEach((d: any) => {
+      logo.value.forEach((l) => {
+        if (l.name === d.providerName.toLowerCase()) {
+          l.bind = true
+        }
+      })
+    })
+  })
+}
+
+function bind(name: string) {
+  ElMessage({
+    message: '待完善',
+    type: 'warning'
+  })
+  console.log(name)
+  oauthType.value = name
+  // const url = `${socialLoginUrl}/${name}/bind`
+  // window.open(url, 'newWindow', `height=${page.height}, width=${page.width}, top=10%, left=10%, toolbar=no, menubar=no, scrollbars=no, resizable=no,location=no, status=no`)
+  // window.addEventListener('message', resolveBindResult, false)
+}
+
+function resolveBindResult(e: MessageEvent) {
+  const data = e.data.data
+  data.token = null
+  // request.post('auth/social/bind', {
+  //   ...data,
+  //   bindUsername: user.value.username
+  // }).then((r) => {
+  //   logo.value.forEach((l) => {
+  //     if (l.name === oauthType.value) {
+  //       l.bind = true
+  //     }
+  //   })
+  //   ElMessage({
+  //     message: t('common.bindSuccess'),
+  //     type: 'success'
+  //   })
+  // })
+}
+
+function unbind(name: string) {
+  ElMessageBox.confirm(t('common.confirmUnbind'), t('common.tips'), {
+    confirmButtonText: t('common.confirm'),
+    cancelButtonText: t('common.cancel'),
+    type: 'warning'
+  })
+    .then(() => {
+      request.delete('auth/social/unbind', {
+        bindUsername: user.value.username,
+        oauthType: name
+      }).then(() => {
+        logo.value.forEach((l) => {
+          if (l.name === name) {
+            l.bind = false
+          }
+        })
+        ElMessage({
+          message: t('common.unbindSuccess'),
+          type: 'success'
+        })
+      })
+    })
+    .catch(() => {})
+}
+
+onBeforeUnmount(() => {
+  window.removeEventListener('message', resolveBindResult)
+})
 </script>
 
 <style lang="scss" scoped>

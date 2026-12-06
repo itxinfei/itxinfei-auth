@@ -28,26 +28,26 @@
             >
               <el-button>
                 {{ $t('table.more') }}
-                <i class="el-icon-arrow-down el-icon--right" />
+                <el-icon class="el-icon--right"><ArrowDown /></el-icon>
               </el-button>
-              <el-dropdown-menu slot="dropdown">
+              <el-dropdown-menu #dropdown>
                 <el-dropdown-item
                   v-has-permission="['menu:add']"
-                  @click.native="add"
+                  @click="add"
                 >{{ $t('table.add') }}</el-dropdown-item>
                 <el-dropdown-item
                   v-has-permission="['menu:delete']"
-                  @click.native="deleteMenu"
+                  @click="deleteMenu"
                 >{{ $t('table.delete') }}</el-dropdown-item>
                 <el-dropdown-item
                   v-has-permission="['menu:export']"
-                  @click.native="exportExcel"
+                  @click="exportExcel"
                 >{{ $t('table.export') }}</el-dropdown-item>
               </el-dropdown-menu>
             </el-dropdown>
           </div>
           <el-tree
-            ref="menuTree"
+            ref="menuTreeRef"
             :data="menuTree"
             :check-strictly="true"
             show-checkbox
@@ -61,12 +61,14 @@
       </el-col>
       <el-col :xs="24" :sm="12">
         <el-card class="box-card">
-          <div slot="header" class="clearfix">
-            <span>{{ menu.menuId === '' ? this.$t('common.add') : this.$t('common.edit') }}</span>
-          </div>
+          <template #header>
+            <div class="clearfix">
+              <span>{{ menu.menuId === '' ? $t('common.add') : $t('common.edit') }}</span>
+            </div>
+          </template>
           <div>
             <el-form
-              ref="form"
+              ref="formRef"
               :model="menu"
               :rules="rules"
               label-position="right"
@@ -96,12 +98,9 @@
               </el-form-item>
               <el-form-item v-show="menu.type === '0'" :label="$t('table.menu.icon')" prop="icon">
                 <el-input v-model="menu.icon">
-                  <el-button
-                    slot="append"
-                    icon="el-icon-brush"
-                    style="padding-left: 0;"
-                    @click="chooseIcons"
-                  />
+                  <template #append>
+                    <el-button :icon="Brush" style="padding-left: 0;" @click="chooseIcons" />
+                  </template>
                 </el-input>
               </el-form-item>
               <el-form-item v-show="menu.type === '0'" :label="$t('table.menu.path')" prop="path">
@@ -139,7 +138,7 @@
                 type="primary"
                 plain
                 @click="submit"
-              >{{ menu.menuId === '' ? this.$t('common.add') : this.$t('common.edit') }}</el-button>
+              >{{ menu.menuId === '' ? $t('common.add') : $t('common.edit') }}</el-button>
             </el-col>
           </el-row>
         </el-card>
@@ -148,190 +147,213 @@
     <Icons :dialog-visible="iconVisible" @close="iconVisible = false" @choose="chooseIcon" />
   </div>
 </template>
-<script>
-import Icons from './Icons'
 
-export default {
-  name: 'MenuManage',
-  components: { Icons },
-  data() {
-    return {
-      iconVisible: false,
-      selection: [],
-      menuTree: [],
-      menuName: '',
-      menu: this.initMenu(),
-      rules: {
-        menuName: [
-          {
-            required: true,
-            message: this.$t('rules.require'),
-            trigger: 'blur'
-          },
-          {
-            min: 2,
-            max: 10,
-            message: this.$t('rules.range2to10'),
-            trigger: 'blur'
-          }
-        ],
-        path: {
-          max: 100,
-          message: this.$t('rules.noMoreThan100'),
-          trigger: 'blur'
-        },
-        component: {
-          max: 100,
-          message: this.$t('rules.noMoreThan100'),
-          trigger: 'blur'
-        },
-        perms: {
-          max: 50,
-          message: this.$t('rules.noMoreThan50'),
-          trigger: 'blur'
-        }
-      }
+<script setup lang="ts">
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfqx
+ * 描述：菜单树管理页（迁移自 Vue 2 MenuManage；图标按钮改 EP append 插槽）
+ */
+import { reactive, ref, onMounted } from 'vue'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { ArrowDown, Brush } from '@element-plus/icons-vue'
+import { useI18n } from 'vue-i18n'
+import request from '@/utils/request'
+import Icons from './Icons.vue'
+
+const { t } = useI18n()
+
+const iconVisible = ref(false)
+const menuTree = ref<any[]>([])
+const menuName = ref('')
+const menu = reactive<Record<string, any>>(initMenu())
+const rules = {
+  menuName: [
+    {
+      required: true,
+      message: t('rules.require'),
+      trigger: 'blur'
+    },
+    {
+      min: 2,
+      max: 10,
+      message: t('rules.range2to10'),
+      trigger: 'blur'
     }
+  ],
+  path: {
+    max: 100,
+    message: t('rules.noMoreThan100'),
+    trigger: 'blur'
   },
-  mounted() {
-    this.initMenuTree()
+  component: {
+    max: 100,
+    message: t('rules.noMoreThan100'),
+    trigger: 'blur'
   },
-  methods: {
-    initMenuTree() {
-      this.$get('system/menu').then(r => {
-        this.menuTree = r.data.data.rows
-      })
-    },
-    initMenu() {
-      return {
-        menuId: '',
-        menuName: '',
-        parentId: 0,
-        path: '',
-        component: '',
-        perms: '',
-        type: '0',
-        orderNum: 0,
-        icon: ''
-      }
-    },
-    exportExcel() {
-      this.$download(
-        'system/menu/excel',
-        {
-          menuName: this.menuName
-        },
-        `menu_${new Date().getTime()}.xlsx`
-      )
-    },
-    filterNode(value, data) {
-      if (!value) return true
-      return data.label.indexOf(value) !== -1
-    },
-    nodeClick(data) {
-      this.menu = { ...data }
-      this.menu.menuName = this.menu.label
-      this.menu.menuId = this.menu.id
-      this.$refs.form.clearValidate()
-    },
-    handleNumChange(val) {
-      this.menu.orderNum = val
-    },
-    chooseIcons() {
-      this.iconVisible = true
-    },
-    chooseIcon(icon) {
-      this.menu.icon = icon
-      this.iconVisible = false
-    },
-    submit() {
-      this.$refs.form.validate(valid => {
-        if (valid) {
-          this.menu.createTime = this.menu.modifyTime = null
-          if (this.menu.menuId) {
-            this.$put('system/menu', { ...this.menu }).then(() => {
-              this.$message({
-                message: this.$t('tips.updateSuccess'),
-                type: 'success'
-              })
-              this.reset()
-            })
-          } else {
-            this.$post('system/menu', { ...this.menu }).then(() => {
-              this.$message({
-                message: this.$t('tips.createSuccess'),
-                type: 'success'
-              })
-              this.reset()
-            })
-          }
-        } else {
-          return false
-        }
-      })
-    },
-    reset() {
-      this.initMenuTree()
-      this.menuName = ''
-      this.resetForm()
-    },
-    search() {
-      this.$refs.menuTree.filter(this.menuName)
-    },
-    add() {
-      this.resetForm()
-      const checked = this.$refs.menuTree.getCheckedKeys()
-      if (checked.length > 1) {
-        this.$message({
-          message: this.$t('tips.onlyChooseOne'),
-          type: 'warning'
-        })
-      } else if (checked.length > 0) {
-        this.menu.parentId = checked[0]
-      } else {
-        this.menu.parentId = 0
-      }
-    },
-    deleteMenu() {
-      const checked = this.$refs.menuTree.getCheckedKeys()
-      if (checked.length === 0) {
-        this.$message({
-          message: this.$t('tips.noNodeSelected'),
-          type: 'warning'
-        })
-      } else {
-        this.$confirm(
-          this.$t('tips.confirmDeleteNode'),
-          this.$t('common.tips'),
-          {
-            confirmButtonText: this.$t('common.confirm'),
-            cancelButtonText: this.$t('common.cancel'),
-            type: 'warning'
-          }
-        )
-          .then(() => {
-            this.menu.menuIds = checked.join(',')
-            this.$delete(`system/menu/${this.menu.menuIds}`).then(() => {
-              this.$message({
-                message: this.$t('tips.deleteSuccess'),
-                type: 'success'
-              })
-              this.reset()
-            })
-          })
-          .catch(() => {
-            this.$refs.menuTree.setCheckedKeys([])
-          })
-      }
-    },
-    resetForm() {
-      this.$refs.form.clearValidate()
-      this.$refs.form.resetFields()
-      this.menu = this.initMenu()
-    }
+  perms: {
+    max: 50,
+    message: t('rules.noMoreThan50'),
+    trigger: 'blur'
   }
 }
+
+const menuTreeRef = ref<any>(null)
+const formRef = ref<any>(null)
+
+onMounted(() => {
+  initMenuTree()
+})
+
+function initMenuTree() {
+  request.get('system/menu').then((r) => {
+    menuTree.value = r.data.data.rows
+  })
+}
+
+function initMenu() {
+  return {
+    menuId: '',
+    menuName: '',
+    parentId: 0,
+    path: '',
+    component: '',
+    perms: '',
+    type: '0',
+    orderNum: 0,
+    icon: ''
+  }
+}
+
+function exportExcel() {
+  request.download(
+    'system/menu/excel',
+    {
+      menuName: menuName.value
+    },
+    `menu_${new Date().getTime()}.xlsx`
+  )
+}
+
+function filterNode(value: string, data: any) {
+  if (!value) return true
+  return data.label.indexOf(value) !== -1
+}
+
+function nodeClick(data: any) {
+  Object.assign(menu, { ...data })
+  menu.menuName = menu.label
+  menu.menuId = menu.id
+  formRef.value?.clearValidate()
+}
+
+function handleNumChange(val: number) {
+  menu.orderNum = val
+}
+
+function chooseIcons() {
+  iconVisible.value = true
+}
+
+function chooseIcon(icon: string) {
+  menu.icon = icon
+  iconVisible.value = false
+}
+
+function submit() {
+  formRef.value?.validate((valid: boolean) => {
+    if (valid) {
+      menu.createTime = menu.modifyTime = null
+      if (menu.menuId) {
+        request.put('system/menu', { ...menu }).then(() => {
+          ElMessage({
+            message: t('tips.updateSuccess'),
+            type: 'success'
+          })
+          reset()
+        })
+      } else {
+        request.post('system/menu', { ...menu }).then(() => {
+          ElMessage({
+            message: t('tips.createSuccess'),
+            type: 'success'
+          })
+          reset()
+        })
+      }
+    }
+  })
+}
+
+function reset() {
+  initMenuTree()
+  menuName.value = ''
+  resetForm()
+}
+
+function search() {
+  menuTreeRef.value.filter(menuName.value)
+}
+
+function add() {
+  resetForm()
+  const checked = menuTreeRef.value.getCheckedKeys()
+  if (checked.length > 1) {
+    ElMessage({
+      message: t('tips.onlyChooseOne'),
+      type: 'warning'
+    })
+  } else if (checked.length > 0) {
+    menu.parentId = checked[0]
+  } else {
+    menu.parentId = 0
+  }
+}
+
+function deleteMenu() {
+  const checked = menuTreeRef.value.getCheckedKeys()
+  if (checked.length === 0) {
+    ElMessage({
+      message: t('tips.noNodeSelected'),
+      type: 'warning'
+    })
+  } else {
+    ElMessageBox.confirm(
+      t('tips.confirmDeleteNode'),
+      t('common.tips'),
+      {
+        confirmButtonText: t('common.confirm'),
+        cancelButtonText: t('common.cancel'),
+        type: 'warning'
+      }
+    )
+      .then(() => {
+        menu.menuIds = checked.join(',')
+        request.delete(`system/menu/${menu.menuIds}`).then(() => {
+          ElMessage({
+            message: t('tips.deleteSuccess'),
+            type: 'success'
+          })
+          reset()
+        })
+      })
+      .catch(() => {
+        menuTreeRef.value.setCheckedKeys([])
+      })
+  }
+}
+
+function resetForm() {
+  formRef.value?.clearValidate()
+  formRef.value?.resetFields()
+  Object.keys(menu).forEach((k) => {
+    delete (menu as any)[k]
+  })
+  Object.assign(menu, initMenu())
+}
 </script>
+
 <style lang="scss" scoped>
 .menu {
   margin: 10px;

@@ -1,7 +1,7 @@
 <template>
   <div class="app-container">
     <div class="filter-container">
-      <el-button class="filter-item" icon="el-icon-download" type="primary" plain @click="templateDownload">
+      <el-button class="filter-item" :icon="Download" type="primary" plain @click="templateDownload">
         {{ $t('table.templateDownload') }}
       </el-button>
       <el-upload
@@ -15,16 +15,16 @@
         :on-error="uploadError"
         :on-progress="uploadProgress"
       >
-        <el-button class="filter-item" icon="el-icon-upload2" type="success" plain>
+        <el-button class="filter-item" :icon="UploadFilled" type="success" plain>
           {{ $t('table.import') }}
         </el-button>
       </el-upload>
-      <el-button class="filter-item" icon="el-icon-download" type="info" plain @click="exportExcel">
+      <el-button class="filter-item" :icon="Download" type="info" plain @click="exportExcel">
         {{ $t('table.export') }}
       </el-button>
     </div>
     <el-table
-      ref="table"
+      ref="tableRef"
       :key="tableKey"
       v-loading="loading"
       :data="list"
@@ -33,27 +33,27 @@
       style="width: 100%;"
     >
       <el-table-column :label="$t('table.eximport.field1')" prop="field1" :show-overflow-tooltip="true" align="center">
-        <template slot-scope="scope">
+        <template #default="scope">
           <span>{{ scope.row.field1 }}</span>
         </template>
       </el-table-column>
       <el-table-column :label="$t('table.eximport.field2')" prop="field2" :show-overflow-tooltip="true" align="center">
-        <template slot-scope="scope">
+        <template #default="scope">
           <span>{{ scope.row.field2 }}</span>
         </template>
       </el-table-column>
       <el-table-column :label="$t('table.eximport.field3')" prop="field3" :show-overflow-tooltip="true" align="center">
-        <template slot-scope="scope">
+        <template #default="scope">
           <span>{{ scope.row.field3 }}</span>
         </template>
       </el-table-column>
       <el-table-column :label="$t('table.eximport.createTime')" prop="createTime" :show-overflow-tooltip="true" align="center">
-        <template slot-scope="scope">
+        <template #default="scope">
           <span>{{ scope.row.createTime }}</span>
         </template>
       </el-table-column>
     </el-table>
-    <pagination v-show="total>0" :total="total" :page.sync="pagination.num" :limit.sync="pagination.size" @pagination="fetch" />
+    <pagination v-show="total>0" v-model:page="pagination.num" v-model:limit="pagination.size" :total="total" @pagination="fetch" />
     <result
       :dialog-visible="dialogVisible"
       :data="data"
@@ -63,98 +63,113 @@
     />
   </div>
 </template>
-<script>
-import Pagination from '@/components/Pagination'
-import Result from './Result'
+
+<script setup lang="ts">
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfqx
+ * 描述：Excel 导入导出页（迁移自 Vue 2 ExImport；按钮图标迁 EP，NProgress 进度保留）
+ */
+import { reactive, ref, onMounted } from 'vue'
+import { ElMessage } from 'element-plus'
+import { Download, UploadFilled } from '@element-plus/icons-vue'
+import { useI18n } from 'vue-i18n'
+import request from '@/utils/request'
 import { getToken } from '@/utils/auth'
-import { getFileType } from '@/utils'
+import { getFileType } from '@/utils/index'
 import NProgress from 'nprogress'
 import 'nprogress/nprogress.css'
+import Pagination from '@/components/Pagination/index.vue'
+import Result from './Result.vue'
 
-export default {
-  name: 'ExImport',
-  components: { Pagination, Result },
-  data() {
-    return {
-      dialogVisible: false,
-      tableKey: 0,
-      loading: false,
-      list: null,
-      total: 0,
-      pagination: {
-        size: 10,
-        num: 1
-      },
-      fileList: [],
-      headers: {
-        Authorization: `bearer ${getToken()}`
-      },
-      data: [],
-      error: [],
-      time: '0 ms'
-    }
-  },
-  mounted() {
-    this.fetch()
-  },
-  methods: {
-    closeDialog() {
-      this.dialogVisible = false
-    },
-    templateDownload() {
-      this.$download('system/eximport/template', {}, 'excel_import_template.xlsx')
-    },
-    exportExcel() {
-      this.$download('system/eximport/excel', {
-        pageSize: this.pagination.size,
-        pageNum: this.pagination.num
-      }, `export_${new Date().getTime()}.xlsx`)
-    },
-    beforeUpload(file) {
-      const type = getFileType(file.name)
-      if (type !== 'xlsx') {
-        this.$message({
-          message: this.$t('tips.onlySupportXlsx'),
-          type: 'error'
-        })
-        return false
-      } else {
-        return true
-      }
-    },
-    uploadError() {
-      this.$message({
-        message: this.$t('tips.uploadFailed'),
-        type: 'error'
-      })
-      NProgress.done()
-    },
-    uploadSuccess(response) {
-      const data = response.data
-      this.data = data.data
-      this.error = data.error
-      this.time = data.time
-      NProgress.done()
-      this.fetch()
-      this.dialogVisible = true
-    },
-    uploadProgress() {
-      NProgress.start()
-    },
-    fetch(params = {}) {
-      this.loading = true
-      params.pageSize = this.pagination.size
-      params.pageNum = this.pagination.num
-      this.$get('system/eximport', { ...params }).then((r) => {
-        const data = r.data.data
-        this.total = data.total
-        this.list = data.rows
-        this.loading = false
-      })
-    }
+const { t } = useI18n()
+
+const dialogVisible = ref(false)
+const tableKey = ref(0)
+const loading = ref(false)
+const list = ref<any[]>([])
+const total = ref(0)
+const pagination = reactive({
+  size: 10,
+  num: 1
+})
+const headers = {
+  Authorization: `bearer ${getToken()}`
+}
+const data = ref<any[]>([])
+const error = ref<any[]>([])
+const time = ref('0 ms')
+
+const tableRef = ref<any>(null)
+
+onMounted(() => {
+  fetch()
+})
+
+function closeDialog() {
+  dialogVisible.value = false
+}
+
+function templateDownload() {
+  request.download('system/eximport/template', {}, 'excel_import_template.xlsx')
+}
+
+function exportExcel() {
+  request.download('system/eximport/excel', {
+    pageSize: pagination.size,
+    pageNum: pagination.num
+  }, `export_${new Date().getTime()}.xlsx`)
+}
+
+function beforeUpload(file: any) {
+  const type = getFileType(file.name)
+  if (type !== 'xlsx') {
+    ElMessage({
+      message: t('tips.onlySupportXlsx'),
+      type: 'error'
+    })
+    return false
+  } else {
+    return true
   }
 }
+
+function uploadError() {
+  ElMessage({
+    message: t('tips.uploadFailed'),
+    type: 'error'
+  })
+  NProgress.done()
+}
+
+function uploadSuccess(response: any) {
+  const res = response.data
+  data.value = res.data
+  error.value = res.error
+  time.value = res.time
+  NProgress.done()
+  fetch()
+  dialogVisible.value = true
+}
+
+function uploadProgress() {
+  NProgress.start()
+}
+
+function fetch(params: Record<string, any> = {}) {
+  loading.value = true
+  params.pageSize = pagination.size
+  params.pageNum = pagination.num
+  request.get('system/eximport', { ...params }).then((r) => {
+    const res = r.data.data
+    total.value = res.total
+    list.value = res.rows
+    loading.value = false
+  })
+}
 </script>
+
 <style lang="scss" scoped>
   .upload {
     display: inline-block;

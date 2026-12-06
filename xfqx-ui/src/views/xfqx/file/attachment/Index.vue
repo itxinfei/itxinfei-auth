@@ -27,18 +27,18 @@
           {{ $t("table.more") }}
           <i class="el-icon-arrow-down el-icon--right" />
         </el-button>
-        <el-dropdown-menu slot="dropdown">
+        <el-dropdown-menu #dropdown>
           <el-dropdown-item
             v-has-permission="['file:add']"
-            @click.native="upload"
+            @click="upload"
           >{{ $t("table.upload") }}</el-dropdown-item>
           <el-dropdown-item
             v-has-permission="['file:delete']"
-            @click.native="batchDelete"
+            @click="batchDelete"
           >{{ $t("table.delete") }}</el-dropdown-item>
           <el-dropdown-item
             v-has-permission="['file:download']"
-            @click.native="batchDownload"
+            @click="batchDownload"
           >{{ $t("table.download") }}</el-dropdown-item>
         </el-dropdown-menu>
       </el-dropdown>
@@ -46,7 +46,7 @@
 
     <el-table
       :key="tableKey"
-      ref="table"
+      ref="tableRef"
       v-loading="loading"
       :data="tableData.records"
       border
@@ -62,7 +62,7 @@
         align="left"
         prop="submittedFileName"
       >
-        <template slot-scope="scope">
+        <template #default="scope">
           <div @click="onView(scope.row)">
             <i :class="scope.row.icon" class="button-list" />
             <span>{{ scope.row.submittedFileName }}</span>
@@ -76,7 +76,7 @@
         prop="dataType"
         width="100px"
       >
-        <template slot-scope="scope">
+        <template #default="scope">
           <span>{{ scope.row.dataType.desc }}</span>
         </template>
       </el-table-column>
@@ -86,7 +86,7 @@
         align="center"
         width="120px"
       >
-        <template slot-scope="scope">
+        <template #default="scope">
           <span>{{ scope.row.bizType }}</span>
         </template>
       </el-table-column>
@@ -96,7 +96,7 @@
         align="center"
         width="180px"
       >
-        <template slot-scope="scope">
+        <template #default="scope">
           <span>{{ scope.row.bizId }}</span>
         </template>
       </el-table-column>
@@ -106,7 +106,7 @@
         :show-overflow-tooltip="true"
         width="120px"
       >
-        <template slot-scope="scope">
+        <template #default="scope">
           <span>{{ formatSize(scope.row) }}</span>
         </template>
       </el-table-column>
@@ -117,7 +117,7 @@
         sortable="custom"
         width="170px"
       >
-        <template slot-scope="scope">
+        <template #default="scope">
           <span>{{ scope.row.createTime }}</span>
         </template>
       </el-table-column>
@@ -127,7 +127,7 @@
         class-name="small-padding fixed-width"
         width="100px"
       >
-        <template slot-scope="{ row }">
+        <template #default="{ row }">
           <i
             v-hasPermission="['file:download']"
             class="el-icon-download table-operation"
@@ -149,19 +149,19 @@
     </el-table>
     <pagination
       v-show="tableData.total > 0"
-      :limit.sync="pagination.size"
-      :page.sync="pagination.current"
+      v-model:limit="pagination.size"
+      v-model:page="pagination.current"
       :total="Number(tableData.total)"
       @pagination="fetch"
     />
     <attachment-edit
-      ref="edit"
+      ref="editRef"
       :dialog-visible="dialog.isVisible"
       :type="dialog.type"
       @close="editClose"
       @success="editSuccess"
     />
-    <el-dialog :visible.sync="dialogVisible">
+    <el-dialog v-model="dialogVisible">
       <img
         v-if="dialogImageUrl"
         :key="dialogImageUrl"
@@ -169,244 +169,278 @@
         alt="图片飞到火星了"
         height="500px"
         width="100%"
-        @error="errorImage()"
+        @error="errorImage"
       />
       <span v-else>图片飞到火星了~</span>
     </el-dialog>
   </div>
 </template>
 
-<script>
-import Pagination from '@/components/Pagination'
-import AttachmentEdit from './Edit'
+<script setup lang="ts">
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfqx
+ * 描述：附件（文件）管理列表（迁移自 Vue 2 Options API；require 改 import.meta.glob，dialog 可见性改 v-model）
+ */
+import { reactive, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import Pagination from '@/components/Pagination/index.vue'
+import AttachmentEdit from './Edit.vue'
 import attachmentApi from '@/api/Attachment.js'
 import { renderSize } from '@/utils/utils'
 import { onlinePreview } from '@/settings'
 
-export default {
-  name: 'AttachmentManage',
-  components: { Pagination, AttachmentEdit },
-  filters: {},
-  data() {
-    return {
-      dialogVisible: false,
-      dialogImageUrl: '',
-      dialog: {
-        isVisible: false,
-        type: 'add'
-      },
-      tableKey: 0,
-      queryParams: {},
-      sort: {},
-      selection: [],
-      // 以下已修改
-      loading: false,
-      tableData: {
-        records: [],
-        total: 0
-      },
-      pagination: {
-        size: 10,
-        current: 1
-      }
-    }
-  },
-  computed: {},
-  mounted() {
-    this.fetch()
-  },
-  methods: {
-    errorImage() {
-      let img = event.srcElement
-      img.src = require('@/assets/404_images/404_image.jpeg')
-      img.onerror = null //防止闪图
-    },
-    formatSize(row) {
-      return renderSize(row.size)
-    },
-    filterStatus(value, row) {
-      return row.status === value
-    },
-    editClose() {
-      this.dialog.isVisible = false
-    },
-    editSuccess() {
-      this.search()
-    },
-    onSelectChange(selection) {
-      this.selection = selection
-    },
-    search() {
-      this.fetch({
-        ...this.queryParams,
-        ...this.sort
+interface AttachmentRow {
+  id: string | number
+  submittedFileName: string
+  icon?: string
+  dataType?: { desc?: string }
+  bizType?: string
+  bizId?: string
+  size?: number
+  createTime?: string
+  url?: string
+  [key: string]: any
+}
+
+const { t } = useI18n()
+
+const editRef = ref<any>(null)
+const tableRef = ref<any>(null)
+const tableKey = ref(0)
+const queryParams = reactive<Record<string, any>>({})
+const sort = reactive<Record<string, any>>({})
+const selection = ref<AttachmentRow[]>([])
+// 以下已修改
+const loading = ref(false)
+const tableData = reactive<{ records: AttachmentRow[]; total: number }>({ records: [], total: 0 })
+const pagination = reactive({ size: 10, current: 1 })
+const dialog = reactive({ isVisible: false, type: 'add' })
+const dialogVisible = ref(false)
+const dialogImageUrl = ref('')
+
+// 原 require('@/assets/404_images/404_image.jpeg') → import.meta.glob（Vite 无 require）
+const imageModules = import.meta.glob('@/assets/404_images/*')
+
+// created/mounted 等价：setup 顶层执行
+fetch()
+
+function errorImage() {
+  const img = event.target as HTMLImageElement
+  img.src = resolveImage('404_image.jpeg')
+  img.onerror = null //防止闪图
+}
+
+function resolveImage(name: string) {
+  const file = Object.keys(imageModules).find((f) => f.endsWith(`/${name}`))
+  return file ? (imageModules[file] as any) : ''
+}
+
+function formatSize(row: AttachmentRow) {
+  return renderSize(row.size)
+}
+
+function filterStatus(value: any, row: AttachmentRow) {
+  return row.status === value
+}
+
+function editClose() {
+  dialog.isVisible = false
+}
+
+function editSuccess() {
+  search()
+}
+
+function onSelectChange(selectionRows: AttachmentRow[]) {
+  selection.value = selectionRows
+}
+
+function search() {
+  fetch({
+    ...queryParams,
+    ...sort
+  })
+}
+
+function reset() {
+  Object.keys(queryParams).forEach(key => delete queryParams[key])
+  Object.keys(sort).forEach(key => delete sort[key])
+  tableRef.value?.clearSort()
+  tableRef.value?.clearFilter()
+  search()
+}
+
+function singleDownload(row: AttachmentRow) {
+  tableRef.value?.toggleRowSelection(row, true)
+  batchDownload()
+}
+
+function singleDelete(row: AttachmentRow) {
+  tableRef.value?.toggleRowSelection(row, true)
+  batchDelete()
+}
+
+function batchDownload() {
+  if (!selection.value.length) {
+    ElMessage({
+      message: t('tips.noDataSelected'),
+      type: 'warning'
+    })
+    return
+  }
+  ElMessageBox.confirm('确认下载吗？', t('common.tips'), {
+    confirmButtonText: t('common.confirm'),
+    cancelButtonText: t('common.cancel'),
+    type: 'warning'
+  })
+    .then(() => {
+      const ids: (string | number)[] = []
+      selection.value.forEach(u => {
+        ids.push(u.id)
       })
-    },
-    reset() {
-      this.queryParams = {}
-      this.sort = {}
-      this.$refs.table.clearSort()
-      this.$refs.table.clearFilter()
-      this.search()
-    },
-    singleDownload(row) {
-      this.$refs.table.toggleRowSelection(row, true)
-      this.batchDownload()
-    },
-    singleDelete(row) {
-      this.$refs.table.toggleRowSelection(row, true)
-      this.batchDelete()
-    },
-    batchDownload() {
-      if (!this.selection.length) {
-        this.$message({
-          message: this.$t('tips.noDataSelected'),
-          type: 'warning'
-        })
-        return
-      }
-      this.$confirm('确认下载吗？', this.$t('common.tips'), {
-        confirmButtonText: this.$t('common.confirm'),
-        cancelButtonText: this.$t('common.cancel'),
-        type: 'warning'
+      download(ids)
+    })
+    .catch(() => {
+      clearSelections()
+    })
+}
+
+function batchDelete() {
+  if (!selection.value.length) {
+    ElMessage({
+      message: t('tips.noDataSelected'),
+      type: 'warning'
+    })
+    return
+  }
+  ElMessageBox.confirm(t('tips.confirmDelete'), t('common.tips'), {
+    confirmButtonText: t('common.confirm'),
+    cancelButtonText: t('common.cancel'),
+    type: 'warning'
+  })
+    .then(() => {
+      const ids: (string | number)[] = []
+      selection.value.forEach(u => {
+        ids.push(u.id)
       })
-        .then(() => {
-          const ids = []
-          this.selection.forEach(u => {
-            ids.push(u.id)
+      deleteFiles(ids)
+    })
+    .catch(() => {
+      clearSelections()
+    })
+}
+
+function clearSelections() {
+  tableRef.value?.clearSelection()
+}
+
+function download(ids: (string | number)[]) {
+  attachmentApi.download({ ids: ids }).then((response: any) => {
+    const res = response.data
+    const type = res.type
+    if (type.includes('application/json')) {
+      let reader = new FileReader()
+      reader.onload = e => {
+        if (e.target.readyState === 2) {
+          let data = JSON.parse(e.target.result as string)
+          ElMessage({
+            message: data.msg,
+            type: 'warning'
           })
-          this.download(ids)
-        })
-        .catch(() => {
-          this.clearSelections()
-        })
-    },
-    batchDelete() {
-      if (!this.selection.length) {
-        this.$message({
-          message: this.$t('tips.noDataSelected'),
-          type: 'warning'
-        })
-        return
+        }
       }
-      this.$confirm(this.$t('tips.confirmDelete'), this.$t('common.tips'), {
-        confirmButtonText: this.$t('common.confirm'),
-        cancelButtonText: this.$t('common.cancel'),
-        type: 'warning'
-      })
-        .then(() => {
-          const ids = []
-          this.selection.forEach(u => {
-            ids.push(u.id)
-          })
-          this.delete(ids)
-        })
-        .catch(() => {
-          this.clearSelections()
-        })
-    },
-    clearSelections() {
-      this.$refs.table.clearSelection()
-    },
-    download(ids) {
-      attachmentApi.download({ ids: ids }).then(response => {
-        const res = response.data
-        const type = res.type
-        if (type.includes('application/json')) {
-          let reader = new FileReader()
-          reader.onload = e => {
-            if (e.target.readyState === 2) {
-              let data = JSON.parse(e.target.result)
-              this.$message({
-                message: data.msg,
-                type: 'warning'
-              })
-            }
-          }
-          reader.readAsText(res)
-        } else {
-          let disposition = response.headers['content-disposition']
-          let fileName = '下载文件.zip'
-          if (disposition) {
-            let respcds = disposition.split(';')
-            for (let i = 0; i < respcds.length; i++) {
-              let header = respcds[i]
-              if (header !== null && header !== '') {
-                let headerValue = header.split('=')
-                if (headerValue !== null && headerValue.length > 0) {
-                  if (headerValue[0].toLowerCase() === 'filename') {
-                    fileName = decodeURI(headerValue[1])
-                    break
-                  }
-                }
+      reader.readAsText(res)
+    } else {
+      let disposition = response.headers['content-disposition']
+      let fileName = '下载文件.zip'
+      if (disposition) {
+        let respcds = disposition.split(';')
+        for (let i = 0; i < respcds.length; i++) {
+          let header = respcds[i]
+          if (header !== null && header !== '') {
+            let headerValue = header.split('=')
+            if (headerValue !== null && headerValue.length > 0) {
+              if (headerValue[0].toLowerCase() === 'filename') {
+                fileName = decodeURI(headerValue[1])
+                break
               }
             }
           }
-          let blob = new Blob([res])
-          let link = document.createElement('a')
-          link.href = window.URL.createObjectURL(blob)
-          link.download = fileName
-          link.click()
-          window.URL.revokeObjectURL(link.href)
         }
-
-        this.clearSelections()
-      })
-    },
-    delete(ids) {
-      attachmentApi.delete({ ids: ids }).then(response => {
-        const res = response.data
-        if (res.isSuccess) {
-          this.$message({
-            message: this.$t('tips.deleteSuccess'),
-            type: 'success'
-          })
-        }
-        this.search()
-      })
-    },
-    onView(row) {
-      if (row.url) {
-        window.open(onlinePreview + encodeURIComponent(row.url))
       }
-    },
-    upload() {
-      this.dialog.type = 'upload'
-      this.dialog.isVisible = true
-      this.$refs.edit.setAttachment(false)
-    },
-    edit(row) {
-      this.$refs.edit.setAttachment(row)
-      this.dialog.type = 'edit'
-      this.dialog.isVisible = true
-    },
-    fetch(params = {}) {
-      this.loading = true
-      params.size = this.pagination.size
-      params.current = this.pagination.current
-      if (this.queryParams.timeRange) {
-        params.startCreateTime = this.queryParams.timeRange[0]
-        params.endCreateTime = this.queryParams.timeRange[1]
-      }
-      attachmentApi
-        .page(params)
-        .then(response => {
-          const res = response.data
-          this.loading = false
-          if (res.isSuccess) {
-            this.tableData = res.data
-          }
-        })
-        .catch(() => {
-          this.loading = false
-        })
-    },
-    sortChange(val) {
-      this.sort.field = val.prop
-      this.sort.order = val.order
-      this.search()
+      let blob = new Blob([res])
+      let link = document.createElement('a')
+      link.href = window.URL.createObjectURL(blob)
+      link.download = fileName
+      link.click()
+      window.URL.revokeObjectURL(link.href)
     }
+
+    clearSelections()
+  })
+}
+
+function deleteFiles(ids: (string | number)[]) {
+  attachmentApi.delete({ ids: ids }).then((response: any) => {
+    const res = response.data
+    if (res.isSuccess) {
+      ElMessage({
+        message: t('tips.deleteSuccess'),
+        type: 'success'
+      })
+    }
+    search()
+  })
+}
+
+function onView(row: AttachmentRow) {
+  if (row.url) {
+    window.open(onlinePreview + encodeURIComponent(row.url))
   }
+}
+
+function upload() {
+  dialog.type = 'upload'
+  dialog.isVisible = true
+  editRef.value?.setAttachment(false)
+}
+
+function edit(row: AttachmentRow) {
+  editRef.value?.setAttachment(row)
+  dialog.type = 'edit'
+  dialog.isVisible = true
+}
+
+function fetch(params: Record<string, any> = {}) {
+  loading.value = true
+  params.size = pagination.size
+  params.current = pagination.current
+  if (queryParams.timeRange) {
+    params.startCreateTime = queryParams.timeRange[0]
+    params.endCreateTime = queryParams.timeRange[1]
+  }
+  attachmentApi
+    .page(params)
+    .then((response: any) => {
+      const res = response.data
+      loading.value = false
+      if (res.isSuccess) {
+        tableData.total = res.data.total
+        tableData.records = res.data.records
+      }
+    })
+    .catch(() => {
+      loading.value = false
+    })
+}
+
+function sortChange(val: { prop: string; order: string | null }) {
+  sort.field = val.prop
+  sort.order = val.order
+  search()
 }
 </script>
 <style lang="scss" scoped>

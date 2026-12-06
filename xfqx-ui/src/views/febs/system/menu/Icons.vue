@@ -5,14 +5,14 @@
     top="50px"
     :close-on-click-modal="false"
     :close-on-press-escape="false"
-    :visible.sync="isVisible"
+    v-model="isVisible"
   >
     <el-tabs v-model="activeName" style="margin-top: -1rem;">
       <el-tab-pane :label="$t('common.tab.common')" name="first">
         <ul>
           <li v-for="icon in icons.commonIcons" :key="icon">
             <span :class="{'active':activeIndex === icon}">
-              <el-icon :class="icon" :title="icon" @click.native="chooseIcon(icon)" />
+              <el-icon :class="icon" :title="icon" @click="chooseIcon(icon)"><component :is="resolveIcon(icon)" /></el-icon>
             </span>
           </li>
         </ul>
@@ -21,7 +21,7 @@
         <ul>
           <li v-for="icon in icons.directivityIcons" :key="icon">
             <span :class="{'active':activeIndex === icon}">
-              <el-icon :class="icon" :title="icon" @click.native="chooseIcon(icon)" />
+              <el-icon :class="icon" :title="icon" @click="chooseIcon(icon)"><component :is="resolveIcon(icon)" /></el-icon>
             </span>
           </li>
         </ul>
@@ -30,7 +30,7 @@
         <ul>
           <li v-for="icon in icons.solidIcons" :key="icon">
             <span :class="{'active':activeIndex === icon}">
-              <el-icon :class="icon" :title="icon" @click.native="chooseIcon(icon)" />
+              <el-icon :class="icon" :title="icon" @click="chooseIcon(icon)"><component :is="resolveIcon(icon)" /></el-icon>
             </span>
           </li>
         </ul>
@@ -39,23 +39,40 @@
         <ul>
           <li v-for="icon in icons.foodIcons" :key="icon">
             <span :class="{'active':activeIndex === icon}">
-              <el-icon :class="icon" :title="icon" @click.native="chooseIcon(icon)" />
+              <el-icon :class="icon" :title="icon" @click="chooseIcon(icon)"><component :is="resolveIcon(icon)" /></el-icon>
             </span>
           </li>
         </ul>
       </el-tab-pane>
     </el-tabs>
-    <div slot="footer" class="dialog-footer">
-      <el-button type="warning" plain @click="isVisible = false">
-        {{ $t('common.cancel') }}
-      </el-button>
-      <el-button type="primary" plain @click="confirm">
-        {{ $t('common.confirm') }}
-      </el-button>
-    </div>
+    <template #footer>
+      <div class="dialog-footer">
+        <el-button type="warning" plain @click="isVisible = false">
+          {{ $t('common.cancel') }}
+        </el-button>
+        <el-button type="primary" plain @click="confirm">
+          {{ $t('common.confirm') }}
+        </el-button>
+      </div>
+    </template>
   </el-dialog>
 </template>
-<script>
+
+<script setup lang="ts">
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfqx
+ * 描述：菜单图标选择弹窗（迁移自 Vue 2 Icons；Element UI 字体图标名迁 EP 组件，交互不变）
+ */
+import { computed, reactive, ref, onMounted, onBeforeUnmount } from 'vue'
+import { ElMessage } from 'element-plus'
+import { markRaw } from 'vue'
+import * as ElementPlusIconsVue from '@element-plus/icons-vue'
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
+
 const commonIcons = [
   'el-icon-eleme', 'el-icon-delete', 'el-icon-setting', 'el-icon-user', 'el-icon-phone-outline',
   'el-icon-more-outline', 'el-icon-star-off', 'el-icon-goods', 'el-icon-warning-outline', 'el-icon-zoom-in',
@@ -288,85 +305,147 @@ const foodIcons = [
   'el-icon-ice-cream-square',
   'el-icon-ice-cream-round'
 ]
-export default {
-  name: 'Icons',
-  props: {
-    dialogVisible: {
-      type: Boolean,
-      default: false
-    }
+
+const props = withDefaults(
+  defineProps<{
+    dialogVisible?: boolean
+  }>(),
+  {
+    dialogVisible: false
+  }
+)
+
+const emit = defineEmits<{
+  (e: 'close'): void
+  (e: 'choose', icon: string): void
+}>()
+
+const icons = {
+  commonIcons,
+  directivityIcons,
+  solidIcons,
+  foodIcons
+}
+const activeIndex = ref('')
+const choosedIcon = ref('')
+const activeName = ref('first')
+const screenWidth = ref(0)
+const width = ref(initWidth())
+
+// EP 图标组件按 kebab 名查找（PascalCase 组件名），并按项目 icons 页同款近似映射保留旧名
+const iconComponents: Record<string, any> = {}
+Object.keys(ElementPlusIconsVue).forEach((name) => {
+  iconComponents[name.toLowerCase().replace(/_/g, '-')] = markRaw(ElementPlusIconsVue[name])
+})
+const aliasMap: Record<string, string> = {
+  'circle-plus': 'CirclePlus',
+  'circle-plus-outline': 'CirclePlusFilled',
+  'circle-close': 'CircleClose',
+  'circle-close-outline': 'CircleCloseFilled',
+  'circle-check': 'CircleCheck',
+  'circle-check-outline': 'CircleCheckFilled',
+  'remove': 'Delete',
+  'remove-outline': 'DeleteFilled',
+  'sort': 'Sort',
+  'sort-down': 'SortDown',
+  'sort-up': 'SortUp',
+  'd-caret': 'DCaret',
+  'tickets': 'Ticket',
+  'sold-out': 'SoldOut',
+  'message': 'ChatDotRound',
+  'mobile-phone': 'Iphone',
+  'service': 'Service',
+  'more': 'More',
+  'more-outline': 'MoreFilled',
+  'star-on': 'StarFilled',
+  'star-off': 'Star',
+  'location': 'Location',
+  'location-outline': 'LocationInformation',
+  'phone': 'Phone',
+  'phone-outline': 'PhoneFilled',
+  'picture': 'Picture',
+  'picture-outline': 'PictureFilled',
+  'rank': 'Rank',
+  'share': 'Share',
+  'setting': 'Setting',
+  'upload': 'Upload',
+  'upload2': 'UploadFilled',
+  'download': 'Download',
+  'loading': 'Loading'
+}
+
+function resolveIcon(name: string) {
+  const iconName = name.replace('el-icon-', '')
+  const alias = aliasMap[iconName]
+  const component = alias || iconComponents[iconName]
+  // EP 2.x 没有 bangzhu 等旧名，按项目 icons 页口径回退 QuestionFilled
+  return component || 'QuestionFilled'
+}
+
+// EP dialog v-model：关闭时同步父组件并重置选择状态
+const isVisible = computed<boolean>({
+  get() {
+    return props.dialogVisible
   },
-  data() {
-    return {
-      icons: {
-        commonIcons,
-        directivityIcons,
-        solidIcons,
-        foodIcons
-      },
-      activeIndex: '',
-      choosedIcon: '',
-      activeName: 'first',
-      screenWidth: 0,
-      width: this.initWidth()
-    }
-  },
-  computed: {
-    isVisible: {
-      get() {
-        return this.dialogVisible
-      },
-      set() {
-        this.close()
-      }
-    }
-  },
-  mounted() {
-    window.onresize = () => {
-      return (() => {
-        this.width = this.initWidth()
-      })()
-    }
-  },
-  methods: {
-    initWidth() {
-      this.screenWidth = document.body.clientWidth
-      if (this.screenWidth < 991) {
-        return '90%'
-      } else if (this.screenWidth < 1400) {
-        return '60%'
-      } else {
-        return '800px'
-      }
-    },
-    close() {
-      this.$emit('close')
-      this.activeName = 'first'
-      this.choosedIcon = this.activeIndex = ''
-    },
-    chooseIcon(icon) {
-      this.activeIndex = icon
-      this.choosedIcon = icon
-      this.$message({
-        message: this.$t('tips.choose') + icon,
-        type: 'success'
-      })
-    },
-    confirm() {
-      if (!this.choosedIcon) {
-        this.$message({
-          message: this.$t('tips.chooseNothing'),
-          type: 'warning'
-        })
-        return
-      }
-      this.$emit('choose', this.choosedIcon)
-      this.activeName = 'first'
-      this.choosedIcon = this.activeIndex = ''
-    }
+  set() {
+    close()
+  }
+})
+
+function initWidth() {
+  screenWidth.value = document.body.clientWidth
+  if (screenWidth.value < 991) {
+    return '90%'
+  } else if (screenWidth.value < 1400) {
+    return '60%'
+  } else {
+    return '800px'
   }
 }
+
+function close() {
+  emit('close')
+  activeName.value = 'first'
+  choosedIcon.value = activeIndex.value = ''
+}
+
+function chooseIcon(icon: string) {
+  activeIndex.value = icon
+  choosedIcon.value = icon
+  ElMessage({
+    message: t('tips.choose') + icon,
+    type: 'success'
+  })
+}
+
+function confirm() {
+  if (!choosedIcon.value) {
+    ElMessage({
+      message: t('tips.chooseNothing'),
+      type: 'warning'
+    })
+    return
+  }
+  emit('choose', choosedIcon.value)
+  activeName.value = 'first'
+  choosedIcon.value = activeIndex.value = ''
+}
+
+const onResize = () => {
+  width.value = initWidth()
+}
+
+onMounted(() => {
+  window.onresize = onResize
+})
+
+onBeforeUnmount(() => {
+  if (window.onresize === onResize) {
+    window.onresize = null
+  }
+})
 </script>
+
 <style lang="scss" scoped>
   ul {
     overflow-y: auto;

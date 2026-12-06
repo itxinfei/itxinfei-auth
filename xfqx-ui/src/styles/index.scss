@@ -1,9 +1,7 @@
-@import './variables.scss';
-@import './mixin.scss';
-@import './transition.scss';
-@import './element-ui.scss';
-@import './sidebar.scss';
-@import './btn.scss';
+
+// 全局样式入口（迁移自 Vue 2 index.scss；变量与 mixin 由 vite additionalData 注入）
+@use './_sidebar.scss' as *;
+@use './_btn.scss' as *;
 
 body {
   height: 100%;

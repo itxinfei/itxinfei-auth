@@ -8,26 +8,31 @@
         class="filter-item search-item"
       />
       <label style="color:#909399;font-weight:500;">组织：</label>
-      <treeselect
+      <!-- vue-treeselect 无 Vue 3 版，按迁移规则降级为扁平 el-select：v-model 仍绑 orgId，标签为层级路径 -->
+      <el-select
         v-model="queryParams.orgId"
-        :clear-value-text="$t('common.clear')"
-        :load-options="loadListOptions"
-        :multiple="false"
-        :options="orgList"
         :placeholder="$t('table.station.orgId')"
-        :searchable="true"
         class="filter-item search-item"
-      />
+        clearable
+        filterable
+      >
+        <el-option
+          v-for="item in orgOptions"
+          :key="item.value"
+          :label="item.label"
+          :value="item.value"
+        />
+      </el-select>
       <label style="color:#909399;font-weight:500;">日期：</label>
       <el-date-picker
         v-model="queryParams.timeRange"
         :range-separator="null"
         class="filter-item search-item date-range-item"
         end-placeholder="结束日期"
-        format="yyyy-MM-dd HH:mm:ss"
+        format="YYYY-MM-DD HH:mm:ss"
         start-placeholder="开始日期"
         type="daterange"
-        value-format="yyyy-MM-dd HH:mm:ss"
+        value-format="YYYY-MM-DD HH:mm:ss"
       />
       <el-button
         style="background-color: #E05635;color: #fff;border-radius: 5px;border-color: #DCDFE6;"
@@ -46,20 +51,20 @@
           style="height:40px;margin-top:6px;background-color: #fff;color: #606266;border-color: #DCDFE6"
         >
           {{ $t('table.more') }}
-          <i class="el-icon-arrow-down el-icon--right" />
+          <el-icon class="el-icon--right"><ArrowDown /></el-icon>
         </el-button>
-        <el-dropdown-menu slot="dropdown">
+        <el-dropdown-menu #dropdown>
           <el-dropdown-item
             v-has-permission="['station:add']"
-            @click.native="add"
+            @click="add"
           >{{ $t('table.add') }}</el-dropdown-item>
           <el-dropdown-item
             v-has-permission="['station:delete']"
-            @click.native="batchDelete"
+            @click="batchDelete"
           >{{ $t('table.delete') }}</el-dropdown-item>
           <el-dropdown-item
             v-has-permission="['station:export']"
-            @click.native="exportExcel"
+            @click="exportExcel"
           >{{ $t('table.export') }}</el-dropdown-item>
         </el-dropdown-menu>
       </el-dropdown>
@@ -67,7 +72,7 @@
     <el-card shadow="never" style="margin-top: 10px;">
       <el-table
         :key="tableKey"
-        ref="table"
+        ref="tableRef"
         v-loading="loading"
         :data="tableData.records"
         :header-cell-style="{background:'#FCFBFF',border:'0'}"
@@ -83,7 +88,7 @@
           align="center"
           prop="name"
         >
-          <template slot-scope="scope">
+          <template #default="scope">
             <span>{{ scope.row.name }}</span>
           </template>
         </el-table-column>
@@ -93,12 +98,12 @@
           align="center"
           prop="describe"
         >
-          <template slot-scope="scope">
+          <template #default="scope">
             <span>{{ scope.row.describe }}</span>
           </template>
         </el-table-column>
         <el-table-column :label="$t('table.station.orgId')" align="center" width="100px">
-          <template slot-scope="scope">
+          <template #default="scope">
             <span>{{ scope.row.orgId }}</span>
           </template>
         </el-table-column>
@@ -109,9 +114,9 @@
           class-name="status-col"
           width="70px"
         >
-          <template slot-scope="{row}">
+          <template #default="{row}">
             <el-tag
-              :type="row.status | statusFilter"
+              :type="statusFilter(row.status)"
             >{{ row.status ? $t('common.status.valid') : $t('common.status.invalid') }}</el-tag>
           </template>
         </el-table-column>
@@ -122,7 +127,7 @@
           sortable="custom"
           width="160px"
         >
-          <template slot-scope="scope">
+          <template #default="scope">
             <span>{{ scope.row.createTime }}</span>
           </template>
         </el-table-column>
@@ -132,7 +137,7 @@
           class-name="small-padding fixed-width"
           width="100px"
         >
-          <template slot-scope="{row}">
+          <template #default="{row}">
             <!--   <i @click="edit(row)" class="el-icon-edit table-operation" style="color: #2db7f5;" v-hasPermission="['station:update']" />
             <i @click="singleDelete(row)" class="el-icon-delete table-operation" style="color: #f50;" v-hasPermission="['station:delete']" />-->
             <i v-hasPermission="['station:update']" style="color: #009EFF;" @click="edit(row)">修改</i>
@@ -153,13 +158,13 @@
       </el-table>
       <pagination
         v-show="tableData.total>0"
-        :limit.sync="pagination.size"
-        :page.sync="pagination.current"
+        v-model:limit="pagination.size"
+        v-model:page="pagination.current"
         :total="Number(tableData.total)"
         @pagination="fetch"
       />
       <station-edit
-        ref="edit"
+        ref="editRef"
         :dialog-visible="dialog.isVisible"
         :type="dialog.type"
         @close="editClose"
@@ -169,186 +174,214 @@
   </div>
 </template>
 
-<script>
-import Treeselect from '@riophae/vue-treeselect'
-import '@riophae/vue-treeselect/dist/vue-treeselect.css'
-import Pagination from '@/components/Pagination'
-import StationEdit from './Edit'
+<script setup lang="ts">
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfqx
+ * 描述：岗位管理列表页（迁移自 Vue 2 StationManage；筛选/表格/删除）
+ */
+import { reactive, ref, computed, watch, onMounted } from 'vue'
+import { useRoute } from 'vue-router'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { ArrowDown } from '@element-plus/icons-vue'
+import { useI18n } from 'vue-i18n'
+import Pagination from '@/components/Pagination/index.vue'
+import StationEdit from './Edit.vue'
 import stationApi from '@/api/Station.js'
 import orgApi from '@/api/Org.js'
 
-export default {
-  name: 'StationManage',
-  components: { Pagination, StationEdit, Treeselect },
-  filters: {
-    statusFilter(status) {
-      const map = {
-        false: 'danger',
-        true: 'success'
-      }
-      return map[status] || 'success'
+const { t } = useI18n()
+const route = useRoute()
+
+// filters.statusFilter 迁为组件内函数（Vue 3 移除过滤器管道语法）
+function statusFilter(status: boolean) {
+  return status ? 'success' : 'danger'
+}
+
+const dialog = reactive({
+  isVisible: false,
+  type: 'add'
+})
+const tableKey = ref(0)
+const orgList = ref<any[]>([])
+const queryParams = ref<Record<string, any>>({})
+const sort = ref<Record<string, any>>({})
+const selection = ref<any[]>([])
+const loading = ref(false)
+const tableData = reactive<any>({
+  total: 0
+})
+const pagination = reactive({
+  size: 10,
+  current: 1
+})
+
+const tableRef = ref<any>(null)
+const editRef = ref<any>(null)
+
+// org 树降级为扁平选项：值为 orgId，标签为层级路径（与 vue-treeselect 的 v-model 口径一致）
+function flattenOrgs(list: any[], parent = ''): any[] {
+  const result: any[] = []
+  list.forEach((node) => {
+    const label = parent ? `${parent} / ${node.name}` : node.name
+    result.push({ value: node.id, label })
+    if (node.children && node.children.length) {
+      result.push(...flattenOrgs(node.children, label))
     }
-  },
-  data() {
-    return {
-      dialog: {
-        isVisible: false,
-        type: 'add'
-      },
-      tableKey: 0,
-      // total: 0,
-      orgList: [],
-      queryParams: {},
-      sort: {},
-      selection: [],
-      // 以下已修改
-      loading: false,
-      tableData: {
-        total: 0
-      },
-      pagination: {
-        size: 10,
-        current: 1
-      }
-    }
-  },
-  computed: {},
-  watch: {
-    $route() {
-      if (this.$route.path === '/user/station') {
-        this.initOrg()
-      }
-    }
-  },
-  mounted() {
-    this.initOrg()
-    this.fetch()
-  },
-  methods: {
-    initOrg() {
-      orgApi
-        .allTree({ status: true })
-        .then(response => {
-          const res = response.data
-          this.orgList = res.data
-        })
-        .catch(() => {
-          this.$message({
-            message: this.$t('tips.getDataFail'),
-            type: 'error'
-          })
-        })
-    },
-    loadListOptions({ callback }) {
-      callback()
-    },
-    filterStatus(value, row) {
-      return row.status === value
-    },
-    editClose() {
-      this.dialog.isVisible = false
-    },
-    editSuccess() {
-      this.search()
-    },
-    onSelectChange(selection) {
-      this.selection = selection
-    },
-    search() {
-      this.fetch({
-        ...this.queryParams,
-        ...this.sort
-      })
-    },
-    reset() {
-      this.queryParams = {}
-      this.sort = {}
-      this.$refs.table.clearSort()
-      this.$refs.table.clearFilter()
-      this.search()
-    },
-    exportExcel() {
-      this.$message({
-        message: '待完善',
-        type: 'warning'
-      })
-    },
-    singleDelete(row) {
-      this.$refs.table.toggleRowSelection(row, true)
-      this.batchDelete()
-    },
-    batchDelete() {
-      if (!this.selection.length) {
-        this.$message({
-          message: this.$t('tips.noDataSelected'),
-          type: 'warning'
-        })
-        return
-      }
-      this.$confirm(this.$t('tips.confirmDelete'), this.$t('common.tips'), {
-        confirmButtonText: this.$t('common.confirm'),
-        cancelButtonText: this.$t('common.cancel'),
-        type: 'warning'
-      })
-        .then(() => {
-          const ids = []
-          this.selection.forEach(u => {
-            ids.push(u.id)
-          })
-          this.delete(ids)
-        })
-        .catch(() => {
-          this.clearSelections()
-        })
-    },
-    clearSelections() {
-      this.$refs.table.clearSelection()
-    },
-    delete(ids) {
-      stationApi.delete({ ids: ids }).then(response => {
-        const res = response.data
-        if (res.isSuccess) {
-          this.$message({
-            message: this.$t('tips.deleteSuccess'),
-            type: 'success'
-          })
-        }
-        this.search()
-      })
-    },
-    add() {
-      this.dialog.type = 'add'
-      this.dialog.isVisible = true
-      this.$refs.edit.setStation(false, this.orgList)
-    },
-    edit(row) {
-      this.$refs.edit.setStation(row, this.orgList)
-      this.dialog.type = 'edit'
-      this.dialog.isVisible = true
-    },
-    fetch(params = {}) {
-      this.loading = true
-      params.size = this.pagination.size
-      params.current = this.pagination.current
-      if (this.queryParams.timeRange) {
-        params.startCreateTime = this.queryParams.timeRange[0]
-        params.endCreateTime = this.queryParams.timeRange[1]
-      }
-      stationApi.page(params).then(response => {
-        const res = response.data
-        this.loading = false
-        if (res.isError) {
-          return
-        }
-        this.tableData = res.data
-      })
-    },
-    sortChange(val) {
-      this.sort.field = val.prop
-      this.sort.order = val.order
-      this.search()
+  })
+  return result
+}
+const orgOptions = computed(() => flattenOrgs(orgList.value))
+
+watch(
+  () => route.path,
+  (path) => {
+    if (path === '/user/station') {
+      initOrg()
     }
   }
+)
+
+onMounted(() => {
+  initOrg()
+  fetch()
+})
+
+function initOrg() {
+  orgApi
+    .allTree({ status: true })
+    .then((response: any) => {
+      const res = response.data
+      orgList.value = res.data
+    })
+    .catch(() => {
+      ElMessage({
+        message: t('tips.getDataFail'),
+        type: 'error'
+      })
+    })
+}
+
+function filterStatus(value: boolean, row: any) {
+  return row.status === value
+}
+
+function editClose() {
+  dialog.isVisible = false
+}
+
+function editSuccess() {
+  search()
+}
+
+function onSelectChange(sel: any[]) {
+  selection.value = sel
+}
+
+function search() {
+  fetch({
+    ...queryParams.value,
+    ...sort.value
+  })
+}
+
+function reset() {
+  queryParams.value = {}
+  sort.value = {}
+  tableRef.value.clearSort()
+  tableRef.value.clearFilter()
+  search()
+}
+
+function exportExcel() {
+  ElMessage({
+    message: '待完善',
+    type: 'warning'
+  })
+}
+
+function singleDelete(row: any) {
+  tableRef.value.toggleRowSelection(row, true)
+  batchDelete()
+}
+
+function batchDelete() {
+  if (!selection.value.length) {
+    ElMessage({
+      message: t('tips.noDataSelected'),
+      type: 'warning'
+    })
+    return
+  }
+  ElMessageBox.confirm(t('tips.confirmDelete'), t('common.tips'), {
+    confirmButtonText: t('common.confirm'),
+    cancelButtonText: t('common.cancel'),
+    type: 'warning'
+  })
+    .then(() => {
+      const ids: any[] = []
+      selection.value.forEach((u: any) => {
+        ids.push(u.id)
+      })
+      deleteRows(ids)
+    })
+    .catch(() => {
+      clearSelections()
+    })
+}
+
+function clearSelections() {
+  tableRef.value.clearSelection()
+}
+
+function deleteRows(ids: any[]) {
+  stationApi.delete({ ids: ids }).then((response: any) => {
+    const res = response.data
+    if (res.isSuccess) {
+      ElMessage({
+        message: t('tips.deleteSuccess'),
+        type: 'success'
+      })
+    }
+    search()
+  })
+}
+
+function add() {
+  dialog.type = 'add'
+  dialog.isVisible = true
+  editRef.value.setStation(false, orgList.value)
+}
+
+function edit(row: any) {
+  editRef.value.setStation(row, orgList.value)
+  dialog.type = 'edit'
+  dialog.isVisible = true
+}
+
+function fetch(params: Record<string, any> = {}) {
+  loading.value = true
+  params.size = pagination.size
+  params.current = pagination.current
+  if (queryParams.value.timeRange) {
+    params.startCreateTime = queryParams.value.timeRange[0]
+    params.endCreateTime = queryParams.value.timeRange[1]
+  }
+  stationApi.page(params).then((response: any) => {
+    const res = response.data
+    loading.value = false
+    if (res.isError) {
+      return
+    }
+    Object.assign(tableData, res.data)
+  })
+}
+
+function sortChange(val: any) {
+  sort.value.field = val.prop
+  sort.value.order = val.order
+  search()
 }
 </script>
 <style lang="scss">

@@ -86,7 +86,7 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-@import "~@/styles/mixin.scss";
+@use "@/styles/_mixins.scss" as *;
 .upload-container {
   width: 100%;
   position: relative;

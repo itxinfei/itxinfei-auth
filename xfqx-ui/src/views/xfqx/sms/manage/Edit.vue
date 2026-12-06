@@ -1,7 +1,7 @@
 <template>
   <div class="app-container">
     <el-form
-      ref="form"
+      ref="formRef"
       :model="smsTask"
       :rules="rules"
       label-position="right"
@@ -33,7 +33,7 @@
           <el-form-item v-show="type==='view'" :label="$t('table.smsTask.status')" prop="status">
             <el-tag
               :disabled="type==='view'"
-              :type="smsTask.status | statusFilter"
+              :type="statusFilter(smsTask.status)"
             >{{ smsTask.status.desc }}</el-tag>
           </el-form-item>
         </el-col>
@@ -48,12 +48,12 @@
         >{{ tag }}</el-tag>
         <el-input
           v-if="receiverVisible"
-          ref="saveTagInput"
+          ref="saveTagInputRef"
           v-model="receiver"
           :disabled="type==='view'"
           class="input-new-tag"
           @blur="handleInputConfirm"
-          @keyup.enter.native="handleInputConfirm"
+          @keyup.enter="handleInputConfirm"
         />
         <el-button v-else :disabled="type==='view'" class="button-new-tag" @click="showInput">添加</el-button>
       </el-form-item>
@@ -73,7 +73,7 @@
                 :disabled="type==='view'"
                 :value="item"
                 maxlength="255"
-                @input="(value)=>{templateCode(value,key,index)}"
+                @input="(value)=>{templateCode(value,key)}"
               />
             </el-form-item>
           </el-col>
@@ -137,386 +137,411 @@
       <p>2.短信模板内容不能包含【】符号。</p>
     </aside>
     <div v-show="type==='view'">
-      <send-status-index ref="statusList" :dialog-visible="dialog.isVisible" />
+      <send-status-index ref="statusListRef" :dialog-visible="dialog.isVisible" />
     </div>
   </div>
 </template>
-<script>
+<script setup lang="ts">
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfqx
+ * 描述：短信发送任务编辑页（迁移自 Vue 2 Options API；含模板参数替换与定时发送）
+ */
+import { reactive, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
+import { ElMessage } from 'element-plus'
+import type { FormInstance, FormRules } from 'element-plus'
 import smsTemplateApi from '@/api/SmsTemplate.js'
 import smsTaskApi from '@/api/SmsTask.js'
 import { validMobile } from '@/utils/my-validate'
-import SendStatusIndex from './SendStatusIndex'
+import SendStatusIndex from './SendStatusIndex.vue'
 
-export default {
-  name: 'SmsTaskEdit',
-  components: { SendStatusIndex },
-  filters: {
-    statusFilter(status) {
-      const map = {
-        WAITING: 'danger',
-        SUCCESS: 'success',
-        FAIL: 'error'
+interface SmsTemplate {
+  id: string | number
+  name: string
+  customCode: string
+  content: string
+  templateParams: string | Record<string, string>
+  providerType: { code: string }
+}
+
+interface SmsTaskData {
+  id?: string | number
+  templateId: string | number
+  receiver: string
+  topic: string
+  templateParam: Record<string, string>
+  // 原实现从接口数据展开进 smsTask 后读取该字段解析模板参数
+  templateParams?: string
+  sendTime: string | null
+  content: string
+  draft: boolean
+  status: { code: string; desc: string }
+}
+
+const { t } = useI18n()
+const route = useRoute()
+const router = useRouter()
+
+// 原 filters.statusFilter（模板管道 {{ x | statusFilter }}）迁移为函数调用
+function statusFilter(status: { code: string }): 'danger' | 'success' | 'error' {
+  const map = {
+    WAITING: 'danger',
+    SUCCESS: 'success',
+    FAIL: 'error'
+  }
+  return map[status.code] || 'success'
+}
+
+const formRef = ref<FormInstance>()
+const statusListRef = ref<InstanceType<typeof SendStatusIndex>>()
+const saveTagInputRef = ref<any>(null)
+
+const dialog = reactive({ isVisible: false })
+const type = ref('add')
+const smsTask = reactive<SmsTaskData>(initSmsTask())
+const smsTemplateList = ref<SmsTemplate[]>([])
+const receiverList = ref<string[]>([])
+const receiverVisible = ref(false)
+const receiver = ref('')
+const timing = ref(false)
+const disabled = ref(false)
+const smsTemplate = ref<SmsTemplate | null>(null)
+
+const pickerOptions = {
+  shortcuts: [
+    {
+      text: '一小时后',
+      onClick(picker: any) {
+        const date = new Date()
+        date.setTime(date.getTime() + 3600 * 1000 * 1)
+        picker.$emit('pick', date)
       }
-      return map[status] || 'success'
-    }
-  },
-  props: {},
-  data() {
-    return {
-      dialog: {
-        isVisible: false
-      },
-      type: 'add',
-      smsTask: this.initSmsTask(),
-      smsTemplateList: [],
-      receiverList: [],
-      receiverVisible: false,
-      receiver: '',
-      timing: false,
-      disabled: false,
-      smsTemplate: '',
-      content: '',
-      rules: {
-        topic: [
-          {
-            required: true,
-            message: this.$t('rules.require'),
-            trigger: 'blur'
-          },
-          {
-            min: 1,
-            max: 255,
-            message: this.$t('rules.range4to10'),
-            trigger: 'blur'
-          }
-        ],
-        templateId: {
-          required: true,
-          message: this.$t('rules.require'),
-          trigger: 'blur'
-        },
-        sendTime: {
-          validator: (rule, value, callback) => {
-            const vm = this
-            if (vm.timing) {
-              if (vm.smsTask.sendTime) {
-                callback()
-              } else {
-                callback('请选择发送日期')
-              }
-            } else {
-              callback()
-            }
-          },
-          trigger: 'change'
-        }
-      },
-      pickerOptions: {
-        shortcuts: [
-          {
-            text: '一小时后',
-            onClick(picker) {
-              const date = new Date()
-              date.setTime(date.getTime() + 3600 * 1000 * 1)
-              picker.$emit('pick', date)
-            }
-          },
-          {
-            text: '明天',
-            onClick(picker) {
-              const date = new Date()
-              date.setTime(date.getTime() + 3600 * 1000 * 24)
-              picker.$emit('pick', date)
-            }
-          },
-          {
-            text: '一周后',
-            onClick(picker) {
-              const date = new Date()
-              date.setTime(date.getTime() + 3600 * 1000 * 24 * 7)
-              picker.$emit('pick', date)
-            }
-          }
-        ]
+    },
+    {
+      text: '明天',
+      onClick(picker: any) {
+        const date = new Date()
+        date.setTime(date.getTime() + 3600 * 1000 * 24)
+        picker.$emit('pick', date)
+      }
+    },
+    {
+      text: '一周后',
+      onClick(picker: any) {
+        const date = new Date()
+        date.setTime(date.getTime() + 3600 * 1000 * 24 * 7)
+        picker.$emit('pick', date)
       }
     }
-  },
-  computed: {},
-  watch: {
-    $route() {
-      if (this.$route.path === '/sms/manage') {
-        this.initSmsTemplateList()
-        this.loadSendStatus()
-      }
+  ]
+}
+
+const rules = reactive<FormRules>({
+  topic: [
+    {
+      required: true,
+      message: t('rules.require'),
+      trigger: 'blur'
+    },
+    {
+      min: 1,
+      max: 255,
+      message: t('rules.range4to10'),
+      trigger: 'blur'
     }
+  ],
+  templateId: {
+    required: true,
+    message: t('rules.require'),
+    trigger: 'blur'
   },
-  mounted() {
-    //在vue的mount阶段执行的函数都是顺序执行，不会阻塞的，所以如果希望mount阶段的函数也是阻塞的，需要额外写一个async函数，然后把需要同步执行的函数写到里面，然后在mount阶段调用这个额外写的函数
-    this.initSmsTemplateList()
-    this.loadSendStatus()
-  },
-  methods: {
-    loadSendStatus() {
-      const type = this.$route.query.type
-      const id = this.$route.query.id
-      if (type === 'view') {
-        this.$refs.statusList.setTaskId(id)
-      }
-    },
-    async loadSmsTask() {
-      const type = this.$route.query.type
-      const id = this.$route.query.id
-      this.type = type
-      if (type) {
-        // 切换到别的页面时，无需重置表单
-        // this.smsTask = this.initSmsTask()
-        this.reset()
-      }
-      if (type === 'view') {
-        this.disabled = true
-      } else {
-        this.disabled = false
-      }
-
-      if (id) {
-        await smsTaskApi.get(id).then(response => {
-          const res = response.data
-          this.smsTask = { ...this.smsTask, ...res.data }
-          if (type !== 'edit') {
-            this.smsTask.id = ''
-          }
-          this.changeTemplate(this.smsTask.templateId)
-          this.receiverList = this.smsTask.receiver.split(',')
-
-          if (this.smsTask.templateParams) {
-            this.smsTask.templateParam = JSON.parse(this.smsTask.templateParams)
-          }
-          this.smsTask.content = res.data.content
-          console.log('查询')
-          if (this.smsTask.sendTime) {
-            this.timing = true
-          } else {
-            this.timing = false
-          }
-
-          this.smsTemplate = this.smsTemplateList.find(
-            item => item.id === this.smsTask.templateId
-          )
-        })
-      }
-    },
-    changeTemplate(id) {
-      const vm = this
-      // vm.preSearch()
-      if (id) {
-        //遍历模板添加文本框
-        for (const item of vm.smsTemplateList) {
-          if (item.id === id) {
-            let templateParam = {}
-            if (typeof item.templateParams == 'string') {
-              templateParam = JSON.parse(item.templateParams)
-            } else {
-              templateParam = item.templateParams
-            }
-
-            for (const prop in templateParam) {
-              templateParam[prop] = ''
-            }
-            vm.smsTemplate = item
-            if (vm.type !== 'view') {
-              console.log('赋值')
-              vm.smsTask.templateParam = templateParam
-              // vm.smsTask.content = item.content
-              this.content = item.content
-            }
-            break
-          }
-        }
-        vm.changeContent()
-      }
-    },
-    //模板文本框输入内容
-    templateCode(val, key) {
-      const vm = this
-      vm.smsTask.templateParam[key] = val
-      vm.changeContent()
-    },
-    //短信内容处理
-    changeContent() {
-      const vm = this
-      if (!vm.smsTemplate) {
-        return
-      }
-      const type = vm.smsTemplate.providerType.code
-      let content = vm.smsTemplate.content
-
-      for (const key in vm.smsTask.templateParam) {
-        let strs = ''
-        if (type == 'TENCENT') {
-          strs = '{' + key + '}'
+  sendTime: {
+    validator: (_rule: any, _value: any, callback: (message?: string | Error) => void) => {
+      if (timing.value) {
+        if (smsTask.sendTime) {
+          callback()
         } else {
-          strs = '${' + key + '}'
-        }
-        if (vm.smsTask.templateParam[key]) {
-          content = content.replace(strs, vm.smsTask.templateParam[key])
-        }
-      }
-      if (vm.type !== 'view') {
-        console.log('赋值')
-        vm.smsTask.content = content
-      }
-    },
-    async initSmsTemplateList() {
-      await smsTemplateApi.page({ current: 1, size: 10000 }).then(response => {
-        const res = response.data
-        if (res.isSuccess) {
-          this.smsTemplateList = res.data.records
-        }
-        console.log('list 加载')
-      })
-      await this.loadSmsTask() // 顺序不能变
-    },
-    initSmsTask() {
-      return {
-        templateId: '',
-        receiver: '',
-        topic: '',
-        templateParam: {},
-        sendTime: null,
-        content: '',
-        draft: false,
-        status: {
-          code: '',
-          desc: ''
-        }
-      }
-    },
-    reset() {
-      // 先清除校验，再清除表单，不然有奇怪的bug
-      this.$refs.form.clearValidate()
-      this.$refs.form.resetFields()
-      this.smsTask = this.initSmsTask()
-      this.receiverList = []
-    },
-    submitForm(draft) {
-      const vm = this
-      if (
-        vm.smsTask.templateParam &&
-        Object.keys(vm.smsTask.templateParam).length > 0
-      ) {
-        let flag = false
-        for (const key in vm.smsTask.templateParam) {
-          if (!vm.smsTask.templateParam[key]) {
-            flag = true
-            break
-          }
-        }
-        if (flag) {
-          vm.$message({
-            message: '发送内容不能为空',
-            type: 'error'
-          })
-          return
+          callback('请选择发送日期')
         }
       } else {
-        vm.$message({
-          message: '发送内容不能为空',
-          type: 'error'
-        })
-        return
+        callback()
+      }
+    },
+    trigger: 'change'
+  }
+})
+
+function initSmsTask(): SmsTaskData {
+  return {
+    templateId: '',
+    receiver: '',
+    topic: '',
+    templateParam: {},
+    sendTime: null,
+    content: '',
+    draft: false,
+    status: {
+      code: '',
+      desc: ''
+    }
+  }
+}
+
+// 原组件 watch $route
+watch(route, () => {
+  if (route.path === '/sms/manage') {
+    initSmsTemplateList()
+    loadSendStatus()
+  }
+})
+
+// mounted 等价；原注释说明顺序不能变：先加载模板列表，再加载任务
+initSmsTemplateList()
+
+function loadSendStatus() {
+  const queryType = route.query.type as string | undefined
+  const id = route.query.id as string | undefined
+  if (queryType === 'view') {
+    statusListRef.value?.setTaskId(id as string)
+  }
+}
+
+async function initSmsTemplateList() {
+  await smsTemplateApi.page({ current: 1, size: 10000 }).then((response: any) => {
+    const res = response.data
+    if (res.isSuccess) {
+      smsTemplateList.value = res.data.records
+    }
+  })
+  await loadSmsTask() // 顺序不能变
+}
+
+async function loadSmsTask() {
+  const queryType = route.query.type as string | undefined
+  const id = route.query.id as string | undefined
+  type.value = queryType || 'add'
+  if (queryType) {
+    // 切换到别的页面时，无需重置表单
+    reset()
+  }
+  if (queryType === 'view') {
+    disabled.value = true
+  } else {
+    disabled.value = false
+  }
+
+  if (id) {
+    await smsTaskApi.get(id as string).then((response: any) => {
+      const res = response.data
+      Object.assign(smsTask, res.data)
+      if (queryType !== 'edit') {
+        smsTask.templateId = ''
+        smsTask.id = ''
+      }
+      changeTemplate(smsTask.templateId)
+      receiverList.value = smsTask.receiver.split(',')
+
+      if (smsTask.templateParams) {
+        smsTask.templateParam = JSON.parse(smsTask.templateParams)
+      }
+      smsTask.content = res.data.content
+      if (smsTask.sendTime) {
+        timing.value = true
+      } else {
+        timing.value = false
       }
 
-      this.$refs.form.validate(valid => {
-        if (valid) {
-          vm.editSubmit(draft)
+      smsTemplate.value = smsTemplateList.value.find(
+        item => item.id === smsTask.templateId
+      )
+    })
+  }
+}
+
+function changeTemplate(id: string | number) {
+  if (id) {
+    //遍历模板添加文本框
+    for (const item of smsTemplateList.value) {
+      if (item.id === id) {
+        let templateParam: Record<string, string> = {}
+        if (typeof item.templateParams == 'string') {
+          templateParam = JSON.parse(item.templateParams)
         } else {
-          return false
-        }
-      })
-    },
-    editSubmit(draft) {
-      const vm = this
-      vm.smsTask.draft = draft
-      vm.smsTask.receiver = vm.receiverList.join(',')
-      if (!vm.timing) {
-        vm.smsTask.sendTime = null
-      }
-      if (vm.type === 'edit') {
-        vm.update()
-      } else {
-        vm.save()
-      }
-    },
-    save() {
-      const vm = this
-      vm.disabled = true
-      smsTaskApi.save(vm.smsTask).then(response => {
-        vm.disabled = false
-        const res = response.data
-        if (res.isSuccess) {
-          vm.$message({
-            message: vm.$t('tips.createSuccess'),
-            type: 'success'
-          })
-          vm.reset()
-          vm.$router.push('/sms/manage')
-        }
-      })
-    },
-    update() {
-      const vm = this
-      vm.disabled = true
-      smsTaskApi.update(vm.smsTask).then(response => {
-        vm.disabled = false
-        const res = response.data
-        if (res.isSuccess) {
-          vm.$message({
-            message: vm.$t('tips.createSuccess'),
-            type: 'success'
-          })
-          vm.reset()
-          vm.$router.push('/sms/manage')
-        }
-      })
-    },
-    handleClose(tag) {
-      this.receiverList.splice(this.receiverList.indexOf(tag), 1)
-    },
-    showInput() {
-      this.receiverVisible = true
-      this.$nextTick(() => {
-        this.$refs.saveTagInput.$refs.input.focus()
-      })
-    },
-    handleInputConfirm() {
-      const vm = this
-      // 正则校验
-      let inputValue = vm.receiver
-      if (inputValue) {
-        if (!validMobile(inputValue)) {
-          this.$message({
-            message: '该手机号不合法',
-            type: 'error'
-          })
-          vm.$refs.saveTagInput.focus()
-          return
+          templateParam = item.templateParams
         }
 
-        if (this.receiverList.indexOf(inputValue) === -1) {
-          vm.receiverList.push(inputValue)
-          vm.receiverVisible = false
-          vm.receiver = ''
-        } else {
-          this.$message({
-            message: '该账号已经存在',
-            type: 'error'
-          })
-          vm.$refs.saveTagInput.focus()
+        for (const prop in templateParam) {
+          templateParam[prop] = ''
         }
-      } else {
-        this.receiverVisible = false
+        smsTemplate.value = item
+        if (type.value !== 'view') {
+          smsTask.templateParam = templateParam
+        }
+        break
       }
     }
+    changeContent()
+  }
+}
+
+//模板文本框输入内容
+function templateCode(val: string, key: string) {
+  smsTask.templateParam[key] = val
+  changeContent()
+}
+
+//短信内容处理
+function changeContent() {
+  if (!smsTemplate.value) {
+    return
+  }
+  const providerType = smsTemplate.value.providerType.code
+  let content = smsTemplate.value.content
+
+  for (const key in smsTask.templateParam) {
+    let strs = ''
+    if (providerType == 'TENCENT') {
+      strs = '{' + key + '}'
+    } else {
+      strs = '${' + key + '}'
+    }
+    if (smsTask.templateParam[key]) {
+      content = content.replace(strs, smsTask.templateParam[key])
+    }
+  }
+  if (type.value !== 'view') {
+    smsTask.content = content
+  }
+}
+
+function reset() {
+  // 先清除校验，再清除表单，不然有奇怪的bug
+  formRef.value?.clearValidate()
+  formRef.value?.resetFields()
+  Object.assign(smsTask, initSmsTask())
+  receiverList.value = []
+}
+
+function submitForm(draft: boolean) {
+  if (
+    smsTask.templateParam &&
+    Object.keys(smsTask.templateParam).length > 0
+  ) {
+    let flag = false
+    for (const key in smsTask.templateParam) {
+      if (!smsTask.templateParam[key]) {
+        flag = true
+        break
+      }
+    }
+    if (flag) {
+      ElMessage({
+        message: '发送内容不能为空',
+        type: 'error'
+      })
+      return
+    }
+  } else {
+    ElMessage({
+      message: '发送内容不能为空',
+      type: 'error'
+    })
+    return
+  }
+
+  // EP 的 validate 回调（FormValidateCallback）不接收返回值，非法时直接不提交
+  formRef.value?.validate(valid => {
+    if (valid) {
+      editSubmit(draft)
+    }
+  })
+}
+
+function editSubmit(draft: boolean) {
+  smsTask.draft = draft
+  smsTask.receiver = receiverList.value.join(',')
+  if (!timing.value) {
+    smsTask.sendTime = null
+  }
+  if (type.value === 'edit') {
+    update()
+  } else {
+    save()
+  }
+}
+
+function save() {
+  disabled.value = true
+  smsTaskApi.save(smsTask).then((response: any) => {
+    disabled.value = false
+    const res = response.data
+    if (res.isSuccess) {
+      ElMessage({
+        message: t('tips.createSuccess'),
+        type: 'success'
+      })
+      reset()
+      router.push('/sms/manage')
+    }
+  })
+}
+
+function update() {
+  disabled.value = true
+  smsTaskApi.update(smsTask).then((response: any) => {
+    disabled.value = false
+    const res = response.data
+    if (res.isSuccess) {
+      ElMessage({
+        message: t('tips.createSuccess'),
+        type: 'success'
+      })
+      reset()
+      router.push('/sms/manage')
+    }
+  })
+}
+
+function handleClose(tag: string) {
+  receiverList.value.splice(receiverList.value.indexOf(tag), 1)
+}
+
+function showInput() {
+  receiverVisible.value = true
+  // 原实现 this.$refs.saveTagInput.$refs.input.focus()；EP 的 el-input 暴露 focus() 方法
+  setTimeout(() => {
+    saveTagInputRef.value?.focus()
+  })
+}
+
+function handleInputConfirm() {
+  const inputValue = receiver.value
+  if (inputValue) {
+    if (!validMobile(inputValue)) {
+      ElMessage({
+        message: '该手机号不合法',
+        type: 'error'
+      })
+      saveTagInputRef.value?.focus()
+      return
+    }
+
+    if (receiverList.value.indexOf(inputValue) === -1) {
+      receiverList.value.push(inputValue)
+      receiverVisible.value = false
+      receiver.value = ''
+    } else {
+      ElMessage({
+        message: '该账号已经存在',
+        type: 'error'
+      })
+      saveTagInputRef.value?.focus()
+    }
+  } else {
+    receiverVisible.value = false
   }
 }
 </script>

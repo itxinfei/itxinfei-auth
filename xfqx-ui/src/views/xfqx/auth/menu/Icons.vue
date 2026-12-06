@@ -2,7 +2,7 @@
   <el-dialog
     :close-on-click-modal="false"
     :title="$t('table.menu.icon')"
-    :visible.sync="isVisible"
+    v-model="isVisible"
     :width="width"
     top="50px"
   >
@@ -11,7 +11,7 @@
       class="filter-item search-item"
       clearable
       placeholder="icon"
-      @keyup.native="searchIcon"
+      @keyup.enter="searchIcon"
     />
     <el-tabs v-model="activeName" style="margin-top: -1rem;">
       <el-tab-pane :label="$t('common.tab.common')" name="first">
@@ -21,8 +21,8 @@
               <el-icon
                 :class="icon"
                 :title="icon"
-                @click.native="chooseIcon(icon)"
-                @dblclick.native="confirm"
+                @click="chooseIcon(icon)"
+                @dblclick="confirm"
               />
             </span>
             <p>{{ icon }}</p>
@@ -36,8 +36,8 @@
               <el-icon
                 :class="icon"
                 :title="icon"
-                @click.native="chooseIcon(icon)"
-                @dblclick.native="confirm"
+                @click="chooseIcon(icon)"
+                @dblclick="confirm"
               />
             </span>
             <p>{{ icon }}</p>
@@ -51,8 +51,8 @@
               <el-icon
                 :class="icon"
                 :title="icon"
-                @click.native="chooseIcon(icon)"
-                @dblclick.native="confirm"
+                @click="chooseIcon(icon)"
+                @dblclick="confirm"
               />
             </span>
             <p>{{ icon }}</p>
@@ -66,8 +66,8 @@
               <el-icon
                 :class="icon"
                 :title="icon"
-                @click.native="chooseIcon(icon)"
-                @dblclick.native="confirm"
+                @click="chooseIcon(icon)"
+                @dblclick="confirm"
               />
             </span>
             <p>{{ icon }}</p>
@@ -75,13 +75,38 @@
         </ul>
       </el-tab-pane>
     </el-tabs>
-    <div slot="footer" class="dialog-footer">
-      <el-button plain type="warning" @click="isVisible = false">{{ $t('common.cancel') }}</el-button>
-      <el-button plain type="primary" @click="confirm">{{ $t('common.confirm') }}</el-button>
-    </div>
+    <template #footer>
+      <div class="dialog-footer">
+        <el-button plain type="warning" @click="isVisible = false">{{ $t('common.cancel') }}</el-button>
+        <el-button plain type="primary" @click="confirm">{{ $t('common.confirm') }}</el-button>
+      </div>
+    </template>
   </el-dialog>
 </template>
-<script>
+<script setup lang="ts">
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfqx
+ * 描述：菜单图标选择弹窗（迁移自 Vue 2 Icons；四组图标常量原样保留）
+ */
+import { ref, reactive, computed, onMounted, onBeforeUnmount } from 'vue'
+import { ElMessage } from 'element-plus'
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
+
+const props = withDefaults(defineProps<{
+  dialogVisible?: boolean
+}>(), {
+  dialogVisible: false
+})
+
+const emit = defineEmits<{
+  (e: 'close'): void
+  (e: 'choose', icon: string): void
+}>()
+
 const commonIcons = [
   'el-icon-eleme',
   'el-icon-delete',
@@ -361,129 +386,122 @@ const foodIcons = [
   'el-icon-ice-cream-square',
   'el-icon-ice-cream-round'
 ]
-export default {
-  name: 'Icons',
-  props: {
-    dialogVisible: {
-      type: Boolean,
-      default: false
-    }
-  },
-  data() {
-    return {
-      name: '',
-      icons: {
-        commonIcons,
-        directivityIcons,
-        solidIcons,
-        foodIcons
-      },
-      activeIndex: '',
-      choosedIcon: '',
-      activeName: 'first',
-      screenWidth: 0,
-      width: this.initWidth()
-    }
-  },
-  computed: {
-    isVisible: {
-      get() {
-        return this.dialogVisible
-      },
-      set() {
-        this.close()
-      }
-    }
-  },
-  mounted() {
-    window.onresize = () => {
-      return (() => {
-        this.width = this.initWidth()
-      })()
-    }
-  },
-  methods: {
-    initWidth() {
-      this.screenWidth = document.body.clientWidth
-      if (this.screenWidth < 991) {
-        return '90%'
-      } else if (this.screenWidth < 1400) {
-        return '60%'
-      } else {
-        return '800px'
-      }
-    },
-    close() {
-      this.$emit('close')
-      this.activeName = 'first'
-      this.choosedIcon = this.activeIndex = ''
-    },
-    chooseIcon(icon) {
-      this.activeIndex = icon
-      this.choosedIcon = icon
-    },
-    confirm() {
-      if (!this.choosedIcon) {
-        this.$message({
-          message: this.$t('tips.chooseNothing'),
-          type: 'warning'
-        })
-        return
-      }
-      this.$emit('choose', this.choosedIcon)
-      this.activeName = 'first'
-      this.choosedIcon = this.activeIndex = ''
-    },
-    searchIcon() {
-      if (this.name.trim() === '') {
-        this.icons.commonIcons = commonIcons
-        this.icons.directivityIcons = directivityIcons
-        this.icons.solidIcons = solidIcons
-        this.icons.foodIcons = foodIcons
-        this.activeName = 'first'
-      }
-      const commonList = commonIcons.filter(
-        item => item.indexOf(this.name) !== -1
-      )
-      const directivityList = directivityIcons.filter(
-        item => item.indexOf(this.name) !== -1
-      )
-      const solidList = solidIcons.filter(
-        item => item.indexOf(this.name) !== -1
-      )
-      const foodIconsList = foodIcons.filter(
-        item => item.indexOf(this.name) !== -1
-      )
 
-      this.icons.commonIcons = commonList
-      this.icons.directivityIcons = directivityList
-      this.icons.solidIcons = solidList
-      this.icons.foodIcons = foodIconsList
+const name = ref('')
+const icons = reactive({
+  commonIcons,
+  directivityIcons,
+  solidIcons,
+  foodIcons
+})
+const activeIndex = ref('')
+const choosedIcon = ref('')
+const activeName = ref('first')
+const screenWidth = ref(0)
+const width = ref(initWidth())
 
-      if (commonList.length > 0) {
-        this.activeName = 'first'
-        return
-      }
+const isVisible = computed<boolean>({
+  get: () => props.dialogVisible,
+  set: () => {
+    close()
+  }
+})
 
-      if (directivityList.length > 0) {
-        this.activeName = 'second'
-        return
-      }
-
-      if (solidList.length > 0) {
-        this.activeName = 'third'
-        return
-      }
-
-      if (foodIconsList.length > 0) {
-        this.activeName = 'fourth'
-        return
-      }
-
-      this.activeName = 'first'
-    }
+function initWidth() {
+  screenWidth.value = document.body.clientWidth
+  if (screenWidth.value < 991) {
+    return '90%'
+  } else if (screenWidth.value < 1400) {
+    return '60%'
+  } else {
+    return '800px'
   }
 }
+
+function onResize() {
+  width.value = initWidth()
+}
+
+function close() {
+  emit('close')
+  activeName.value = 'first'
+  choosedIcon.value = activeIndex.value = ''
+}
+
+function chooseIcon(icon: string) {
+  activeIndex.value = icon
+  choosedIcon.value = icon
+}
+
+function confirm() {
+  if (!choosedIcon.value) {
+    ElMessage({
+      message: t('tips.chooseNothing'),
+      type: 'warning'
+    })
+    return
+  }
+  emit('choose', choosedIcon.value)
+  activeName.value = 'first'
+  choosedIcon.value = activeIndex.value = ''
+}
+
+function searchIcon() {
+  if (name.value.trim() === '') {
+    icons.commonIcons = commonIcons
+    icons.directivityIcons = directivityIcons
+    icons.solidIcons = solidIcons
+    icons.foodIcons = foodIcons
+    activeName.value = 'first'
+  }
+  const commonList = commonIcons.filter(
+    item => item.indexOf(name.value) !== -1
+  )
+  const directivityList = directivityIcons.filter(
+    item => item.indexOf(name.value) !== -1
+  )
+  const solidList = solidIcons.filter(
+    item => item.indexOf(name.value) !== -1
+  )
+  const foodIconsList = foodIcons.filter(
+    item => item.indexOf(name.value) !== -1
+  )
+
+  icons.commonIcons = commonList
+  icons.directivityIcons = directivityList
+  icons.solidIcons = solidList
+  icons.foodIcons = foodIconsList
+
+  if (commonList.length > 0) {
+    activeName.value = 'first'
+    return
+  }
+
+  if (directivityList.length > 0) {
+    activeName.value = 'second'
+    return
+  }
+
+  if (solidList.length > 0) {
+    activeName.value = 'third'
+    return
+  }
+
+  if (foodIconsList.length > 0) {
+    activeName.value = 'fourth'
+    return
+  }
+
+  activeName.value = 'first'
+}
+
+onMounted(() => {
+  window.addEventListener('resize', onResize)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', onResize)
+})
 </script>
 <style lang="scss" scoped>
 .search-item {

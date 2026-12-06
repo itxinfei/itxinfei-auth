@@ -37,25 +37,25 @@
           {{ $t('table.more') }}
           <i class="el-icon-arrow-down el-icon--right" />
         </el-button>
-        <el-dropdown-menu slot="dropdown">
+        <el-dropdown-menu #dropdown>
           <router-link :to="{path:'/sms/manage/edit',query: {type: 'add'}}">
             <el-dropdown-item v-has-permission="['sms:manage:add']">{{ $t('table.add') }}</el-dropdown-item>
           </router-link>
           <el-dropdown-item
             v-has-permission="['sms:manage:delete']"
-            @click.native="batchDelete"
-          >{{ $t('table.delete') }}</el-dropdown-item>
+            @click="batchDelete"
+          >{{ $t("table.delete") }}</el-dropdown-item>
           <el-dropdown-item
             v-has-permission="['sms:manage:export']"
-            @click.native="exportExcel"
-          >{{ $t('table.export') }}</el-dropdown-item>
+            @click="exportExcel"
+          >{{ $t("table.export") }}</el-dropdown-item>
         </el-dropdown-menu>
       </el-dropdown>
     </div>
 
     <el-table
       :key="tableKey"
-      ref="table"
+      ref="tableRef"
       v-loading="loading"
       :data="tableData.records"
       border
@@ -73,7 +73,7 @@
         prop="templateId"
         width="100px"
       >
-        <template slot-scope="scope">
+        <template #default="scope">
           <span>{{ scope.row.templateId }}</span>
         </template>
       </el-table-column>
@@ -83,7 +83,7 @@
         align="center"
         prop="receiver"
       >
-        <template slot-scope="scope">
+        <template #default="scope">
           <span>{{ scope.row.receiver }}</span>
         </template>
       </el-table-column>
@@ -93,7 +93,7 @@
         align="center"
         width="100px"
       >
-        <template slot-scope="scope">
+        <template #default="scope">
           <span>{{ scope.row.topic }}</span>
         </template>
       </el-table-column>
@@ -102,7 +102,7 @@
         :show-overflow-tooltip="true"
         align="center"
       >
-        <template slot-scope="scope">
+        <template #default="scope">
           <span>{{ scope.row.content }}</span>
         </template>
       </el-table-column>
@@ -115,7 +115,7 @@
         column-key="status"
         width="100px"
       >
-        <template slot-scope="scope">
+        <template #default="scope">
           <span v-if="scope.row.sendTime">
             <el-tooltip
               :content="'发送时间: '+ scope.row.sendTime"
@@ -123,11 +123,11 @@
               effect="dark"
               placement="top"
             >
-              <el-tag :type="scope.row.status | statusFilter">{{ scope.row.status.desc }}</el-tag>
+              <el-tag :type="statusFilter(scope.row.status)">{{ scope.row.status.desc }}</el-tag>
             </el-tooltip>
           </span>
           <span v-else>
-            <el-tag :type="scope.row.status | statusFilter">{{ scope.row.status.desc }}</el-tag>
+            <el-tag :type="statusFilter(scope.row.status)">{{ scope.row.status.desc }}</el-tag>
           </span>
         </template>
       </el-table-column>
@@ -140,12 +140,9 @@
         prop="draft"
         width="100px"
       >
-        <template slot-scope="scope">
+        <template #default="scope">
           <span>
-            <el-tag
-              slot
-              :type="scope.row.draft?'danger':'success'"
-            >{{ scope.row.draft ? '是' : '否' }}</el-tag>
+            <el-tag :type="scope.row.draft?'danger':'success'">{{ scope.row.draft ? '是' : '否' }}</el-tag>
           </span>
         </template>
       </el-table-column>
@@ -156,7 +153,7 @@
         sortable="custom"
         width="170px"
       >
-        <template slot-scope="scope">
+        <template #default="scope">
           <span>{{ scope.row.createTime }}</span>
         </template>
       </el-table-column>
@@ -166,7 +163,7 @@
         class-name="small-padding fixed-width"
         width="100px"
       >
-        <template slot-scope="{row}">
+        <template #default="{row}">
           <i
             v-hasPermission="['sms:manage:view']"
             class="el-icon-view table-operation"
@@ -195,197 +192,214 @@
           <el-link
             v-has-no-permission="['sms:manage:update','sms:manage:delete','sms:manage:copy','sms:manage:view']"
             class="no-perm"
-          >{{ $t('tips.noPermission') }}</el-link>
+          >{{ $t("tips.noPermission") }}</el-link>
         </template>
       </el-table-column>
     </el-table>
     <pagination
       v-show="tableData.total>0"
-      :limit.sync="pagination.size"
-      :page.sync="pagination.current"
+      v-model:limit="pagination.size"
+      v-model:page="pagination.current"
       :total="Number(tableData.total)"
       @pagination="fetch"
     />
   </div>
 </template>
 
-<script>
-import Pagination from '@/components/Pagination'
+<script setup lang="ts">
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfqx
+ * 描述：短信发送任务管理列表页（迁移自 Vue 2 Options API 到组合式 API）
+ */
+import { computed, reactive, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import Pagination from '@/components/Pagination/index.vue'
 import smsTaskApi from '@/api/SmsTask.js'
 import { converEnum } from '@/utils/utils'
+import { useCommonStore } from '@/store/modules/common'
 
-export default {
-  name: 'StationManage',
-  components: { Pagination },
-  filters: {
-    statusFilter(status) {
-      const map = {
-        WAITING: 'danger',
-        SUCCESS: 'success',
-        FAIL: 'error'
-      }
-      return map[status] || 'success'
-    }
-  },
-  data() {
-    return {
-      dialog: {
-        isVisible: false,
-        type: 'add'
-      },
-      tableKey: 0,
-      queryParams: {},
-      sort: {},
-      selection: [],
-      // 以下已修改
-      loading: false,
-      tableData: {
-        total: 0
-      },
-      pagination: {
-        size: 10,
-        current: 1
-      }
-    }
-  },
-  computed: {
-    statusFilters() {
-      return converEnum(this.$store.state.common.enums.TaskStatus)
-    }
-  },
-  watch: {
-    $route() {
-      this.fetch()
-    }
-  },
-  mounted() {
-    this.fetch()
-  },
-  methods: {
-    filterStatus(value, row) {
-      return row.status === value
-    },
-    onSelectChange(selection) {
-      this.selection = selection
-    },
-    search() {
-      this.fetch({
-        ...this.queryParams,
-        ...this.sort
-      })
-    },
-    reset() {
-      this.queryParams = {}
-      this.sort = {}
-      this.$refs.table.clearSort()
-      this.$refs.table.clearFilter()
-      this.search()
-    },
-    exportExcel() {
-      this.$message({
-        message: '待完善',
-        type: 'warning'
-      })
-    },
-    singleDelete(row) {
-      this.$refs.table.toggleRowSelection(row, true)
-      this.batchDelete()
-    },
-    batchDelete() {
-      if (!this.selection.length) {
-        this.$message({
-          message: this.$t('tips.noDataSelected'),
-          type: 'warning'
-        })
-        return
-      }
-      this.$confirm(this.$t('tips.confirmDelete'), this.$t('common.tips'), {
-        confirmButtonText: this.$t('common.confirm'),
-        cancelButtonText: this.$t('common.cancel'),
-        type: 'warning'
-      })
-        .then(() => {
-          const ids = []
-          this.selection.forEach(u => {
-            ids.push(u.id)
-          })
-          this.delete(ids)
-        })
-        .catch(() => {
-          this.clearSelections()
-        })
-    },
-    clearSelections() {
-      this.$refs.table.clearSelection()
-    },
-    delete(ids) {
-      smsTaskApi.delete({ ids: ids }).then(response => {
-        const res = response.data
-        if (res.isSuccess) {
-          this.$message({
-            message: this.$t('tips.deleteSuccess'),
-            type: 'success'
-          })
-        }
-        this.search()
-      })
-    },
-    copy(row) {
-      this.$router.push({
-        path: '/sms/manage/edit',
-        query: {
-          id: row.id,
-          type: 'copy'
-        }
-      })
-    },
-    view(row) {
-      this.$router.push({
-        path: '/sms/manage/edit',
-        query: {
-          id: row.id,
-          type: 'view'
-        }
-      })
-    },
-    edit(row) {
-      this.$router.push({
-        path: '/sms/manage/edit',
-        query: {
-          id: row.id,
-          type: 'edit'
-        }
-      })
-    },
-    fetch(params = {}) {
-      this.loading = true
-      params.size = this.pagination.size
-      params.current = this.pagination.current
-      if (this.queryParams.timeRange) {
-        params.startCreateTime = this.queryParams.timeRange[0]
-        params.endCreateTime = this.queryParams.timeRange[1]
-      }
-      smsTaskApi.page(params).then(response => {
-        const res = response.data
-        this.loading = false
-        if (res.isError) {
-          return
-        }
-        this.tableData = res.data
-      })
-    },
-    sortChange(val) {
-      this.sort.field = val.prop
-      this.sort.order = val.order
-      this.search()
-    },
-    filterChange(filters) {
-      for (const key in filters) {
-        this.queryParams[key] = filters[key][0]
-      }
-      this.search()
-    }
+interface SmsTaskRow {
+  id: string | number
+  templateId: string
+  receiver: string
+  topic: string
+  content: string
+  draft: boolean
+  status: { code: string; desc: string }
+  sendTime: string | null
+  createTime: string
+}
+
+const { t } = useI18n()
+const route = useRoute()
+const router = useRouter()
+const commonStore = useCommonStore()
+
+const tableRef = ref<any>(null)
+const tableKey = ref(0)
+const queryParams = reactive<Record<string, any>>({})
+const sort = reactive<Record<string, any>>({})
+const selection = ref<SmsTaskRow[]>([])
+const loading = ref(false)
+const tableData = reactive<{ total: number; records: SmsTaskRow[] }>({ total: 0, records: [] })
+const pagination = reactive({ size: 10, current: 1 })
+
+const statusFilters = computed(() => converEnum(commonStore.enums.TaskStatus))
+
+// 原 filters.statusFilter（模板管道 {{ x | statusFilter }}）迁移为函数调用
+function statusFilter(status: { code: string }): 'danger' | 'success' | 'error' {
+  const map = {
+    WAITING: 'danger',
+    SUCCESS: 'success',
+    FAIL: 'error'
   }
+  return map[status.code] || 'success'
+}
+
+// 原组件 watch $route 重新查询
+watch(route, () => {
+  fetch()
+})
+
+// created/mounted 等价
+fetch()
+
+function onSelectChange(selectionRows: SmsTaskRow[]) {
+  selection.value = selectionRows
+}
+
+function search() {
+  fetch({
+    ...queryParams,
+    ...sort
+  })
+}
+
+function reset() {
+  Object.keys(queryParams).forEach(key => delete queryParams[key])
+  Object.keys(sort).forEach(key => delete sort[key])
+  tableRef.value?.clearSort()
+  tableRef.value?.clearFilter()
+  search()
+}
+
+function exportExcel() {
+  ElMessage({
+    message: '待完善',
+    type: 'warning'
+  })
+}
+
+function clearSelections() {
+  tableRef.value?.clearSelection()
+}
+
+function deleteTasks(ids: (string | number)[]) {
+  smsTaskApi.delete({ ids: ids }).then((response: any) => {
+    const res = response.data
+    if (res.isSuccess) {
+      ElMessage({
+        message: t('tips.deleteSuccess'),
+        type: 'success'
+      })
+    }
+    search()
+  })
+}
+
+function singleDelete(row: SmsTaskRow) {
+  tableRef.value?.toggleRowSelection(row, true)
+  batchDelete()
+}
+
+function batchDelete() {
+  if (!selection.value.length) {
+    ElMessage({
+      message: t('tips.noDataSelected'),
+      type: 'warning'
+    })
+    return
+  }
+  ElMessageBox.confirm(t('tips.confirmDelete'), t('common.tips'), {
+    confirmButtonText: t('common.confirm'),
+    cancelButtonText: t('common.cancel'),
+    type: 'warning'
+  })
+    .then(() => {
+      const ids: (string | number)[] = []
+      selection.value.forEach(u => {
+        ids.push(u.id)
+      })
+      deleteTasks(ids)
+    })
+    .catch(() => {
+      clearSelections()
+    })
+}
+
+function copy(row: SmsTaskRow) {
+  router.push({
+    path: '/sms/manage/edit',
+    query: {
+      id: row.id,
+      type: 'copy'
+    }
+  })
+}
+
+function view(row: SmsTaskRow) {
+  router.push({
+    path: '/sms/manage/edit',
+    query: {
+      id: row.id,
+      type: 'view'
+    }
+  })
+}
+
+function edit(row: SmsTaskRow) {
+  router.push({
+    path: '/sms/manage/edit',
+    query: {
+      id: row.id,
+      type: 'edit'
+    }
+  })
+}
+
+function fetch(params: Record<string, any> = {}) {
+  loading.value = true
+  params.size = pagination.size
+  params.current = pagination.current
+  if (queryParams.timeRange) {
+    params.startCreateTime = queryParams.timeRange[0]
+    params.endCreateTime = queryParams.timeRange[1]
+  }
+  smsTaskApi.page(params).then((response: any) => {
+    const res = response.data
+    loading.value = false
+    if (res.isError) {
+      return
+    }
+    Object.assign(tableData, res.data)
+  })
+}
+
+function sortChange(val: { prop: string; order: string | null }) {
+  sort.field = val.prop
+  sort.order = val.order
+  search()
+}
+
+function filterChange(filters: Record<string, any[]>) {
+  for (const key in filters) {
+    queryParams[key] = filters[key][0]
+  }
+  search()
 }
 </script>
 <style lang="scss" scoped>

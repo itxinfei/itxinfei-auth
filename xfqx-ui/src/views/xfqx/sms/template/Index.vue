@@ -47,26 +47,26 @@
           {{ $t('table.more') }}
           <i class="el-icon-arrow-down el-icon--right" />
         </el-button>
-        <el-dropdown-menu slot="dropdown">
+        <el-dropdown-menu #dropdown>
           <el-dropdown-item
             v-has-permission="['sms:template:add']"
-            @click.native="add"
+            @click="add"
           >{{ $t('table.add') }}</el-dropdown-item>
           <el-dropdown-item
             v-has-permission="['sms:template:delete']"
-            @click.native="batchDelete"
-          >{{ $t('table.delete') }}</el-dropdown-item>
+            @click="batchDelete"
+          >{{ $t("table.delete") }}</el-dropdown-item>
           <el-dropdown-item
             v-has-permission="['sms:template:export']"
-            @click.native="exportExcel"
-          >{{ $t('table.export') }}</el-dropdown-item>
+            @click="exportExcel"
+          >{{ $t("table.export") }}</el-dropdown-item>
         </el-dropdown-menu>
       </el-dropdown>
     </div>
 
     <el-table
       :key="tableKey"
-      ref="table"
+      ref="tableRef"
       v-loading="loading"
       :data="tableData.records"
       border
@@ -87,7 +87,7 @@
         prop="providerType"
         width="100px"
       >
-        <template slot-scope="scope">
+        <template #default="scope">
           <span>{{ scope.row.providerType.desc }}</span>
         </template>
       </el-table-column>
@@ -97,7 +97,7 @@
         align="center"
         prop="appId"
       >
-        <template slot-scope="scope">
+        <template #default="scope">
           <span>{{ scope.row.appId }}</span>
         </template>
       </el-table-column>
@@ -107,7 +107,7 @@
         align="center"
         prop="appSecret"
       >
-        <template slot-scope="scope">
+        <template #default="scope">
           <span>{{ scope.row.appSecret }}</span>
         </template>
       </el-table-column>
@@ -118,7 +118,7 @@
         prop="name"
         width="150px"
       >
-        <template slot-scope="scope">
+        <template #default="scope">
           <span>{{ scope.row.name }}</span>
         </template>
       </el-table-column>
@@ -128,17 +128,17 @@
         align="center"
         prop="customCode"
       >
-        <template slot-scope="scope">
+        <template #default="scope">
           <span>{{ scope.row.customCode }}</span>
         </template>
       </el-table-column>
       <el-table-column :label="$t('table.smsTemplate.templateCode')" align="center" width="150px">
-        <template slot-scope="scope">
+        <template #default="scope">
           <span>{{ scope.row.templateCode }}</span>
         </template>
       </el-table-column>
       <el-table-column :label="$t('table.smsTemplate.signName')" align="center" width="150px">
-        <template slot-scope="scope">
+        <template #default="scope">
           <span>{{ scope.row.signName }}</span>
         </template>
       </el-table-column>
@@ -147,7 +147,7 @@
         align="center"
         width="150px"
       >
-        <template slot-scope="scope">
+        <template #default="scope">
           <span>{{ scope.row.templateDescribe }}</span>
         </template>
       </el-table-column>
@@ -158,7 +158,7 @@
         sortable="custom"
         width="170px"
       >
-        <template slot-scope="scope">
+        <template #default="scope">
           <span>{{ scope.row.createTime }}</span>
         </template>
       </el-table-column>
@@ -168,7 +168,7 @@
         class-name="small-padding fixed-width"
         width="100px"
       >
-        <template slot-scope="{row}">
+        <template #default="{row}">
           <i
             v-hasPermission="['sms:template:update']"
             class="el-icon-edit table-operation"
@@ -184,19 +184,19 @@
           <el-link
             v-has-no-permission="['sms:template:update','sms:template:delete']"
             class="no-perm"
-          >{{ $t('tips.noPermission') }}</el-link>
+          >{{ $t("tips.noPermission") }}</el-link>
         </template>
       </el-table-column>
     </el-table>
     <pagination
       v-show="tableData.total>0"
-      :limit.sync="pagination.size"
-      :page.sync="pagination.current"
+      v-model:limit="pagination.size"
+      v-model:page="pagination.current"
       :total="Number(tableData.total)"
       @pagination="fetch"
     />
     <sms-template-edit
-      ref="edit"
+      ref="editRef"
       :dialog-visible="dialog.isVisible"
       :type="dialog.type"
       @close="editClose"
@@ -205,165 +205,176 @@
   </div>
 </template>
 
-<script>
-import Pagination from '@/components/Pagination'
-import SmsTemplateEdit from './Edit'
+<script setup lang="ts">
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfqx
+ * 描述：短信模板管理列表页（迁移自 Vue 2 Options API 到组合式 API）
+ */
+import { computed, reactive, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import Pagination from '@/components/Pagination/index.vue'
+import SmsTemplateEdit from './Edit.vue'
 import smsTemplateApi from '@/api/SmsTemplate.js'
 import { converEnum } from '@/utils/utils'
+import { useCommonStore } from '@/store/modules/common'
 
-export default {
-  name: 'SmsTemplateManage',
-  components: { Pagination, SmsTemplateEdit },
-  filters: {
-    statusFilter(status) {
-      const map = {
-        false: 'danger',
-        true: 'success'
-      }
-      return map[status] || 'success'
+interface SmsTemplateRow {
+  id: string | number
+  providerType: { code: string; desc: string }
+  appId: string
+  appSecret: string
+  name: string
+  customCode: string
+  templateCode: string
+  signName: string
+  templateDescribe: string
+  createTime: string
+}
+
+const { t } = useI18n()
+const commonStore = useCommonStore()
+
+const editRef = ref<InstanceType<typeof SmsTemplateEdit>>()
+const tableRef = ref<any>(null)
+const tableKey = ref(0)
+const dialog = reactive({ isVisible: false, type: 'add' })
+const queryParams = reactive<Record<string, any>>({})
+const sort = reactive<Record<string, any>>({})
+const selection = ref<SmsTemplateRow[]>([])
+const loading = ref(false)
+const tableData = reactive<{ total: number; records: SmsTemplateRow[] }>({ total: 0, records: [] })
+const pagination = reactive({ size: 10, current: 1 })
+
+const providerTypeFilters = computed(() => converEnum(commonStore.enums.ProviderType))
+
+// created/mounted 等价
+fetch()
+
+function editClose() {
+  dialog.isVisible = false
+}
+
+function editSuccess() {
+  search()
+}
+
+function onSelectChange(selectionRows: SmsTemplateRow[]) {
+  selection.value = selectionRows
+}
+
+function search() {
+  fetch({
+    ...queryParams,
+    ...sort
+  })
+}
+
+function reset() {
+  Object.keys(queryParams).forEach(key => delete queryParams[key])
+  Object.keys(sort).forEach(key => delete sort[key])
+  tableRef.value?.clearSort()
+  tableRef.value?.clearFilter()
+  search()
+}
+
+function exportExcel() {
+  ElMessage({
+    message: '待完善',
+    type: 'warning'
+  })
+}
+
+function clearSelections() {
+  tableRef.value?.clearSelection()
+}
+
+function deleteTemplates(ids: (string | number)[]) {
+  smsTemplateApi.delete({ ids: ids }).then((response: any) => {
+    const res = response.data
+    if (res.isSuccess) {
+      ElMessage({
+        message: t('tips.deleteSuccess'),
+        type: 'success'
+      })
     }
-  },
-  data() {
-    return {
-      dialog: {
-        isVisible: false,
-        type: 'add'
-      },
-      tableKey: 0,
-      // total: 0,
-      queryParams: {},
-      sort: {},
-      selection: [],
-      // 以下已修改
-      loading: false,
-      tableData: {
-        total: 0
-      },
-      pagination: {
-        size: 10,
-        current: 1
-      }
-    }
-  },
-  computed: {
-    providerTypeFilters() {
-      return converEnum(this.$store.state.common.enums.ProviderType)
-    }
-  },
-  mounted() {
-    this.fetch()
-  },
-  methods: {
-    editClose() {
-      this.dialog.isVisible = false
-    },
-    editSuccess() {
-      this.search()
-    },
-    onSelectChange(selection) {
-      this.selection = selection
-    },
-    search() {
-      this.fetch({
-        ...this.queryParams,
-        ...this.sort
-      })
-    },
-    reset() {
-      this.queryParams = {}
-      this.sort = {}
-      this.$refs.table.clearSort()
-      this.$refs.table.clearFilter()
-      this.search()
-    },
-    exportExcel() {
-      this.$message({
-        message: '待完善',
-        type: 'warning'
-      })
-    },
-    singleDelete(row) {
-      this.$refs.table.toggleRowSelection(row, true)
-      this.batchDelete()
-    },
-    batchDelete() {
-      if (!this.selection.length) {
-        this.$message({
-          message: this.$t('tips.noDataSelected'),
-          type: 'warning'
-        })
-        return
-      }
-      this.$confirm(this.$t('tips.confirmDelete'), this.$t('common.tips'), {
-        confirmButtonText: this.$t('common.confirm'),
-        cancelButtonText: this.$t('common.cancel'),
-        type: 'warning'
-      })
-        .then(() => {
-          const ids = []
-          this.selection.forEach(u => {
-            ids.push(u.id)
-          })
-          this.delete(ids)
-        })
-        .catch(() => {
-          this.clearSelections()
-        })
-    },
-    clearSelections() {
-      this.$refs.table.clearSelection()
-    },
-    delete(ids) {
-      smsTemplateApi.delete({ ids: ids }).then(response => {
-        const res = response.data
-        if (res.isSuccess) {
-          this.$message({
-            message: this.$t('tips.deleteSuccess'),
-            type: 'success'
-          })
-        }
-        this.search()
-      })
-    },
-    add() {
-      this.dialog.type = 'add'
-      this.dialog.isVisible = true
-      this.$refs.edit.setSmsTemplate(false)
-    },
-    edit(row) {
-      this.$refs.edit.setSmsTemplate(row)
-      this.dialog.type = 'edit'
-      this.dialog.isVisible = true
-    },
-    fetch(params = {}) {
-      this.loading = true
-      params.size = this.pagination.size
-      params.current = this.pagination.current
-      if (this.queryParams.timeRange) {
-        params.startCreateTime = this.queryParams.timeRange[0]
-        params.endCreateTime = this.queryParams.timeRange[1]
-      }
-      smsTemplateApi.page(params).then(response => {
-        const res = response.data
-        this.loading = false
-        if (res.isError) {
-          return
-        }
-        this.tableData = res.data
-      })
-    },
-    sortChange(val) {
-      this.sort.field = val.prop
-      this.sort.order = val.order
-      this.search()
-    },
-    filterChange(filters) {
-      for (const key in filters) {
-        this.queryParams[key] = filters[key][0]
-      }
-      this.search()
-    }
+    search()
+  })
+}
+
+function singleDelete(row: SmsTemplateRow) {
+  tableRef.value?.toggleRowSelection(row, true)
+  batchDelete()
+}
+
+function batchDelete() {
+  if (!selection.value.length) {
+    ElMessage({
+      message: t('tips.noDataSelected'),
+      type: 'warning'
+    })
+    return
   }
+  ElMessageBox.confirm(t('tips.confirmDelete'), t('common.tips'), {
+    confirmButtonText: t('common.confirm'),
+    cancelButtonText: t('common.cancel'),
+    type: 'warning'
+  })
+    .then(() => {
+      const ids: (string | number)[] = []
+      selection.value.forEach(u => {
+        ids.push(u.id)
+      })
+      deleteTemplates(ids)
+    })
+    .catch(() => {
+      clearSelections()
+    })
+}
+
+function add() {
+  dialog.type = 'add'
+  dialog.isVisible = true
+  editRef.value?.setSmsTemplate(false)
+}
+
+function edit(row: SmsTemplateRow) {
+  editRef.value?.setSmsTemplate(row)
+  dialog.type = 'edit'
+  dialog.isVisible = true
+}
+
+function fetch(params: Record<string, any> = {}) {
+  loading.value = true
+  params.size = pagination.size
+  params.current = pagination.current
+  if (queryParams.timeRange) {
+    params.startCreateTime = queryParams.timeRange[0]
+    params.endCreateTime = queryParams.timeRange[1]
+  }
+  smsTemplateApi.page(params).then((response: any) => {
+    const res = response.data
+    loading.value = false
+    if (res.isError) {
+      return
+    }
+    Object.assign(tableData, res.data)
+  })
+}
+
+function sortChange(val: { prop: string; order: string | null }) {
+  sort.field = val.prop
+  sort.order = val.order
+  search()
+}
+
+function filterChange(filters: Record<string, any[]>) {
+  for (const key in filters) {
+    queryParams[key] = filters[key][0]
+  }
+  search()
 }
 </script>
 <style lang="scss" scoped>

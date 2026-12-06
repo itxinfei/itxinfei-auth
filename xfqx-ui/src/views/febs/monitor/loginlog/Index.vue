@@ -10,7 +10,7 @@
         v-model="queryParams.timeRange"
         :range-separator="null"
         :start-placeholder="$t('table.loginLog.loginTime')"
-        value-format="yyyy-MM-dd"
+        value-format="YYYY-MM-DD"
         class="filter-item search-item date-range-item"
         type="daterange"
       />
@@ -23,22 +23,22 @@
       >
         <el-button>
           {{ $t('table.more') }}
-          <i class="el-icon-arrow-down el-icon--right" />
+          <el-icon><ArrowDown /></el-icon>
         </el-button>
-        <el-dropdown-menu slot="dropdown">
+        <el-dropdown-menu #dropdown>
           <el-dropdown-item
             v-has-permission="['loginlog:delete']"
-            @click.native="batchDelete"
+            @click="batchDelete"
           >{{ $t('table.delete') }}</el-dropdown-item>
           <el-dropdown-item
             v-has-permission="['loginlog:export']"
-            @click.native="exportExcel"
+            @click="exportExcel"
           >{{ $t('table.export') }}</el-dropdown-item>
         </el-dropdown-menu>
       </el-dropdown>
     </div>
     <el-table
-      ref="table"
+      ref="tableRef"
       :key="tableKey"
       v-loading="loading"
       :data="list"
@@ -56,7 +56,7 @@
         align="center"
         min-width="100px"
       >
-        <template slot-scope="scope">
+        <template #default="scope">
           <span>{{ scope.row.username }}</span>
         </template>
       </el-table-column>
@@ -67,7 +67,7 @@
         align="center"
         min-width="100px"
       >
-        <template slot-scope="scope">
+        <template #default="scope">
           <span>{{ scope.row.system }}</span>
         </template>
       </el-table-column>
@@ -78,7 +78,7 @@
         align="center"
         min-width="100px"
       >
-        <template slot-scope="scope">
+        <template #default="scope">
           <span>{{ scope.row.browser }}</span>
         </template>
       </el-table-column>
@@ -89,7 +89,7 @@
         align="center"
         min-width="120px"
       >
-        <template slot-scope="scope">
+        <template #default="scope">
           <span>{{ scope.row.ip }}</span>
         </template>
       </el-table-column>
@@ -100,7 +100,7 @@
         align="center"
         min-width="120px"
       >
-        <template slot-scope="scope">
+        <template #default="scope">
           <span>{{ scope.row.location }}</span>
         </template>
       </el-table-column>
@@ -112,7 +112,7 @@
         min-width="150px"
         sortable="custom"
       >
-        <template slot-scope="scope">
+        <template #default="scope">
           <span>{{ scope.row.loginTime }}</span>
         </template>
       </el-table-column>
@@ -122,13 +122,13 @@
         min-width="90px"
         class-name="small-padding fixed-width"
       >
-        <template slot-scope="{row}">
-          <i
+        <template #default="{row}">
+          <el-icon
             v-has-permission="['loginlog:delete']"
-            class="el-icon-delete table-operation"
+            class="table-operation"
             style="color: #f50;"
             @click="singleDelete(row)"
-          />
+          ><Delete /></el-icon>
           <el-link
             v-has-no-permission="['loginlog:delete']"
             class="no-perm"
@@ -139,126 +139,142 @@
     <pagination
       v-show="total>0"
       :total="total"
-      :page.sync="pagination.num"
-      :limit.sync="pagination.size"
+      v-model:page="pagination.num"
+      v-model:limit="pagination.size"
       @pagination="fetch"
     />
   </div>
 </template>
-<script>
-import Pagination from '@/components/Pagination'
+<script setup lang="ts">
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfqx
+ * 描述：登录日志列表页（迁移自 Vue 2 LoginLog；$get/$delete/$download 迁 request，$refs.table 迁 tableRef）
+ */
+import { reactive, ref, onMounted } from 'vue'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { ArrowDown, Delete } from '@element-plus/icons-vue'
+import { useI18n } from 'vue-i18n'
+import request from '@/utils/request'
+import Pagination from '@/components/Pagination/index.vue'
 
-export default {
-  name: 'LoginLog',
-  components: { Pagination },
-  data() {
-    return {
-      tableKey: 0,
-      loading: false,
-      list: null,
-      total: 0,
-      queryParams: {},
-      sort: {},
-      selection: [],
-      pagination: {
-        size: 10,
-        num: 1
-      }
-    }
-  },
-  mounted() {
-    this.fetch()
-  },
-  methods: {
-    onSelectChange(selection) {
-      this.selection = selection
+const { t } = useI18n()
+
+const tableKey = ref(0)
+const loading = ref(false)
+const list = ref<any[]>([])
+const total = ref(0)
+const queryParams = ref<Record<string, any>>({})
+const sort = ref<Record<string, any>>({})
+const selection = ref<any[]>([])
+const pagination = reactive({
+  size: 10,
+  num: 1
+})
+
+const tableRef = ref<any>(null)
+
+onMounted(() => {
+  fetch()
+})
+
+function onSelectChange(sel: any[]) {
+  selection.value = sel
+}
+
+function exportExcel() {
+  request.download(
+    'system/loginLog/excel',
+    {
+      pageSize: pagination.size,
+      pageNum: pagination.num,
+      ...queryParams.value
     },
-    exportExcel() {
-      this.$download(
-        'system/loginLog/excel',
-        {
-          pageSize: this.pagination.size,
-          pageNum: this.pagination.num,
-          ...this.queryParams
-        },
-        `loginLog_${new Date().getTime()}.xlsx`
-      )
-    },
-    fetch(params = {}) {
-      params.pageSize = this.pagination.size
-      params.pageNum = this.pagination.num
-      if (this.queryParams.timeRange) {
-        params.loginTimeFrom = this.queryParams.timeRange[0]
-        params.loginTimeTo = this.queryParams.timeRange[1]
-      }
-      this.loading = true
-      this.$get('system/loginLog', {
-        ...params
-      }).then(r => {
-        const data = r.data.data
-        this.total = data.total
-        this.list = data.rows
-        this.loading = false
-      })
-    },
-    singleDelete(row) {
-      this.$refs.table.toggleRowSelection(row, true)
-      this.batchDelete()
-    },
-    batchDelete() {
-      if (!this.selection.length) {
-        this.$message({
-          message: this.$t('tips.noDataSelected'),
-          type: 'warning'
-        })
-        return
-      }
-      this.$confirm(this.$t('tips.confirmDelete'), this.$t('common.tips'), {
-        confirmButtonText: this.$t('common.confirm'),
-        cancelButtonText: this.$t('common.cancel'),
-        type: 'warning'
-      })
-        .then(() => {
-          const logIds = []
-          this.selection.forEach(l => {
-            logIds.push(l.id)
-          })
-          this.delete(logIds)
-        })
-        .catch(() => {
-          this.clearSelections()
-        })
-    },
-    clearSelections() {
-      this.$refs.table.clearSelection()
-    },
-    delete(logIds) {
-      this.$delete(`system/loginLog/${logIds}`).then(() => {
-        this.$message({
-          message: this.$t('tips.deleteSuccess'),
-          type: 'success'
-        })
-        this.search()
-      })
-    },
-    search() {
-      this.fetch({
-        ...this.queryParams,
-        ...this.sort
-      })
-    },
-    reset() {
-      this.queryParams = {}
-      this.sort = {}
-      this.$refs.table.clearSort()
-      this.$refs.table.clearFilter()
-      this.search()
-    },
-    sortChange(val) {
-      this.sort.field = val.prop
-      this.sort.order = val.order
-      this.search()
-    }
+    `loginLog_${new Date().getTime()}.xlsx`
+  )
+}
+
+function fetch(params: Record<string, any> = {}) {
+  params.pageSize = pagination.size
+  params.pageNum = pagination.num
+  if (queryParams.value.timeRange) {
+    params.loginTimeFrom = queryParams.value.timeRange[0]
+    params.loginTimeTo = queryParams.value.timeRange[1]
   }
+  loading.value = true
+  request.get('system/loginLog', {
+    ...params
+  }).then((r) => {
+    const data = r.data.data
+    total.value = data.total
+    list.value = data.rows
+    loading.value = false
+  })
+}
+
+function singleDelete(row: any) {
+  tableRef.value.toggleRowSelection(row, true)
+  batchDelete()
+}
+
+function batchDelete() {
+  if (!selection.value.length) {
+    ElMessage({
+      message: t('tips.noDataSelected'),
+      type: 'warning'
+    })
+    return
+  }
+  ElMessageBox.confirm(t('tips.confirmDelete'), t('common.tips'), {
+    confirmButtonText: t('common.confirm'),
+    cancelButtonText: t('common.cancel'),
+    type: 'warning'
+  })
+    .then(() => {
+      const logIds: any[] = []
+      selection.value.forEach((l) => {
+        logIds.push(l.id)
+      })
+      deleteLogs(logIds)
+    })
+    .catch(() => {
+      clearSelections()
+    })
+}
+
+function clearSelections() {
+  tableRef.value.clearSelection()
+}
+
+function deleteLogs(logIds: any[]) {
+  request.delete(`system/loginLog/${logIds}`).then(() => {
+    ElMessage({
+      message: t('tips.deleteSuccess'),
+      type: 'success'
+    })
+    search()
+  })
+}
+
+function search() {
+  fetch({
+    ...queryParams.value,
+    ...sort.value
+  })
+}
+
+function reset() {
+  queryParams.value = {}
+  sort.value = {}
+  tableRef.value.clearSort()
+  tableRef.value.clearFilter()
+  search()
+}
+
+function sortChange(val: any) {
+  sort.value.field = val.prop
+  sort.value.order = val.order
+  search()
 }
 </script>

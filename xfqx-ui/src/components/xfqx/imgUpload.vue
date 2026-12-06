@@ -1,7 +1,7 @@
 <template>
   <div>
     <el-upload
-      :ref="uploadRef"
+      :ref="(el) => { uploadEl = el }"
       :accept="accept"
       :action="action"
       :auto-upload="autoUpload"
@@ -21,320 +21,292 @@
       list-type="picture-card"
     >
       <img v-if="imageUrl" :src="imageUrl" class="avatar" />
-      <i v-else class="el-icon-plus" />
+      <el-icon v-else><Plus /></el-icon>
     </el-upload>
-    <el-dialog :visible.sync="dialogVisible">
-      <img :src="dialogImageUrl" alt width="100%" />
+    <el-dialog v-model="dialogVisible">
+      <img :src="dialogImageUrl" alt="" width="100%" />
     </el-dialog>
   </div>
 </template>
 
-<script>
+<script setup lang="ts">
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfqx
+ * 描述：图片上传组件（迁移自 Vue 2 imgUpload；字符串 ref 改模板 ref；旧 vuex hasLoading 键已无对应 store，删赋值）
+ */
+import { ref, computed, reactive } from 'vue'
+import { ElMessage } from 'element-plus'
+import { Plus } from '@element-plus/icons-vue'
 import db from '@/utils/localstorage'
-import commonApi from '@/api/Common.js'
-export default {
-  props: {
-    uploadRef: {
-      type: String,
-      default: 'file1'
-    },
-    // 是否多选
-    multiple: {
-      type: Boolean,
-      default: false
-    },
-    // 是否自动上传
-    autoUpload: {
-      type: Boolean,
-      default: false
-    },
-    // 是否显示上传列表
-    showFileList: {
-      type: Boolean,
-      default: true
-    },
-    // 最大允许上传个数
-    limit: {
-      type: Number,
-      default: null
-    },
-    // 允许上传的文件类型
-    accept: {
-      type: String,
-      default: 'image/jpeg, image/gif, image/png, image/bmp'
-    },
-    // 允许上传的文件大小 单位：字节
-    acceptSize: {
-      type: Number,
-      default: null
-    },
-    // 默认额外上传数据
-    fileOtherData: {
-      type: Object,
-      default: function() {
-        return {
-          bizId: '',
-          bizType: '',
-          isSingle: false
-        }
-      }
-    }
-  },
-  data() {
-    return {
-      imageUrl: '',
-      dialogImageUrl: '',
-      dialogVisible: false,
-      disabled: true,
-      // 默认附件列表
-      imgFileList: [],
-      // 删除附件列表
-      removeFileAry: [],
-      // 新增附件列表
-      addFileAry: [],
-      // 是否上传失败
-      isUploadError: false,
-      fileLength: 0,
-      action: `${process.env.VUE_APP_BASE_API}/file/attachment/upload`
-    }
-  },
-  computed: {
-    showUploadBtn() {
-      return (
-        this.showFileList &&
-        this.addFileAry.length + this.imgFileList.length === this.limit
-      )
-    },
-    headers() {
-      return {
-        token: db.get('TOKEN', ''),
-        tenant: db.get('TENANT', '')
-      }
-    }
-  },
-  methods: {
-    // 附件初始化
-    init({ bizId, bizType, imageUrl, isSingle, isDetail }) {
-      const vm = this
-      vm.fileOtherData.bizId = bizId
-      vm.fileOtherData.bizType = bizType
-      vm.fileOtherData.isSingle = isSingle || false
-      // vm.imgFileList = []
-      vm.imgFileList.length = 0
-      vm.removeFileAry = []
-      vm.addFileAry = []
-      vm.imageUrl = imageUrl
-      vm.isUploadError = false
-      if (isDetail) {
-        vm.getAttachment()
-      }
-    },
-    // 附件上传前触发
-    beforeUpload() {
-      const vm = this
-      vm.$store.state.hasLoading = true
-    },
-    // 文件状态改变时的钩子，添加文件、上传成功和上传失败时都会被调用
-    handleChange(file, fileList) {
-      const vm = this
-      if (file.response) {
-        if (file.response.isSuccess) {
-          const remoteFile = file.response.data
-          vm.fileOtherData.bizId = remoteFile.bizId
-          vm.imageUrl = remoteFile.url
-          vm.$emit('setId', remoteFile.bizId, remoteFile.url)
-        } else {
-          vm.$message.error(file.response.msg)
-          vm.isUploadError = false
-        }
-      } else {
-        if (vm.acceptSize) {
-          const isLtAcceptSize = file.size > vm.acceptSize
-          if (isLtAcceptSize) {
-            setTimeout(() => {
-              vm.$message.error(
-                '只能上传' +
-                  vm.renderSize(vm.acceptSize) +
-                  '的文件!已为您过滤文件：' +
-                  file.name
-              )
-            }, 10)
+import commonApi from '@/api/Common'
 
-            fileList.forEach((item, index) => {
-              if (item.uid === file.uid) {
-                fileList.splice(index, 1)
-              }
-            })
-          } else {
-            if (!vm.isUploadError) {
-              vm.addFileAry.push(file.name)
-            }
-            vm.isUploadError = false
-          }
-        }
-      }
-      vm.$store.state.hasLoading = false
-    },
-    renderSize(value) {
-      if (null == value || value == '') {
-        return '0 B'
-      }
-      const unitArr = new Array(
-        'B',
-        'KB',
-        'MB',
-        'GB',
-        'TB',
-        'PB',
-        'EB',
-        'ZB',
-        'YB'
-      )
-      let index = 0
-      let srcsize = parseFloat(value)
-      index = Math.floor(Math.log(srcsize) / Math.log(1024))
-      let size = srcsize / Math.pow(1024, index)
-      size = size.toFixed(2)
-      if (unitArr[index]) {
-        return size + unitArr[index]
-      }
-      return '文件太大'
-    },
-    // 附件上传失败
-    handleError() {
-      const vm = this
-      vm.$message.error('附件上传失败，请重试')
-      vm.isUploadError = true
-      vm.$store.state.hasLoading = false
-      if (!vm.showFileList) {
-        vm.imageUrl = ''
-      }
-    },
-    // 查询附件
-    async getAttachment() {
-      const vm = this
-      const res = await commonApi.getAttachment({
-        bizIds: vm.fileOtherData.bizId,
-        bizTypes: vm.fileOtherData.bizType
-      })
-      if (res.status === 200) {
-        if (res.data.code === 0) {
-          if (res.data.data.length > 0) {
-            let data = res.data.data[0].list
-            data.map(item => {
-              item.name = item.submittedFileName
-              if (!vm.showFileList) {
-                vm.imageUrl = item.url
-              }
-            })
-            vm.imgFileList = data
-            vm.$emit('fileLengthVaild', vm.imgFileList.length)
-          }
-        }
-      }
-    },
-    // 删除附件回调
-    handleRemove(file) {
-      const vm = this
-      if (file.bizId) {
-        vm.removeFileAry.push(file.id)
-        vm.imgFileList.map((item, index) => {
-          if (item.bizId === file.bizId) {
-            vm.imgFileList.splice(index, 1)
-            return false
+const props = withDefaults(
+  defineProps<{
+    multiple?: boolean
+    autoUpload?: boolean
+    showFileList?: boolean
+    limit?: number | null
+    accept?: string
+    acceptSize?: number | null
+    fileOtherData?: Record<string, any>
+  }>(),
+  {
+    multiple: false,
+    autoUpload: false,
+    showFileList: true,
+    limit: null,
+    accept: 'image/jpeg, image/gif, image/png, image/bmp',
+    acceptSize: null,
+    fileOtherData: () => ({ bizId: '', bizType: '', isSingle: false })
+  }
+)
+
+const emit = defineEmits<{
+  setId: [bizId: string, url: string, remoteFile?: any]
+  fileLengthVaild: [length: number]
+}>()
+
+const uploadEl = ref<any>(null)
+
+const imageUrl = ref('')
+const dialogImageUrl = ref('')
+const dialogVisible = ref(false)
+// 默认附件列表
+const imgFileList = ref<any[]>([])
+// 附件上传业务态（props 默认值拷贝，避免直接改 props）
+const fileOtherData = reactive<Record<string, any>>(props.fileOtherData)
+// 删除附件列表
+const removeFileAry = ref<string[]>([])
+// 新增附件列表
+const addFileAry = ref<string[]>([])
+// 是否上传失败
+const isUploadError = ref(false)
+const fileLength = ref(0)
+const action = `${import.meta.env.VITE_APP_BASE_API}/file/attachment/upload`
+
+const showUploadBtn = computed(
+  () =>
+    props.showFileList &&
+    addFileAry.value.length + imgFileList.value.length === props.limit
+)
+const headers = computed(() => ({
+  token: db.get('TOKEN', ''),
+  tenant: db.get('TENANT', '')
+}))
+
+// 附件初始化
+function init({ bizId, bizType, imageUrl: url, isSingle, isDetail }: any) {
+  fileOtherData.bizId = bizId
+  fileOtherData.bizType = bizType
+  fileOtherData.isSingle = isSingle || false
+  // imgFileList = []
+  imgFileList.value.length = 0
+  removeFileAry.value = []
+  addFileAry.value = []
+  imageUrl.value = url
+  isUploadError.value = false
+  if (isDetail) {
+    getAttachment()
+  }
+}
+
+// 附件上传前触发
+function beforeUpload() {
+  // 旧代码 this.$store.state.hasLoading = true，迁移后无对应 store 键，删除
+}
+
+// 文件状态改变时的钩子，添加文件、上传成功和上传失败时都会被调用
+function handleChange(file: any, fileList: any[]) {
+  if (file.response) {
+    if (file.response.isSuccess) {
+      const remoteFile = file.response.data
+      fileOtherData.bizId = remoteFile.bizId
+      imageUrl.value = remoteFile.url
+      emit('setId', remoteFile.bizId, remoteFile.url, remoteFile)
+    } else {
+      ElMessage.error(file.response.msg)
+      isUploadError.value = false
+    }
+  } else {
+    if (props.acceptSize) {
+      const isLtAcceptSize = file.size > props.acceptSize
+      if (isLtAcceptSize) {
+        setTimeout(() => {
+          ElMessage.error(
+            '只能上传' +
+              renderSize(props.acceptSize as number) +
+              '的文件!已为您过滤文件：' +
+              file.name
+          )
+        }, 10)
+
+        fileList.forEach((item, index) => {
+          if (item.uid === file.uid) {
+            fileList.splice(index, 1)
           }
         })
       } else {
-        vm.addFileAry.map((item, index) => {
-          if (item === file.name) {
-            vm.addFileAry.splice(index, 1)
-            return false
+        if (!isUploadError.value) {
+          addFileAry.value.push(file.name)
+        }
+        isUploadError.value = false
+      }
+    }
+  }
+  // 旧代码 this.$store.state.hasLoading = false，删除
+}
+
+function renderSize(value: number | null | string) {
+  if (null == value || value == '') {
+    return '0 B'
+  }
+  const unitArr = new Array(
+    'B',
+    'KB',
+    'MB',
+    'GB',
+    'TB',
+    'PB',
+    'EB',
+    'ZB',
+    'YB'
+  )
+  let index = 0
+  let srcsize = parseFloat(value as string)
+  index = Math.floor(Math.log(srcsize) / Math.log(1024))
+  let size = srcsize / Math.pow(1024, index)
+  const sizeStr = size.toFixed(2)
+  if (unitArr[index]) {
+    return sizeStr + unitArr[index]
+  }
+  return '文件太大'
+}
+
+// 附件上传失败
+function handleError() {
+  ElMessage.error('附件上传失败，请重试')
+  isUploadError.value = true
+  // 旧代码 this.$store.state.hasLoading = false，删除
+  if (!props.showFileList) {
+    imageUrl.value = ''
+  }
+}
+
+// 查询附件
+async function getAttachment() {
+  const res: any = await commonApi.getAttachment({
+    bizIds: fileOtherData.bizId,
+    bizTypes: fileOtherData.bizType
+  })
+  if (res.status === 200) {
+    if (res.data.code === 0) {
+      if (res.data.data.length > 0) {
+        const data = res.data.data[0].list
+        data.map((item: any) => {
+          item.name = item.submittedFileName
+          if (!props.showFileList) {
+            imageUrl.value = item.url
           }
         })
-      }
-    },
-    // 文件超出个数限制时的钩子
-    handleExceed() {
-      const vm = this
-      vm.$message('当前最多允许上传' + vm.limit + '张图片')
-    },
-    // 返回附件新增及删除数组长度
-    handleBack() {
-      const vm = this
-      return {
-        addLength: vm.addFileAry.length,
-        removeLength: vm.removeFileAry.length
-      }
-    },
-    // 服务器删除附件
-    async deleteAttachment() {
-      const vm = this
-      const res = await commonApi.deleteAttachment({
-        ids: vm.removeFileAry
-      })
-      if (res.status === 200) {
-        if (res.data.code !== 0) {
-          vm.$message(res.data.msg)
-        }
-      }
-    },
-    // 附件上传服务器触发方法
-    submitFile(bizId, bizType, isSingle) {
-      const vm = this
-      vm.fileOtherData.bizId = bizId
-      vm.fileOtherData.bizType = bizType
-      vm.fileOtherData.isSingle = isSingle
-      if (!vm.showFileList) {
-        const length = vm.$refs[vm.uploadRef].uploadFiles.length - 1
-        vm.$refs[vm.uploadRef].uploadFiles = [
-          vm.$refs[vm.uploadRef].uploadFiles[length]
-        ]
-        vm.imgFileList.map(item => {
-          vm.removeFileAry.push(item.id)
-        })
-        if (vm.imgFileList.length > 0) {
-          vm.deleteAttachment()
-        }
-      }
-      vm.$refs[vm.uploadRef].submit()
-      vm.$store.state.hasLoading = false
-      vm.addFileAry = []
-    },
-    // 服务器删除附件
-    async deleteAttachmentByIds(ids) {
-      const vm = this
-      const res = await commonApi.deleteAttachment({
-        ids: ids
-      })
-      if (res.status === 200) {
-        if (res.data.code !== 0) {
-          vm.$message(res.data.msg)
-        } else {
-          vm.removeFileAry = []
-        }
+        imgFileList.value = data
+        emit('fileLengthVaild', imgFileList.value.length)
       }
     }
   }
 }
+
+// 删除附件回调
+function handleRemove(file: any) {
+  if (file.bizId) {
+    removeFileAry.value.push(file.id)
+    imgFileList.value.map((item, index) => {
+      if (item.bizId === file.bizId) {
+        imgFileList.value.splice(index, 1)
+        return false
+      }
+    })
+  } else {
+    addFileAry.value.map((item, index) => {
+      if (item === file.name) {
+        addFileAry.value.splice(index, 1)
+        return false
+      }
+    })
+  }
+}
+
+// 文件超出个数限制时的钩子
+function handleExceed() {
+  ElMessage('当前最多允许上传' + props.limit + '张图片')
+}
+
+// 返回附件新增及删除数组长度
+function handleBack() {
+  return {
+    addLength: addFileAry.value.length,
+    removeLength: removeFileAry.value.length
+  }
+}
+
+// 服务器删除附件
+async function deleteAttachment() {
+  const res: any = await commonApi.deleteAttachment({
+    ids: removeFileAry.value
+  })
+  if (res.status === 200) {
+    if (res.data.code !== 0) {
+      ElMessage(res.data.msg)
+    }
+  }
+}
+
+// 附件上传服务器触发方法
+function submitFile(bizId: string, bizType: string, isSingle: boolean) {
+  fileOtherData.bizId = bizId
+  fileOtherData.bizType = bizType
+  fileOtherData.isSingle = isSingle
+  if (!props.showFileList) {
+    const length = uploadEl.value.uploadFiles.length - 1
+    uploadEl.value.uploadFiles = [uploadEl.value.uploadFiles[length]]
+    imgFileList.value.map((item: any) => {
+      removeFileAry.value.push(item.id)
+    })
+    if (imgFileList.value.length > 0) {
+      deleteAttachment()
+    }
+  }
+  uploadEl.value.submit()
+  // 旧代码 this.$store.state.hasLoading = false，删除
+}
+
+defineExpose({ init, submitFile, handleBack })
+
+// 旧 props.uploadRef 字符串 ref 已废弃（模板 :ref 改为函数式）；父组件 Avatar.vue 需按 ref 调用 init
 </script>
+
 <style lang="scss" scoped>
 .avatar {
   width: 100%;
   height: 100%;
 }
-/deep/.el-form-item__content {
+:deep(.el-form-item__content) {
   line-height: 0;
 }
-/deep/.el-upload-list--picture-card .el-upload-list__item {
+:deep(.el-upload-list--picture-card .el-upload-list__item) {
   margin: 0 8px 0 0;
 }
-/deep/.el-upload--picture-card,
-/deep/.el-upload-list--picture-card .el-upload-list__item {
+:deep(.el-upload--picture-card) {
+  width: 128px;
+  height: 128px;
+}
+:deep(.el-upload-list--picture-card .el-upload-list__item) {
   width: 128px;
   height: 128px;
 }
 .limit {
-  /deep/.el-upload--picture-card {
+  :deep(.el-upload--picture-card) {
     display: none;
   }
 }

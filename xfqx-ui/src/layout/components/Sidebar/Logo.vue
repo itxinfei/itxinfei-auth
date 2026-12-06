@@ -1,5 +1,5 @@
 <template>
-  <div class="sidebar-logo-container" :class="{&quot;collapse&quot;:collapse}">
+  <div class="sidebar-logo-container" :class="{ collapse }">
     <transition name="sidebarLogoFade">
       <router-link v-if="collapse" key="collapse" class="sidebar-logo-link" to="/">
         <img v-if="logo" :src="logo" class="sidebar-logo" />
@@ -7,27 +7,37 @@
       </router-link>
       <router-link v-else key="expand" class="sidebar-logo-link" to="/">
         <img v-if="logo" class="sidebar-logo" :src="logo" />
-        <h1 class="sidebar-title">{{ $t('system.title') }}</h1>
+        <h1 class="sidebar-title">{{ systemTitle }}</h1>
       </router-link>
     </transition>
   </div>
 </template>
 
-<script>
-export default {
-  name: 'SidebarLogo',
-  props: {
-    collapse: {
-      type: Boolean,
-      required: true
-    }
-  },
-  computed: {
-    logo() {
-      return require('@/assets/brand/full-white-transparent.png')
-    }
+<script setup lang="ts">
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfqx
+ * 描述：侧栏 Logo
+ */
+import { computed } from 'vue'
+
+const props = defineProps({
+  collapse: {
+    type: Boolean,
+    required: true
   }
-}
+})
+
+// 原 image require 在 Vite 下改用 import.meta.glob 静态导入
+const logoModules = import.meta.glob('@/assets/brand/*.png')
+const logo = computed(() => {
+  const file = Object.keys(logoModules).find((f) => f.endsWith('/full-white-transparent.png'))
+  return file ? (logoModules[file] as any) : ''
+})
+
+const title = ''
+const systemTitle = '微服务权限管理平台'
 </script>
 
 <style lang="scss" scoped>
@@ -45,16 +55,15 @@ export default {
   width: 100%;
   height: 54px;
   line-height: 54px;
-  // background: #393e46;
   background-image: linear-gradient(to right, #d72228, #ed9247);
   text-align: center;
   overflow: hidden;
 
-  & .sidebar-logo-link {
+  .sidebar-logo-link {
     height: 100%;
     width: 100%;
 
-    & .sidebar-logo {
+    .sidebar-logo {
       height: 26px;
       width: auto;
       object-fit: contain;
@@ -64,7 +73,7 @@ export default {
       margin-bottom: -2px;
     }
 
-    & .sidebar-title {
+    .sidebar-title {
       display: inline-block;
       margin: 0;
       color: #fff;
@@ -72,7 +81,8 @@ export default {
       line-height: 50px;
       font-size: 19px;
       vertical-align: middle;
-      & span {
+
+      span {
         font-size: 12px;
         letter-spacing: 1px;
       }

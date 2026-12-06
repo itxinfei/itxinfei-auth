@@ -1,70 +1,57 @@
 <template>
   <div :class="classObj" class="app-wrapper">
-    <div v-if="device==='mobile'&&sidebar.opened" class="drawer-bg" @click="handleClickOutside" />
+    <div v-if="device === 'mobile' && sidebar.opened" class="drawer-bg" @click="handleClickOutside" />
     <sidebar class="sidebar-container" />
-    <div :class="{hasTagsView:needTagsView}" class="main-container">
-      <div :class="{'fixed-header':fixedHeader}">
+    <div :class="{ hasTagsView: multipage }" class="main-container">
+      <div :class="{ 'fixed-header': fixHeader }">
         <navbar />
       </div>
       <app-main />
-      <right-panel v-if="showSettings">
+      <right-panel v-if="settingBarOpened">
         <settings />
       </right-panel>
     </div>
   </div>
 </template>
 
-<script>
-import RightPanel from '@/components/RightPanel'
-import { AppMain, Navbar, Settings, Sidebar } from './components'
-import ResizeMixin from './mixin/ResizeHandler'
+<script setup lang="ts">
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfqx
+ * 描述：主布局（vuex setting 迁 Pinia useSettingStore）
+ */
+import { computed } from 'vue'
+import RightPanel from '@/components/RightPanel/index.vue'
+import { AppMain, Navbar, Settings, Sidebar } from './components/index'
+import { useSettingStore } from '@/store/modules/setting'
+import { useResizeHandler } from './mixin/ResizeHandler'
 
-export default {
-  name: 'Layout',
-  components: {
-    AppMain,
-    Navbar,
-    RightPanel,
-    Settings,
-    Sidebar
-  },
-  mixins: [ResizeMixin],
-  computed: {
-    sidebar() {
-      return this.$store.state.setting.sidebar
-    },
-    device() {
-      return this.$store.state.setting.device
-    },
-    showSettings() {
-      return this.$store.state.setting.settingBar.opened
-    },
-    needTagsView() {
-      return this.$store.state.setting.multipage
-    },
-    fixedHeader() {
-      return this.$store.state.setting.fixHeader
-    },
-    classObj() {
-      return {
-        hideSidebar: !this.sidebar.opened,
-        openSidebar: this.sidebar.opened,
-        withoutAnimation: this.sidebar.withoutAnimation,
-        mobile: this.device === 'mobile'
-      }
-    }
-  },
-  methods: {
-    handleClickOutside() {
-      this.$store.commit('setting/closeSidebar', { withoutAnimation: false })
-    }
-  }
+useResizeHandler()
+
+const settingStore = useSettingStore()
+
+const sidebar = computed(() => settingStore.sidebar)
+const device = computed(() => settingStore.device)
+const settingBarOpened = computed(() => settingStore.settingBarOpened)
+const multipage = computed(() => settingStore.multipage)
+const fixHeader = computed(() => settingStore.fixHeader)
+
+const classObj = computed(() => ({
+  hideSidebar: !sidebar.value.opened,
+  openSidebar: sidebar.value.opened,
+  withoutAnimation: sidebar.value.withoutAnimation,
+  mobile: device.value === 'mobile'
+}))
+
+function handleClickOutside() {
+  settingStore.closeSidebar(false)
 }
 </script>
 
 <style lang="scss" scoped>
-@import '~@/styles/mixin.scss';
-@import '~@/styles/variables.scss';
+@use '@/styles/_mixins.scss' as *;
+@use '@/styles/_variables.module.scss' as *;
 
 .app-wrapper {
   @include clearfix;

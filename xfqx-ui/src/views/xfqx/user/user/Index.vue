@@ -10,28 +10,33 @@
         clearable
       />
       <label style="color:#909399;font-weight:500;">组织：</label>
-      <treeselect
+      <!-- vue-treeselect 无 Vue 3 版，按迁移规则降级为扁平 el-select：v-model 仍绑 orgId，标签为层级路径 -->
+      <el-select
         v-model="queryParams.orgId"
-        :clear-value-text="$t('common.clear')"
-        :load-options="loadListOptions"
-        :multiple="false"
-        :options="orgList"
-        :searchable="true"
+        :placeholder="$t('table.station.orgId')"
         class="filter-item search-item"
-        placeholder="组织"
+        clearable
+        filterable
         style="width: 250px;"
-      />
+      >
+        <el-option
+          v-for="item in orgOptions"
+          :key="item.value"
+          :label="item.label"
+          :value="item.value"
+        />
+      </el-select>
       <label style="color:#909399;font-weight:500;">创建时间：</label>
       <el-date-picker
         v-model="queryParams.timeRange"
         :range-separator="null"
         class="filter-item search-item date-range-item"
         end-placeholder="结束日期"
-        format="yyyy-MM-dd HH:mm:ss"
+        format="YYYY-MM-DD HH:mm:ss"
         start-placeholder="开始日期"
         type="daterange"
         style="width: 250px;"
-        value-format="yyyy-MM-dd HH:mm:ss"
+        value-format="YYYY-MM-DD HH:mm:ss"
       />
       <el-button
         style="background-color: #E05635;color: #fff;border-radius: 5px;border-color: #DCDFE6;"
@@ -50,24 +55,24 @@
           style="height:40px;margin-top:6px;background-color: #fff;color: #606266;border-color: #DCDFE6"
         >
           {{ $t('table.more') }}
-          <i class="el-icon-arrow-down el-icon--right" />
+          <el-icon class="el-icon--right"><ArrowDown /></el-icon>
         </el-button>
-        <el-dropdown-menu slot="dropdown">
+        <el-dropdown-menu #dropdown>
           <el-dropdown-item
             v-has-permission="['user:add']"
-            @click.native="add"
+            @click="add"
           >{{ $t('table.add') }}</el-dropdown-item>
           <el-dropdown-item
             v-has-permission="['user:delete']"
-            @click.native="batchDelete"
+            @click="batchDelete"
           >{{ $t('table.delete') }}</el-dropdown-item>
           <el-dropdown-item
             v-has-permission="['user:reset']"
-            @click.native="resetPassword"
+            @click="resetPassword"
           >{{ $t('table.resetPassword') }}</el-dropdown-item>
           <el-dropdown-item
             v-has-permission="['user:export']"
-            @click.native="exportExcel"
+            @click="exportExcel"
           >{{ $t('table.export') }}</el-dropdown-item>
         </el-dropdown-menu>
       </el-dropdown>
@@ -75,7 +80,7 @@
     <el-card shadow="never" style="margin-top: 10px;">
       <el-table
         :key="tableKey"
-        ref="table"
+        ref="tableRef"
         v-loading="loading"
         :data="tableData.records"
         :header-cell-style="{background:'#FCFBFF',border:'0'}"
@@ -92,9 +97,9 @@
           prop="avatar"
           width="100px"
         >
-          <template slot-scope="scope">
+          <template #default="scope">
             <el-avatar :key="scope.row.avatar" :src="myAvatar(scope.row.avatar)" fit="fill">
-              <el-avatar>{{ scope.row.name | userAvatarFilter }}</el-avatar>
+              <el-avatar>{{ scope.row.name.charAt(0) }}</el-avatar>
             </el-avatar>
           </template>
         </el-table-column>
@@ -104,7 +109,7 @@
           align="center"
           prop="account"
         >
-          <template slot-scope="scope">
+          <template #default="scope">
             <span>{{ scope.row.account }}</span>
           </template>
         </el-table-column>
@@ -114,7 +119,7 @@
           align="center"
           prop="name"
         >
-          <template slot-scope="scope">
+          <template #default="scope">
             <span>{{ scope.row.name }}</span>
           </template>
         </el-table-column>
@@ -124,8 +129,8 @@
           prop="sex.desc"
           width="70px"
         >
-          <template slot-scope="{row}">
-            <el-tag :type="row.sex.code | sexFilter">{{ row.sex.desc }}</el-tag>
+          <template #default="{row}">
+            <el-tag :type="sexFilter(row.sex.code)">{{ row.sex.desc }}</el-tag>
           </template>
         </el-table-column>
         <el-table-column
@@ -133,17 +138,17 @@
           :show-overflow-tooltip="true"
           align="center"
         >
-          <template slot-scope="scope">
+          <template #default="scope">
             <span>{{ scope.row.email }}</span>
           </template>
         </el-table-column>
         <el-table-column :label="$t('table.user.orgId')" align="center" width="100px">
-          <template slot-scope="scope">
+          <template #default="scope">
             <span>{{ scope.row.orgId }}</span>
           </template>
         </el-table-column>
         <el-table-column :label="$t('table.user.stationId')" align="center" width="100px">
-          <template slot-scope="scope">
+          <template #default="scope">
             <span>{{ scope.row.stationId }}</span>
           </template>
         </el-table-column>
@@ -154,9 +159,9 @@
           class-name="status-col"
           width="70px"
         >
-          <template slot-scope="{row}">
+          <template #default="{row}">
             <el-tag
-              :type="row.status | statusFilter"
+              :type="statusFilter(row.status)"
             >{{ row.status ? $t('common.status.valid') : $t('common.status.invalid') }}</el-tag>
           </template>
         </el-table-column>
@@ -167,7 +172,7 @@
           sortable="custom"
           width="170px"
         >
-          <template slot-scope="scope">
+          <template #default="scope">
             <span>{{ scope.row.createTime }}</span>
           </template>
         </el-table-column>
@@ -177,7 +182,7 @@
           class-name="small-padding fixed-width"
           width="150px"
         >
-          <template slot-scope="{row}">
+          <template #default="{row}">
             <i v-hasPermission="['user:view']" style="color: #009EFF;" @click="view(row)">查看</i>
             <el-divider direction="vertical"></el-divider>
             <i v-hasPermission="['user:update']" style="color: #009EFF;" @click="edit(row)">修改</i>
@@ -201,279 +206,312 @@
       </el-table>
       <pagination
         v-show="tableData.total>0"
-        :limit.sync="pagination.size"
-        :page.sync="pagination.current"
+        v-model:limit="pagination.size"
+        v-model:page="pagination.current"
         :total="Number(tableData.total)"
         @pagination="fetch"
       />
       <user-edit
-        ref="edit"
+        ref="editRef"
         :dialog-visible="dialog.isVisible"
         :type="dialog.type"
         @close="editClose"
         @success="editSuccess"
       />
-      <user-view ref="view" :dialog-visible="userViewVisible" @close="viewClose" />
+      <user-view ref="viewRef" :dialog-visible="userViewVisible" @close="viewClose" />
     </el-card>
   </div>
 </template>
 
-<script>
-import Pagination from '@/components/Pagination'
-import Treeselect from '@riophae/vue-treeselect'
-import '@riophae/vue-treeselect/dist/vue-treeselect.css'
-import UserEdit from './Edit'
-import UserView from './View'
+<script setup lang="ts">
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfqx
+ * 描述：用户管理列表页（迁移自 Vue 2 UserManage；筛选/表格/重置密码/查看与编辑弹窗）
+ */
+import { reactive, ref, computed, watch, onMounted } from 'vue'
+import { useRoute } from 'vue-router'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { ArrowDown } from '@element-plus/icons-vue'
+import { useI18n } from 'vue-i18n'
+import { useUserStore } from '@/store/modules/account'
+import Pagination from '@/components/Pagination/index.vue'
+import UserEdit from './Edit.vue'
+import UserView from './View.vue'
 import userApi from '@/api/User.js'
 import orgApi from '@/api/Org.js'
 
-export default {
-  name: 'UserManage',
-  components: { Pagination, UserEdit, UserView, Treeselect },
-  filters: {
-    userAvatarFilter(name) {
-      return name.charAt(0)
-    },
-    sexFilter(status) {
-      const map = {
-        W: 'success',
-        M: 'danger',
-        N: 'info'
-      }
-      return map[status] || 'info'
-    },
-    statusFilter(status) {
-      const map = {
-        false: 'danger',
-        true: 'success'
-      }
-      return map[status] || 'success'
+const { t } = useI18n()
+const route = useRoute()
+
+// 过滤器迁为组件内函数（Vue 3 移除管道语法）
+function sexFilter(status: string) {
+  const map = {
+    W: 'success',
+    M: 'danger',
+    N: 'info'
+  }
+  return map[status] || 'info'
+}
+
+function statusFilter(status: boolean) {
+  return status ? 'success' : 'danger'
+}
+
+const orgList = ref<any[]>([])
+const dialog = reactive({
+  isVisible: false,
+  type: 'add'
+})
+const userViewVisible = ref(false)
+const tableKey = ref(0)
+const queryParams = ref<Record<string, any>>({})
+const sort = ref<Record<string, any>>({})
+const selection = ref<any[]>([])
+const loading = ref(false)
+const tableData = reactive<any>({
+  total: 0
+})
+const pagination = reactive({
+  size: 10,
+  current: 1
+})
+
+const tableRef = ref<any>(null)
+const editRef = ref<any>(null)
+const viewRef = ref<any>(null)
+
+// org 树降级为扁平选项：值为 orgId，标签为层级路径（与 vue-treeselect 的 v-model 口径一致）
+function flattenOrgs(list: any[], parent = ''): any[] {
+  const result: any[] = []
+  list.forEach((node) => {
+    const label = parent ? `${parent} / ${node.name}` : node.name
+    result.push({ value: node.id, label })
+    if (node.children && node.children.length) {
+      result.push(...flattenOrgs(node.children, label))
     }
-  },
-  data() {
-    return {
-      orgList: [],
-      dialog: {
-        isVisible: false,
-        type: 'add'
-      },
-      userViewVisible: false,
-      tableKey: 0,
-      queryParams: {},
-      sort: {},
-      selection: [],
-      // 以下已修改
-      loading: false,
-      tableData: {
-        total: 0
-      },
-      pagination: {
-        size: 10,
-        current: 1
-      }
+  })
+  return result
+}
+const orgOptions = computed(() => flattenOrgs(orgList.value))
+
+const currentUser = computed(() => useUserStore().user)
+
+watch(
+  () => route.path,
+  (path) => {
+    if (path === '/user/user') {
+      initOrg()
     }
-  },
-  computed: {
-    currentUser() {
-      return this.$store.state.account.user
+  }
+)
+
+onMounted(() => {
+  fetch()
+  initOrg()
+})
+
+function initOrg() {
+  orgApi.allTree({ status: true }).then((response: any) => {
+    const res = response.data
+    orgList.value = res.data
+  })
+}
+
+// require(动态路径) 迁 import.meta.glob，与 profile/Avatar.vue 同口径
+const avatarModules = import.meta.glob('@/assets/avatar/*')
+
+function myAvatar(avatar: string) {
+  if (!avatar) {
+    const file = Object.keys(avatarModules).find((f) => f.endsWith('/default.jpg'))
+    return file ? (avatarModules[file] as any) : ''
+  }
+  if (avatar.startsWith('http://') || avatar.startsWith('https://')) {
+    return avatar
+  }
+  const file = Object.keys(avatarModules).find((f) => f.endsWith(`/${avatar}`))
+  return file ? (avatarModules[file] as any) : ''
+}
+
+function filterStatus(value: boolean, row: any) {
+  return row.status === value
+}
+
+function viewClose() {
+  userViewVisible.value = false
+}
+
+function editClose() {
+  dialog.isVisible = false
+}
+
+function editSuccess() {
+  search()
+}
+
+function onSelectChange(sel: any[]) {
+  selection.value = sel
+}
+
+function search() {
+  fetch({
+    ...queryParams.value,
+    ...sort.value
+  })
+}
+
+function reset() {
+  queryParams.value = {}
+  sort.value = {}
+  tableRef.value.clearSort()
+  tableRef.value.clearFilter()
+  search()
+}
+
+function exportExcel() {
+  ElMessage({
+    message: '待完善',
+    type: 'warning'
+  })
+}
+
+function resetPassword() {
+  if (!selection.value.length) {
+    ElMessage({
+      message: t('tips.noDataSelected'),
+      type: 'warning'
+    })
+    return
+  }
+  ElMessageBox.confirm(
+    t('tips.confirmRestPassword'),
+    t('common.tips'),
+    {
+      confirmButtonText: t('common.confirm'),
+      cancelButtonText: t('common.cancel'),
+      type: 'warning'
     }
-  },
-  watch: {
-    $route() {
-      if (this.$route.path === '/user/user') {
-        this.initOrg()
-      }
-    }
-  },
-  mounted() {
-    console.log('init mounted')
-    this.fetch()
-    this.initOrg()
-  },
-  methods: {
-    initOrg() {
-      orgApi.allTree({ status: true }).then(response => {
-        const res = response.data
-        this.orgList = res.data
+  )
+    .then(() => {
+      const ids: any[] = []
+      selection.value.forEach((u: any) => {
+        ids.push(u.id)
       })
-    },
-    myAvatar(avatar) {
-      if (!avatar) {
-        return require(`@/assets/avatar/default.jpg`)
-      } else {
-        if (avatar.startsWith('http://') || avatar.startsWith('https://')) {
-          return avatar
-        } else {
-          return require(`@/assets/avatar/${avatar}`)
-        }
-      }
-    },
-    filterStatus(value, row) {
-      return row.status === value
-    },
-    viewClose() {
-      this.userViewVisible = false
-    },
-    editClose() {
-      this.dialog.isVisible = false
-    },
-    editSuccess() {
-      this.search()
-    },
-    onSelectChange(selection) {
-      this.selection = selection
-    },
-    loadListOptions({ callback }) {
-      callback()
-    },
-    search() {
-      this.fetch({
-        ...this.queryParams,
-        ...this.sort
-      })
-    },
-    reset() {
-      this.queryParams = {}
-      this.sort = {}
-      this.$refs.table.clearSort()
-      this.$refs.table.clearFilter()
-      this.search()
-    },
-    exportExcel() {
-      this.$message({
-        message: '待完善',
-        type: 'warning'
-      })
-    },
-    resetPassword() {
-      if (!this.selection.length) {
-        this.$message({
-          message: this.$t('tips.noDataSelected'),
-          type: 'warning'
-        })
-        return
-      }
-      this.$confirm(
-        this.$t('tips.confirmRestPassword'),
-        this.$t('common.tips'),
-        {
-          confirmButtonText: this.$t('common.confirm'),
-          cancelButtonText: this.$t('common.cancel'),
-          type: 'warning'
-        }
-      )
-        .then(() => {
-          const ids = []
-          this.selection.forEach(u => {
-            ids.push(u.id)
-          })
-          userApi.reset({ ids: ids }).then(response => {
-            const res = response.data
-            if (res.isSuccess) {
-              this.$message({
-                message: this.$t('tips.resetPasswordSuccess'),
-                type: 'success'
-              })
-            }
-            this.clearSelections()
-          })
-        })
-        .catch(() => {
-          this.clearSelections()
-        })
-    },
-    singleDelete(row) {
-      this.$refs.table.toggleRowSelection(row, true)
-      this.batchDelete()
-    },
-    batchDelete() {
-      if (!this.selection.length) {
-        this.$message({
-          message: this.$t('tips.noDataSelected'),
-          type: 'warning'
-        })
-        return
-      }
-      let contain = false
-      this.$confirm(this.$t('tips.confirmDelete'), this.$t('common.tips'), {
-        confirmButtonText: this.$t('common.confirm'),
-        cancelButtonText: this.$t('common.cancel'),
-        type: 'warning'
-      })
-        .then(() => {
-          const ids = []
-          this.selection.forEach(u => {
-            if (u.id === this.currentUser.id) {
-              contain = true
-              return
-            }
-            ids.push(u.id)
-          })
-          if (contain) {
-            this.$message({
-              message: this.$t('tips.containCurrentUser'),
-              type: 'warning'
-            })
-            this.clearSelections()
-          } else {
-            this.delete(ids)
-          }
-        })
-        .catch(() => {
-          this.clearSelections()
-        })
-    },
-    clearSelections() {
-      this.$refs.table.clearSelection()
-    },
-    delete(ids) {
-      userApi.delete({ ids: ids }).then(response => {
+      userApi.reset({ ids: ids }).then((response: any) => {
         const res = response.data
         if (res.isSuccess) {
-          this.$message({
-            message: this.$t('tips.deleteSuccess'),
+          ElMessage({
+            message: t('tips.resetPasswordSuccess'),
             type: 'success'
           })
         }
-        this.search()
+        clearSelections()
       })
-    },
-    add() {
-      this.dialog.type = 'add'
-      this.dialog.isVisible = true
-      this.$refs.edit.setUser(false, this.orgList)
-    },
-    view(row) {
-      this.$refs.view.setUser(row, this.orgList)
-      this.userViewVisible = true
-    },
-    edit(row) {
-      this.$refs.edit.setUser(row, this.orgList)
-      this.dialog.type = 'edit'
-      this.dialog.isVisible = true
-    },
-    fetch(params = {}) {
-      this.loading = true
-      params.size = this.pagination.size
-      params.current = this.pagination.current
-      if (this.queryParams.timeRange) {
-        params.startCreateTime = this.queryParams.timeRange[0]
-        params.endCreateTime = this.queryParams.timeRange[1]
-      }
-      userApi.page(params).then(response => {
-        const res = response.data
-        this.loading = false
-        if (res.isSuccess) {
-          this.tableData = res.data
-        }
-      })
-    },
-    sortChange(val) {
-      this.sort.field = val.prop
-      this.sort.order = val.order
-      this.search()
-    }
+    })
+    .catch(() => {
+      clearSelections()
+    })
+}
+
+function singleDelete(row: any) {
+  tableRef.value.toggleRowSelection(row, true)
+  batchDelete()
+}
+
+function batchDelete() {
+  if (!selection.value.length) {
+    ElMessage({
+      message: t('tips.noDataSelected'),
+      type: 'warning'
+    })
+    return
   }
+  let contain = false
+  ElMessageBox.confirm(t('tips.confirmDelete'), t('common.tips'), {
+    confirmButtonText: t('common.confirm'),
+    cancelButtonText: t('common.cancel'),
+    type: 'warning'
+  })
+    .then(() => {
+      const ids: any[] = []
+      selection.value.forEach((u: any) => {
+        if (u.id === currentUser.value.id) {
+          contain = true
+          return
+        }
+        ids.push(u.id)
+      })
+      if (contain) {
+        ElMessage({
+          message: t('tips.containCurrentUser'),
+          type: 'warning'
+        })
+        clearSelections()
+      } else {
+        deleteRows(ids)
+      }
+    })
+    .catch(() => {
+      clearSelections()
+    })
+}
+
+function clearSelections() {
+  tableRef.value.clearSelection()
+}
+
+function deleteRows(ids: any[]) {
+  userApi.delete({ ids: ids }).then((response: any) => {
+    const res = response.data
+    if (res.isSuccess) {
+      ElMessage({
+        message: t('tips.deleteSuccess'),
+        type: 'success'
+      })
+    }
+    search()
+  })
+}
+
+function add() {
+  dialog.type = 'add'
+  dialog.isVisible = true
+  editRef.value.setUser(false, orgList.value)
+}
+
+function view(row: any) {
+  viewRef.value.setUser(row, orgList.value)
+  userViewVisible.value = true
+}
+
+function edit(row: any) {
+  editRef.value.setUser(row, orgList.value)
+  dialog.type = 'edit'
+  dialog.isVisible = true
+}
+
+function fetch(params: Record<string, any> = {}) {
+  loading.value = true
+  params.size = pagination.size
+  params.current = pagination.current
+  if (queryParams.value.timeRange) {
+    params.startCreateTime = queryParams.value.timeRange[0]
+    params.endCreateTime = queryParams.value.timeRange[1]
+  }
+  userApi.page(params).then((response: any) => {
+    const res = response.data
+    loading.value = false
+    if (res.isSuccess) {
+      Object.assign(tableData, res.data)
+    }
+  })
+}
+
+function sortChange(val: any) {
+  sort.value.field = val.prop
+  sort.value.order = val.order
+  search()
 }
 </script>
 <style lang="scss">

@@ -3,29 +3,29 @@
     :close-on-click-modal="false"
     :close-on-press-escape="false"
     :title="$t('common.changeAvatar')"
-    :visible.sync="isVisible"
+    v-model="isVisible"
     :width="width"
     class="update-avatar"
     top="50px"
   >
     <el-tabs v-model="activeName" class="avatar-tabs">
       <el-tab-pane :label="$t('common.hthz')" name="first">
-        <template v-for="(avatar, index) in hthz">
-          <div :key="index" class="avatar-wrapper">
+        <template v-for="(avatar, index) in hthz" :key="index">
+          <div class="avatar-wrapper">
             <img :alt="$t('common.ctc')" :src="resolveAvatar(avatar)" @click="change(avatar)" />
           </div>
         </template>
       </el-tab-pane>
       <el-tab-pane :label="$t('common.al')" name="second">
-        <template v-for="(avatar, index) in al">
-          <div :key="index" class="avatar-wrapper">
+        <template v-for="(avatar, index) in al" :key="index">
+          <div class="avatar-wrapper">
             <img :alt="$t('common.ctc')" :src="resolveAvatar(avatar)" @click="change(avatar)" />
           </div>
         </template>
       </el-tab-pane>
       <el-tab-pane :label="$t('common.lm')" name="third">
-        <template v-for="(avatar, index) in lm">
-          <div :key="index" class="avatar-wrapper">
+        <template v-for="(avatar, index) in lm" :key="index">
+          <div class="avatar-wrapper">
             <img :alt="$t('common.ctc')" :src="resolveAvatar(avatar)" @click="change(avatar)" />
           </div>
         </template>
@@ -37,17 +37,47 @@
           :data="myAvatar"
           :show-file-list="false"
           list-type="picture-card"
-          @setId="setIdAndSubmit"
+          @set-id="setIdAndSubmit"
         >
-          <i class="el-icon-plus" />
+          <el-icon><Plus /></el-icon>
         </imgUpload>
       </el-tab-pane>
     </el-tabs>
   </el-dialog>
 </template>
-<script>
-import imgUpload from '@/components/xfqx/imgUpload'
-import userApi from '@/api/User.js'
+<script setup lang="ts">
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfqx
+ * 描述：头像更换弹窗（迁移自 Vue 2 Avatar；require 改 import.meta.glob，dialog 可见性改 v-model）
+ * 注：imgUpload 组件（src/components/xfqx/imgUpload.vue）仍为 Vue 2 存量，本批不改，import 保留
+ */
+import { ref, computed, onMounted, nextTick } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { ElMessage } from 'element-plus'
+import { Plus } from '@element-plus/icons-vue'
+import imgUpload from '@/components/xfqx/imgUpload.vue'
+import userApi from '@/api/User'
+import { useUserStore } from '@/store/modules/account'
+
+const { t } = useI18n()
+const userStore = useUserStore()
+
+const emit = defineEmits<{
+  (e: 'close'): void
+  (e: 'success', avatar: string): void
+}>()
+
+const props = withDefaults(
+  defineProps<{
+    dialogVisible?: boolean
+  }>(),
+  {
+    dialogVisible: false
+  }
+)
+
 const hthz = [
   'default.jpg',
   '1d22f3e41d284f50b2c8fc32e0788698.jpeg',
@@ -96,118 +126,109 @@ const lm = [
   '20180414165947.jpg',
   '20180414165955.jpg'
 ]
-export default {
-  name: 'Avatar',
-  components: { imgUpload },
-  props: {
-    dialogVisible: {
-      type: Boolean,
-      default: false
-    }
-  },
-  data() {
-    return {
-      myAvatar: '',
-      activeName: 'first',
-      screenWidth: 0,
-      updating: false,
-      width: this.initWidth(),
-      hthz,
-      al,
-      lm
-    }
-  },
-  computed: {
-    isVisible: {
-      get() {
-        return this.dialogVisible
-      },
-      set() {
-        this.close()
-      }
-    },
-    user() {
-      return this.$store.state.account.user
-    }
-  },
-  mounted() {
-    window.onresize = () => {
-      return (() => {
-        this.width = this.initWidth()
-      })()
-    }
-  },
-  methods: {
-    init() {
-      let avatar = ''
-      if (
-        this.user['avatar'] &&
-        (this.user['avatar'].startsWith('http://') ||
-          this.user['avatar'].startsWith('https://'))
-      ) {
-        avatar = this.user['avatar']
-      }
-      debugger
 
-      this.$nextTick(() => {
-        this.$refs.imgFileRef.init({
-          bizId: '',
-          bizType: 'USER_AVATAR',
-          imageUrl: avatar,
-          isSingle: true,
-          isDetail: false
-        })
+const imgFileRef = ref<any>(null)
+const myAvatar = ref('')
+const activeName = ref('first')
+const screenWidth = ref(0)
+const updating = ref(false)
+const width = ref(initWidth())
+
+const avatarModules = import.meta.glob('@/assets/avatar/*')
+
+const isVisible = computed<boolean>({
+  get() {
+    return props.dialogVisible
+  },
+  set() {
+    close()
+  }
+})
+
+const user = computed(() => userStore.user || {})
+
+function init() {
+  let avatar = ''
+  if (
+    user.value.avatar &&
+    (user.value.avatar.startsWith('http://') ||
+      user.value.avatar.startsWith('https://'))
+  ) {
+    avatar = user.value.avatar
+  }
+  debugger
+
+  nextTick(() => {
+    imgFileRef.value?.init({
+      bizId: '',
+      bizType: 'USER_AVATAR',
+      imageUrl: avatar,
+      isSingle: true,
+      isDetail: false
+    })
+  })
+}
+
+function setIdAndSubmit(bizId: string, url: string) {
+  myAvatar.value = url
+  change(url)
+}
+
+function resolveAvatar(avatar: string) {
+  const file = Object.keys(avatarModules).find((f) => f.endsWith(`/${avatar}`))
+  return file ? (avatarModules[file] as any) : ''
+}
+
+function change(avatar: string) {
+  if (updating.value) {
+    ElMessage({
+      message: t('tips.updating'),
+      type: 'warning'
+    })
+    return
+  }
+  updating.value = true
+
+  userApi
+    .avatar({ id: userStore.user.id, avatar })
+    .then((response: any) => {
+      const res = response.data
+      if (res.isSuccess) {
+        emit('success', avatar)
+      }
+      updating.value = false
+    })
+    .catch(() => {
+      ElMessage({
+        message: t('tips.updateFailed'),
+        type: 'error'
       })
-    },
-    setIdAndSubmit(bizId, url) {
-      this.myAvatar = url
-      this.change(url)
-    },
-    resolveAvatar(avatar) {
-      return require(`@/assets/avatar/${avatar}`)
-    },
-    change(avatar) {
-      if (this.updating) {
-        this.$message({
-          message: this.$t('tips.updating'),
-          type: 'warning'
-        })
-        return
-      }
-      this.updating = true
+      updating.value = false
+    })
+}
 
-      userApi
-        .avatar({ id: this.$store.state.account.user.id, avatar: avatar })
-        .then(response => {
-          const res = response.data
-          if (res.isSuccess) {
-            this.$emit('success', avatar)
-          }
-          this.updating = false
-        })
-        .catch(() => {
-          this.$message({
-            message: this.$t('tips.updateFailed'),
-            type: 'error'
-          })
-          this.updating = false
-        })
-    },
-    initWidth() {
-      this.screenWidth = document.body.clientWidth
-      if (this.screenWidth < 991) {
-        return '90%'
-      } else if (this.screenWidth < 1400) {
-        return '55%'
-      } else {
-        return '820px'
-      }
-    },
-    close() {
-      this.$emit('close')
-    }
+function initWidth() {
+  screenWidth.value = document.body.clientWidth
+  if (screenWidth.value < 991) {
+    return '90%'
+  } else if (screenWidth.value < 1400) {
+    return '55%'
+  } else {
+    return '820px'
   }
 }
+
+function close() {
+  emit('close')
+}
+
+onMounted(() => {
+  window.onresize = () => {
+    return (() => {
+      width.value = initWidth()
+    })()
+  }
+})
 </script>
 <style lang="scss" scoped>
 .update-avatar {

@@ -9,7 +9,7 @@
               :placeholder="$t('table.menu.name')"
               class="filter-item search-item"
               clearable
-              @keyup.enter.native="search"
+              @keyup.enter="search"
             />
             <el-button
               style="background-color: #E05635;color: #fff;border-radius: 5px;border-color: #DCDFE6;"
@@ -34,27 +34,27 @@
                   style="height:40px;margin-top:6px;background-color: #fff;color: #606266;border-color: #DCDFE6"
                 >
                   {{ $t('table.more') }}
-                  <i class="el-icon-arrow-down el-icon--right" />
+                  <el-icon class="el-icon--right"><ArrowDown /></el-icon>
                 </el-button>
-                <el-dropdown-menu slot="dropdown">
+                <el-dropdown-menu #dropdown>
                   <el-dropdown-item
                     v-has-permission="['menu:add']"
-                    @click.native="add"
+                    @click="add"
                   >{{ $t('table.add') }}</el-dropdown-item>
                   <el-dropdown-item
                     v-has-permission="['menu:delete']"
-                    @click.native="deleteMenu"
+                    @click="deleteMenu"
                   >{{ $t('table.delete') }}</el-dropdown-item>
                   <el-dropdown-item
                     v-has-permission="['menu:export']"
-                    @click.native="exportExcel"
+                    @click="exportExcel"
                   >{{ $t('table.export') }}</el-dropdown-item>
                 </el-dropdown-menu>
               </el-dropdown>
             </el-tooltip>
           </div>
-          <commonTree ref="menuTree" :tree-data="menuTree" @nodeClick="nodeClick">
-            <template slot-scope="treeNode">
+          <commonTree ref="menuTreeRef" :tree-data="menuTree" @nodeClick="nodeClick">
+            <template #default="treeNode">
               <span class="tree-icon">
                 <i :class="treeNode.data.icon ? treeNode.data.icon : 'el-icon-document'" />
               </span>
@@ -71,12 +71,14 @@
       </el-col>
       <el-col :sm="8" :xs="24">
         <el-card class="box-card">
-          <div slot="header" class="clearfix" style="background-color:'#FCFBFF">
-            <span>{{ menu.id === '' ? this.$t('common.add') : this.$t('common.edit') }}</span>
-          </div>
+          <template #header>
+            <div class="clearfix" style="background-color: #FCFBFF">
+              <span>{{ menu.id === '' ? $t('common.add') : $t('common.edit') }}</span>
+            </div>
+          </template>
           <div>
             <el-form
-              ref="form"
+              ref="formRef"
               :model="menu"
               :rules="rules"
               label-position="right"
@@ -102,17 +104,18 @@
                 </el-radio-group>
               </el-form-item>-->
               <el-form-item :label="$t('table.menu.path')" prop="path">
-                <el-input v-model="menu.path" @keyup.native="menuPath" />
+                <el-input v-model="menu.path" @keyup.enter="menuPath" />
                 <span>{{ menuComponent }}</span>
               </el-form-item>
               <el-form-item :label="$t('table.menu.icon')" prop="icon">
                 <el-input v-model="menu.icon">
-                  <el-button
-                    slot="append"
-                    icon="el-icon-brush"
-                    style="padding-left: 0;"
-                    @click="chooseIcons"
-                  />
+                  <template #append>
+                    <el-button
+                      :icon="Brush"
+                      style="padding-left: 0;"
+                      @click="chooseIcons"
+                    />
+                  </template>
                 </el-input>
               </el-form-item>
               <el-row>
@@ -160,7 +163,7 @@
               <el-button
                 style="background-color: #E05635;color: #fff;"
                 @click="submit"
-              >{{ menu.id === '' ? this.$t('common.add') : this.$t('common.edit') }}</el-button>
+              >{{ menu.id === '' ? $t('common.add') : $t('common.edit') }}</el-button>
             </el-col>
           </el-row>
         </el-card>
@@ -195,17 +198,17 @@
                   style="height:40px;margin-top:6px;background-color: #fff;color: #606266;border-color: #DCDFE6"
                 >
                   {{ $t('table.more') }}
-                  <i class="el-icon-arrow-down el-icon--right" />
+                  <el-icon class="el-icon--right"><ArrowDown /></el-icon>
                 </el-button>
-                <el-dropdown-menu slot="dropdown">
+                <el-dropdown-menu #dropdown>
                   <el-dropdown-item
                     v-has-permission="['resource:add']"
                     :disabled="!menu.id"
-                    @click.native="resourceAdd"
+                    @click="resourceAdd"
                   >{{ $t('table.add') }}</el-dropdown-item>
                   <el-dropdown-item
                     v-has-permission="['resource:delete']"
-                    @click.native="resourceBatchDelete"
+                    @click="resourceBatchDelete"
                   >{{ $t('table.delete') }}</el-dropdown-item>
                 </el-dropdown-menu>
               </el-dropdown>
@@ -213,7 +216,7 @@
 
             <el-table
               :key="resourceTableKey"
-              ref="resourceTable"
+              ref="resourceTableRef"
               v-loading="resourceLoading"
               :data="resourceTableData.records"
               fit
@@ -229,7 +232,7 @@
                 align="center"
                 prop="code"
               >
-                <template slot-scope="scope">
+                <template #default="scope">
                   <span>{{ scope.row.code }}</span>
                 </template>
               </el-table-column>
@@ -239,7 +242,7 @@
                 align="center"
                 prop="name"
               >
-                <template slot-scope="scope">
+                <template #default="scope">
                   <span>{{ scope.row.name }}</span>
                 </template>
               </el-table-column>
@@ -249,7 +252,7 @@
                 class-name="small-padding fixed-width"
                 width="100px"
               >
-                <template slot-scope="{row}">
+                <template #default="{row}">
                   <i
                     v-hasPermission="['resource:update']"
                     style="color: #009EFF;"
@@ -270,8 +273,8 @@
             </el-table>
             <pagination
               v-show="resourceTableData.total>0"
-              :limit.sync="resourcePagination.size"
-              :page.sync="resourcePagination.current"
+              v-model:limit="resourcePagination.size"
+              v-model:page="resourcePagination.current"
               :total="Number(resourceTableData.total)"
               @pagination="resourceFetch"
             />
@@ -281,7 +284,7 @@
     </el-row>
     <Icons :dialog-visible="iconVisible" @choose="chooseIcon" @close="iconVisible = false" />
     <resource-edit
-      ref="resourceEdit"
+      ref="resourceEditRef"
       :dialog-visible="dialog.isVisible"
       :type="dialog.type"
       @close="resourceEditClose"
@@ -289,384 +292,420 @@
     />
   </div>
 </template>
-<script>
+
+<script setup lang="ts">
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://gitee.com/itxinfei/xfqx
+ * 描述：菜单管理页（迁移自 Vue 2 MenuManage；三栏：菜单树 / 菜单编辑 / 所属资源表）
+ */
+import { ref, reactive, computed, watch } from 'vue'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { ArrowDown, Brush } from '@element-plus/icons-vue'
+import { useI18n } from 'vue-i18n'
 import commonTree from '@/components/xfqx/CommonTree.vue'
-import Icons from './Icons'
-import ResourceEdit from './Edit'
-import Pagination from '@/components/Pagination'
+import Icons from './Icons.vue'
+import ResourceEdit from './Edit.vue'
+import Pagination from '@/components/Pagination/index.vue'
 import menuApi from '@/api/Menu.js'
 import resourceApi from '@/api/Resource.js'
 
-export default {
-  name: 'MenuManage',
-  components: { Icons, commonTree, Pagination, ResourceEdit },
-  data() {
-    return {
-      dialog: {
-        isVisible: false,
-        type: 'add'
-      },
-      iconVisible: false,
-      menuTree: [],
-      name: '',
-      menu: this.initMenu(),
-      resourceQueryParams: {
-        menuId: null
-      },
-      resourceTableKey: 0,
-      resourceSort: {},
-      resourceLoading: false,
-      resourceSelection: [],
-      resourceTableData: {
-        total: 0
-      },
-      resourcePagination: {
-        size: 10,
-        current: 1
-      },
-      rules: {
-        name: [
-          {
-            required: true,
-            message: this.$t('rules.require'),
-            trigger: 'blur'
-          },
-          {
-            min: 1,
-            max: 255,
-            message: this.$t('rules.range2to10'),
-            trigger: 'blur'
-          }
-        ],
-        path: [
-          {
-            max: 255,
-            message: this.$t('rules.noMoreThan100'),
-            trigger: 'blur'
-          },
-          {
-            required: true,
-            message: this.$t('rules.require'),
-            trigger: 'blur'
-          },
-          {
-            validator: (rule, value, callback) => {
-              const isUrl = this.isUrl(this.menu.path)
+const { t } = useI18n()
 
-              if (value === '/' || (!isUrl && value.endsWith('/'))) {
-                callback('请填写有效的路由地址')
-              } else {
-                callback()
-              }
-            },
-            trigger: 'blur'
-          }
-        ]
-      }
-    }
-  },
-  computed: {
-    menuComponent() {
-      let comp = ''
-      if (this.menu.path && this.menu.path !== '/') {
-        const isUrl = this.isUrl(this.menu.path)
-        if (isUrl) {
-          comp = `跳转地址：${this.menu.path}`
-        } else {
-          comp = `前端组件：xfqx${this.menu.path}/Index.vue`
-        }
-      } else {
-        comp = `前端组件：xfqx/Index.vue`
-      }
-      return comp
-    }
-  },
-  watch: {
-    'menu.path': function() {
-      this.computedComponent()
-    }
-  },
-  mounted() {
-    this.initMenuTree()
-  },
-  methods: {
-    isUrl(path) {
-      const urls = [
-        'http://',
-        '/http://',
-        'https://',
-        '/https://',
-        'www.',
-        '/www.'
-      ]
-      const urlIndex = urls.findIndex(item => {
-        return path.startsWith(item)
-      })
-      return urlIndex >= 0
-    },
-    menuPath() {
-      const isUrl = this.isUrl(this.menu.path)
-      if (!isUrl && !this.menu.path.startsWith('/')) {
-        this.menu.path = '/' + this.menu.path
-      } else if (isUrl) {
-        if (this.menu.path.startsWith('/')) {
-          this.menu.path = this.menu.path.substr(1)
-        }
-      }
-    },
-    computedComponent() {
-      const isUrl = this.isUrl(this.menu.path)
-      if (isUrl) {
-        this.menu.component = 'Layout'
-      } else {
-        if (this.menu.path) {
-          this.menu.component = `xfqx${this.menu.path}/Index`
-        } else {
-          this.menu.component = `xfqx/Index`
-        }
-      }
-    },
-    initMenuTree() {
-      menuApi.allTree().then(response => {
-        const res = response.data
-        this.menuTree = res.data
-      })
-    },
-    initMenu() {
-      return {
-        id: '',
-        name: '',
-        describe: '',
-        code: '',
-        isPublic: false,
-        path: '',
-        component: '',
-        isEnable: true,
-        sortValue: '',
-        parentId: 0,
-        icon: '',
-        group: ''
-      }
-    },
-    exportExcel() {
-      this.$message({
-        message: '带完善',
-        type: 'success'
-      })
-    },
-    nodeClick(data) {
-      this.menu = { ...data }
-      this.menu.name = this.menu.label
-      this.$refs.form.clearValidate()
+const dialog = reactive({
+  isVisible: false,
+  type: 'add'
+})
+const iconVisible = ref(false)
+const menuTree = ref<any[]>([])
+const name = ref('')
+const menu = reactive<Record<string, any>>(initMenu())
+const resourceQueryParams = reactive<Record<string, any>>({
+  menuId: null
+})
+const resourceTableKey = ref(0)
+const resourceSort = reactive<Record<string, any>>({})
+const resourceLoading = ref(false)
+const resourceSelection = ref<any[]>([])
+const resourceTableData = reactive<any>({
+  total: 0
+})
+const resourcePagination = reactive({
+  size: 10,
+  current: 1
+})
 
-      this.resourceQueryParams.menuId = data.id
-      this.resourceSearch()
-    },
-    handleNumChange(val) {
-      this.menu.sortValue = val
-    },
-    chooseIcons() {
-      this.iconVisible = true
-    },
-    chooseIcon(icon) {
-      this.menu.icon = icon
-      this.iconVisible = false
-    },
-    submit() {
-      this.$refs.form.validate(valid => {
-        if (valid) {
-          this.menu.createTime = this.menu.updateTime = null
-          if (this.menu.id) {
-            this.update()
-          } else {
-            this.save()
-          }
-        } else {
-          return false
-        }
-      })
-    },
-    save() {
-      console.log(this.menu.component)
-      menuApi.save(this.menu).then(response => {
-        const res = response.data
-        if (res.isSuccess) {
-          this.$message({
-            message: this.$t('tips.createSuccess'),
-            type: 'success'
-          })
-        }
-        this.reset()
-      })
-    },
-    update() {
-      console.log(this.menu)
-      menuApi.update(this.menu).then(response => {
-        const res = response.data
-        if (res.isSuccess) {
-          this.$message({
-            message: this.$t('tips.updateSuccess'),
-            type: 'success'
-          })
-        }
-        this.reset()
-      })
-    },
-    reset() {
-      this.initMenuTree()
-      this.name = ''
-      this.resetForm()
-    },
-    search() {
-      this.$refs.menuTree.$refs.treeRef.filter(this.name)
-    },
-    add() {
-      this.resetForm()
-      const checked = this.$refs.menuTree.$refs.treeRef.getCheckedKeys()
-      if (checked.length > 1) {
-        this.$message({
-          message: this.$t('tips.onlyChooseOne'),
-          type: 'warning'
-        })
-      } else if (checked.length > 0) {
-        this.menu.parentId = checked[0]
-      } else {
-        this.menu.parentId = 0
-      }
-      this.resourceQueryParams.menuId = null
-      this.resourceReset()
-    },
-    deleteMenu() {
-      const checked = this.$refs.menuTree.$refs.treeRef.getCheckedKeys()
-      if (checked.length === 0) {
-        this.$message({
-          message: this.$t('tips.noNodeSelected'),
-          type: 'warning'
-        })
-      } else {
-        this.$confirm(
-          this.$t('tips.confirmDeleteNode'),
-          this.$t('common.tips'),
-          {
-            confirmButtonText: this.$t('common.confirm'),
-            cancelButtonText: this.$t('common.cancel'),
-            type: 'warning'
-          }
-        )
-          .then(() => {
-            menuApi.delete({ ids: checked }).then(response => {
-              const res = response.data
-              if (res.isSuccess) {
-                this.$message({
-                  message: this.$t('tips.deleteSuccess'),
-                  type: 'success'
-                })
-              }
-              this.reset()
-              this.resourceQueryParams.menuId = null
-              this.resourceReset()
-            })
-          })
-          .catch(() => {
-            this.$refs.menuTree.$refs.treeRef.setCheckedKeys([])
-          })
-      }
-    },
-    resetForm() {
-      this.$refs.form.clearValidate()
-      this.$refs.form.resetFields()
-      this.menu = this.initMenu()
-    },
-    resourceAdd() {
-      this.dialog.type = 'add'
-      this.dialog.isVisible = true
-      this.$refs.resourceEdit.setResource({
-        menuId: this.menu.id
-      })
-    },
-    resourceEdit(row) {
-      this.dialog.type = 'edit'
-      this.dialog.isVisible = true
-      row.menuId = this.menu.id
-      this.$refs.resourceEdit.setResource(row)
-    },
-    resourceSingleDelete(row) {
-      this.$refs.resourceTable.toggleRowSelection(row, true)
-      this.resourceBatchDelete()
-    },
-    resourceBatchDelete() {
-      if (!this.resourceSelection.length) {
-        this.$message({
-          message: this.$t('tips.noDataSelected'),
-          type: 'warning'
-        })
-        return
-      }
-      this.$confirm(this.$t('tips.confirmDeleteNode'), this.$t('common.tips'), {
-        confirmButtonText: this.$t('common.confirm'),
-        cancelButtonText: this.$t('common.cancel'),
-        type: 'warning'
-      }).then(() => {
-        const ids = this.resourceSelection.map(item => item.id)
-        resourceApi.delete({ ids: ids }).then(response => {
-          const res = response.data
-          if (res.isSuccess) {
-            this.$message({
-              message: this.$t('tips.deleteSuccess'),
-              type: 'success'
-            })
-          }
-          this.resourceReset()
-        })
-      })
-    },
-    resourceReset() {
-      this.resourceQueryParams = {
-        menuId: this.resourceQueryParams.menuId
-      }
-      this.resourceSort = {}
-      this.$refs.resourceTable.clearSort()
-      this.$refs.resourceTable.clearFilter()
-      this.resourceSearch()
-    },
-    resourceSearch() {
-      this.resourceFetch({
-        ...this.resourceQueryParams,
-        ...this.resourceSort
-      })
-    },
-    resourceFetch(params = {}) {
-      params.size = this.resourcePagination.size
-      params.current = this.resourcePagination.current
+const menuTreeRef = ref<any>(null)
+const formRef = ref<any>(null)
+const resourceTableRef = ref<any>(null)
+const resourceEditRef = ref<any>(null)
 
-      params = { ...this.resourceQueryParams, ...params }
-      if (params.menuId) {
-        this.resourceLoading = true
-        resourceApi.page(params).then(response => {
-          const res = response.data
-          this.resourceTableData = res.data
-          this.resourceLoading = false
-        })
-      } else {
-        this.resourceTableData = {}
-      }
+const rules = {
+  name: [
+    {
+      required: true,
+      message: t('rules.require'),
+      trigger: 'blur'
     },
-    resourceSortChange(val) {
-      this.resourceSort.field = val.prop
-      this.resourceSort.order = val.order
-      this.resourceSearch()
+    {
+      min: 1,
+      max: 255,
+      message: t('rules.range2to10'),
+      trigger: 'blur'
+    }
+  ],
+  path: [
+    {
+      max: 255,
+      message: t('rules.noMoreThan100'),
+      trigger: 'blur'
     },
-    onResourceSelectChange(selection) {
-      this.resourceSelection = selection
+    {
+      required: true,
+      message: t('rules.require'),
+      trigger: 'blur'
     },
-    resourceEditClose() {
-      this.dialog.isVisible = false
-    },
-    resourceEditSuccess() {
-      this.resourceSearch()
+    {
+      validator: (_rule: any, value: string, callback: (e?: Error | string) => void) => {
+        const path = menu.path
+        const isUrl = isUrlFn(path)
+
+        if (value === '/' || (!isUrl && value.endsWith('/'))) {
+          callback('请填写有效的路由地址')
+        } else {
+          callback()
+        }
+      },
+      trigger: 'blur'
+    }
+  ]
+}
+
+const menuComponent = computed(() => {
+  let comp = ''
+  if (menu.path && menu.path !== '/') {
+    const isUrl = isUrlFn(menu.path)
+    if (isUrl) {
+      comp = `跳转地址：${menu.path}`
+    } else {
+      comp = `前端组件：xfqx${menu.path}/Index.vue`
+    }
+  } else {
+    comp = `前端组件：xfqx/Index.vue`
+  }
+  return comp
+})
+
+watch(() => menu.path, () => {
+  computedComponent()
+})
+
+function isUrlFn(path: string) {
+  const urls = [
+    'http://',
+    '/http://',
+    'https://',
+    '/https://',
+    'www.',
+    '/www.'
+  ]
+  const urlIndex = urls.findIndex(item => {
+    return path.startsWith(item)
+  })
+  return urlIndex >= 0
+}
+
+function menuPath() {
+  const isUrl = isUrlFn(menu.path)
+  if (!isUrl && !menu.path.startsWith('/')) {
+    menu.path = '/' + menu.path
+  } else if (isUrl) {
+    if (menu.path.startsWith('/')) {
+      menu.path = menu.path.substr(1)
     }
   }
 }
+
+function computedComponent() {
+  const isUrl = isUrlFn(menu.path)
+  if (isUrl) {
+    menu.component = 'Layout'
+  } else {
+    if (menu.path) {
+      menu.component = `xfqx${menu.path}/Index`
+    } else {
+      menu.component = `xfqx/Index`
+    }
+  }
+}
+
+function initMenuTree() {
+  menuApi.allTree({}).then((response: any) => {
+    const res = response.data
+    menuTree.value = res.data
+  })
+}
+
+function initMenu() {
+  return {
+    id: '',
+    name: '',
+    describe: '',
+    code: '',
+    isPublic: false,
+    path: '',
+    component: '',
+    isEnable: true,
+    sortValue: '',
+    parentId: 0,
+    icon: '',
+    group: ''
+  }
+}
+
+function exportExcel() {
+  ElMessage({
+    message: '带完善',
+    type: 'success'
+  })
+}
+
+function nodeClick(data: any) {
+  Object.assign(menu, { ...data })
+  menu.name = menu.label
+  formRef.value?.clearValidate()
+
+  resourceQueryParams.menuId = data.id
+  resourceSearch()
+}
+
+function handleNumChange(val: any) {
+  menu.sortValue = val
+}
+
+function chooseIcons() {
+  iconVisible.value = true
+}
+
+function chooseIcon(icon: string) {
+  menu.icon = icon
+  iconVisible.value = false
+}
+
+function submit() {
+  formRef.value?.validate((valid: boolean) => {
+    if (valid) {
+      menu.createTime = menu.updateTime = null
+      if (menu.id) {
+        update()
+      } else {
+        save()
+      }
+    } else {
+      return false
+    }
+  })
+}
+
+function save() {
+  console.log(menu.component)
+  menuApi.save(menu).then((response: any) => {
+    const res = response.data
+    if (res.isSuccess) {
+      ElMessage({
+        message: t('tips.createSuccess'),
+        type: 'success'
+      })
+    }
+    reset()
+  })
+}
+
+function update() {
+  console.log(menu)
+  menuApi.update(menu).then((response: any) => {
+    const res = response.data
+    if (res.isSuccess) {
+      ElMessage({
+        message: t('tips.updateSuccess'),
+        type: 'success'
+      })
+    }
+    reset()
+  })
+}
+
+function reset() {
+  initMenuTree()
+  name.value = ''
+  resetForm()
+}
+
+function search() {
+  menuTreeRef.value.$refs.treeRef.filter(name.value)
+}
+
+function add() {
+  resetForm()
+  const checked = menuTreeRef.value.$refs.treeRef.getCheckedKeys()
+  if (checked.length > 1) {
+    ElMessage({
+      message: t('tips.onlyChooseOne'),
+      type: 'warning'
+    })
+  } else if (checked.length > 0) {
+    menu.parentId = checked[0]
+  } else {
+    menu.parentId = 0
+  }
+  resourceQueryParams.menuId = null
+  resourceReset()
+}
+
+function deleteMenu() {
+  const checked = menuTreeRef.value.$refs.treeRef.getCheckedKeys()
+  if (checked.length === 0) {
+    ElMessage({
+      message: t('tips.noNodeSelected'),
+      type: 'warning'
+    })
+  } else {
+    ElMessageBox.confirm(
+      t('tips.confirmDeleteNode'),
+      t('common.tips'),
+      {
+        confirmButtonText: t('common.confirm'),
+        cancelButtonText: t('common.cancel'),
+        type: 'warning'
+      }
+    )
+      .then(() => {
+        menuApi.delete({ ids: checked }).then((response: any) => {
+          const res = response.data
+          if (res.isSuccess) {
+            ElMessage({
+              message: t('tips.deleteSuccess'),
+              type: 'success'
+            })
+          }
+          reset()
+          resourceQueryParams.menuId = null
+          resourceReset()
+        })
+      })
+      .catch(() => {
+        menuTreeRef.value.$refs.treeRef.setCheckedKeys([])
+      })
+  }
+}
+
+function resetForm() {
+  formRef.value?.clearValidate()
+  formRef.value?.resetFields()
+  Object.assign(menu, initMenu())
+}
+
+function resourceAdd() {
+  dialog.type = 'add'
+  dialog.isVisible = true
+  resourceEditRef.value.setResource({
+    menuId: menu.id
+  })
+}
+
+function resourceEdit(row: any) {
+  dialog.type = 'edit'
+  dialog.isVisible = true
+  row.menuId = menu.id
+  resourceEditRef.value.setResource(row)
+}
+
+function resourceSingleDelete(row: any) {
+  resourceTableRef.value.toggleRowSelection(row, true)
+  resourceBatchDelete()
+}
+
+function resourceBatchDelete() {
+  if (!resourceSelection.value.length) {
+    ElMessage({
+      message: t('tips.noDataSelected'),
+      type: 'warning'
+    })
+    return
+  }
+  ElMessageBox.confirm(t('tips.confirmDeleteNode'), t('common.tips'), {
+    confirmButtonText: t('common.confirm'),
+    cancelButtonText: t('common.cancel'),
+    type: 'warning'
+  }).then(() => {
+    const ids = resourceSelection.value.map(item => item.id)
+    resourceApi.delete({ ids: ids }).then((response: any) => {
+      const res = response.data
+      if (res.isSuccess) {
+        ElMessage({
+          message: t('tips.deleteSuccess'),
+          type: 'success'
+        })
+      }
+      resourceReset()
+    })
+  })
+}
+
+function resourceReset() {
+  resourceQueryParams.code = ''
+  resourceQueryParams.name = ''
+  resourceSort.field = ''
+  resourceSort.order = ''
+  resourceTableRef.value.clearSort()
+  resourceTableRef.value.clearFilter()
+  resourceSearch()
+}
+
+function resourceSearch() {
+  resourceFetch({
+    ...resourceQueryParams,
+    ...resourceSort
+  })
+}
+
+function resourceFetch(params: Record<string, any> = {}) {
+  params.size = resourcePagination.size
+  params.current = resourcePagination.current
+
+  params = { ...resourceQueryParams, ...params }
+  if (params.menuId) {
+    resourceLoading.value = true
+    resourceApi.page(params).then((response: any) => {
+      const res = response.data
+      Object.assign(resourceTableData, res.data)
+      resourceLoading.value = false
+    })
+  } else {
+    Object.assign(resourceTableData, {})
+  }
+}
+
+function resourceSortChange(val: any) {
+  resourceSort.field = val.prop
+  resourceSort.order = val.order
+  resourceSearch()
+}
+
+function onResourceSelectChange(selection: any[]) {
+  resourceSelection.value = selection
+}
+
+function resourceEditClose() {
+  dialog.isVisible = false
+}
+
+function resourceEditSuccess() {
+  resourceSearch()
+}
+
+initMenuTree()
 </script>
 <style lang="scss">
 .el-button:hover,

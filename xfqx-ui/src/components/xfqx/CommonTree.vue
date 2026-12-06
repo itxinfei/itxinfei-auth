@@ -15,10 +15,8 @@
       @node-click="nodeClick"
       @current-change="currentChange"
     >
-      <span
-        slot-scope="{ data, node }"
-        class="custom-tree-node"
-      >
+      <template #default="{ data, node }">
+        <span class="custom-tree-node">
         <span style="margin-right: 15px;">{{ data.name }}</span>
         <slot
           :data="data"
@@ -40,7 +38,8 @@
             <i class='el-icon-delete' />
         </span>-->
         <!-- </template> -->
-      </span>
+        </span>
+      </template>
     </el-tree>
   </div>
 </template>

@@ -83,10 +83,10 @@ tmp-verify/
 .impeccable/
 .wrangler/
 
-# AI 工具规则文件（本地生成，不入库）
-/AGENTS.md
-/CLAUDE.md
-/GEMINI.md
+# AI 工具规则文件（本地生成，不入库；含各子模块目录下的同名文件）
+**/AGENTS.md
+**/CLAUDE.md
+**/GEMINI.md
 
 # --- 演示站入库放行（2026-12-02）---
 !/docs/

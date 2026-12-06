@@ -16,29 +16,26 @@
 | sass | **1.108.2** | prettier | **3.10.1** |
 
 
-## 二、本项目现状（xfqx-ui，2026-12-04 实测）
+## 二、本项目现状（xfqx-ui，2026-12-06 实测 package.json）
 
-- vue 2.6.10 / vue-router 3.0.2 / vuex 3.1.0 / element-ui 2.12 / @vue/cli-service 3.5.3
-- 116 个 .vue；views：dashboard / error-page / febs / icons / iframe / login / profile / redirect / xfqx（xfqx/ 是业务页）
-- api 21 模块（febs 命名：User/Role/Menu/Org/Station/Tenant/LoginLog/OptLog/...）；store 4 模块（account/common/setting/tagsView）
-- **Avue 特征**：src/router/avue-router.js 存在 —— 虽标 RuoYi 血统，实际带 Avue 框架特征，`avue-router` 需迁 Avue 3.x（Vue 3 版），不能照搬 RuoYi-Vue3 官方模板
+- **已达基线**：vue 3.5.46 / vue-router 5.6.0 / pinia 4.1.0 / element-plus 2.14.9 / vite 8.4.1 / @vitejs/plugin-vue 6.1.1 / typescript 6.0.3 / vue-tsc 3.3.14 / @types/node 26.6.11 / sass 1.108.2 / axios 1.22.0
+- **未达基线**：`stylelint` 为 `^16.26.1`（基线 18.2.0，且带 `^` 区间）；`eslint` / `typescript-eslint` / `prettier` 未写入 devDependencies，`package.json` 里的 `lint` / `lint:fix` 脚本调 `eslint` 但本地未装该依赖
+- 113 个 .vue；views：dashboard / error-page / febs / icons / iframe / login / profile / redirect / xfqx（xfqx/ 是业务页）
+- api 21 模块（febs 命名：User/Role/Menu/Org/Station/Tenant/LoginLog/OptLog/...）；状态管理已为 Pinia 4.1.0
+- **Avue 已去除**：`src/router/avue-router.js` 不存在，无需再评估 Avue 3 迁移
+- 构建脚本：`dev`（vite，端口 5202）/ `build`（`vue-tsc --noEmit && vite build`）/ `build:docker` / `build:stage`；样式门禁 `ui:check` → `scripts/ui-style.mjs`
 
-**重写方案（定版）**：
-- 参照物：RuoYi-Vue3 官方结构 + **Avue 3.x 官方文档**（avue-router 迁移是本项目独有重点）
-- 目标栈：Vite 8.4.1 / Vue 3.5.46 / TS 6.0.3 / Pinia 4.1.0 / vue-router 5.6.0 / Element Plus 2.14.9
-- Vuex 4 模块迁 Pinia setup 风格；febs api 层按模块逐页改写；组件名/API 全过 Element UI -> Plus 差异表
-
-## 三、重写进度（2026-12-04 排期）
+## 三、重写进度（2026-12-06 收口）
 
 - [x] 摸底与排期（本文件第二节，实测数据已落档）
-- [ ] 立项：确认重写范围（xfqx/ 业务页清单）与 Avue 3 迁移对照
-- [ ] vue-cli/webpack -> Vite 8 构建迁移
-- [ ] Vue 2 -> 3 页面改写（Options API -> `<script setup>`）——按业务页分批，每批 build 验证
-- [ ] Element UI -> Element Plus（组件名/API 全过）
-- [ ] Vuex -> Pinia
-- [ ] Avue -> Avue 3（avue-router 迁移，本项目独有的非标准点）
-- [ ] build + 页面抽样验收
-- 排期定位：xfqx 页面量最大（116），xfcy 先做（模板同构一份改双应用），xfqx 随后
+- [x] 立项：确认重写范围（xfqx/ 业务页清单）
+- [x] vue-cli/webpack -> Vite 8 构建迁移
+- [x] Vue 2 -> 3 页面改写（Options API -> `<script setup>`）
+- [x] Element UI -> Element Plus（组件名/API 全过）
+- [x] Vuex -> Pinia
+- [x] Avue 去除（avue-router 已不存在）
+- [x] build + 页面抽样验收（2026-12-06 提交 `feat(xfqx-ui): Vue 2 全量迁移 Vue 3 + Vite + TS`）
+- [ ] 补齐基线欠账：stylelint 16.x→18.2.0 并锁精确版本、补装 eslint 10.16.0 + typescript-eslint 8.74.0 + prettier 3.10.1
 
 ## 四、升级铁律
 

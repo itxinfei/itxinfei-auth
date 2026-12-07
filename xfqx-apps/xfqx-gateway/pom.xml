@@ -65,18 +65,6 @@
                 </exclusion>
             </exclusions>
         </dependency>
-        <!-- 说明：WebFlux 网关下 OpenFeign（Servlet 阻塞栈）不可用，服务间调用应改用 WebClient；
-             依赖暂时保留以兼容既有 Feign 接口定义，运行期需按 WebClient 重写，见迁移清单。 -->
-        <dependency>
-            <groupId>org.springframework.cloud</groupId>
-            <artifactId>spring-cloud-starter-openfeign</artifactId>
-            <exclusions>
-                <exclusion>
-                    <artifactId>guava</artifactId>
-                    <groupId>com.google.guava</groupId>
-                </exclusion>
-            </exclusions>
-        </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-actuator</artifactId>

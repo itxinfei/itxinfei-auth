@@ -1,1 +1,0 @@
-export{t as default}from"./UserCard-KU6D9LQS.js";

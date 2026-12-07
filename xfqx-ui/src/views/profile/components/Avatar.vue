@@ -229,6 +229,8 @@ onMounted(() => {
     })()
   }
 })
+
+defineExpose({ setIdAndSubmit })
 </script>
 <style lang="scss" scoped>
 .update-avatar {

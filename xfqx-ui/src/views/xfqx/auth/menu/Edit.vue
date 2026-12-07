@@ -205,6 +205,8 @@ onMounted(() => {
 onBeforeUnmount(() => {
   window.removeEventListener('resize', onResize)
 })
+
+defineExpose({ setResource })
 </script>
 
 <style lang="scss" scoped>

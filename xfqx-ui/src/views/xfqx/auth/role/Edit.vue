@@ -301,6 +301,8 @@ onMounted(() => {
 onBeforeUnmount(() => {
   window.removeEventListener('resize', onResize)
 })
+
+defineExpose({ setRole })
 </script>
 
 <style lang="scss" scoped>

@@ -282,4 +282,6 @@ onBeforeUnmount(() => {
     window.onresize = null
   }
 })
+
+defineExpose({ setClient })
 </script>

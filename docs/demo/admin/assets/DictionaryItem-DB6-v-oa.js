@@ -1,0 +1,1 @@
+export{t as default}from"./DictionaryItem-BMEvx-Bo.js";

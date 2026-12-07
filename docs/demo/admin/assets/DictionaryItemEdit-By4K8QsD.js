@@ -1,0 +1,1 @@
+export{t as default}from"./DictionaryItemEdit-Dd6DVRvg.js";

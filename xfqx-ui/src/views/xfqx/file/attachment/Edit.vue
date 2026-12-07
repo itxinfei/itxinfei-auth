@@ -243,6 +243,8 @@ onMounted(() => {
     })()
   }
 })
+
+defineExpose({ setAttachment, setIdAndSubmit })
 </script>
 <style lang="scss" scoped>
 </style>

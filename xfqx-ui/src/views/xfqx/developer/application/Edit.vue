@@ -248,6 +248,8 @@ onMounted(() => {
     })()
   }
 })
+
+defineExpose({ setApplication })
 </script>
 <style lang="scss" scoped>
 .tips {

@@ -273,6 +273,8 @@ onMounted(() => {
     })()
   }
 })
+
+defineExpose({ setSystemApi })
 </script>
 <style lang="scss" scoped>
 .tips {

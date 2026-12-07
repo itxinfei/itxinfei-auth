@@ -233,6 +233,8 @@ onMounted(() => {
 onBeforeUnmount(() => {
   window.removeEventListener('resize', onResize)
 })
+
+defineExpose({ setStation })
 </script>
 <style lang="scss" scoped>
 </style>

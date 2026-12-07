@@ -242,6 +242,8 @@ onMounted(() => {
 onBeforeUnmount(() => {
   window.removeEventListener('resize', onResize)
 })
+
+defineExpose({ setDictionaryItem })
 </script>
 
 <style lang="scss" scoped>

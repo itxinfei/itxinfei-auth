@@ -427,6 +427,8 @@ onMounted(() => {
 onBeforeUnmount(() => {
   window.removeEventListener('resize', onResize)
 })
+
+defineExpose({ setIdAndSubmit, setUser })
 </script>
 <style lang="scss" scoped>
 </style>

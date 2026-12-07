@@ -274,6 +274,8 @@ onBeforeUnmount(() => {
     window.onresize = null
   }
 })
+
+defineExpose({ setUser })
 </script>
 
 <style lang="scss" scoped></style>

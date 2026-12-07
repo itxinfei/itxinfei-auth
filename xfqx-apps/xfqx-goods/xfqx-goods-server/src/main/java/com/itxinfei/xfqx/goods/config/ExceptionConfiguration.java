@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 全局异常处理
  */
-@Configuration
+@Configuration(proxyBeanMethods = false)
 @ControllerAdvice(annotations = {RestController.class, Controller.class})
 @ResponseBody
 public class ExceptionConfiguration extends DefaultGlobalExceptionHandler {

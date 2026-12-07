@@ -66,7 +66,8 @@ const sidebar = computed(() => settingStore.sidebar)
 const device = computed(() => settingStore.device)
 
 const user = computed(() => userStore.user || {})
-const name = computed(() => user.value.name || '')
+// 演示站常见硬刷新后用户缓存丢失，这里给兜底名，避免右上角只剩一个空圆圈
+const name = computed(() => user.value.name || (import.meta.env.VITE_DEMO === 'true' ? '演示管理员' : ''))
 const avatar = computed(() => {
   const avatarVal = user.value.avatar
   if (!avatarVal) {

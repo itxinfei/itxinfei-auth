@@ -1,0 +1,28 @@
+# 权限服务配置（Boot 4 兼容版，由旧 pd-auth-server.yml 改写）
+# 变更点：自定义键由 pinda.* 改为 xfqx.*；docket basePackage 由 com.itheima.pinda.* 改为 com.itxinfei.xfqx.*
+
+xfqx:
+  mysql:
+    database: pd_auth
+  swagger:
+    enabled: true
+    docket:
+      auth:
+        title: 权限模块
+        base-package: com.itxinfei.xfqx.authority.controller.auth
+      common:
+        title: 公共模块
+        base-package: com.itxinfei.xfqx.authority.controller.common
+      core:
+        title: 组织岗位模块
+        base-package: com.itxinfei.xfqx.authority.controller.core
+
+authentication:
+  user:
+    header-name: token
+    expire: 43200
+    pri-key: client/pri.key
+    pub-key: client/pub.key
+
+server:
+  port: 8764

@@ -1,0 +1,40 @@
+# 通用配置（Boot 4 兼容版，由旧 common.yml 改写）
+# 变更点：
+#   1. 删除 ribbon/hystrix/feign okhttp 段 —— Spring Cloud 2025 已移除 Netflix 组件，无绑定类
+#   2. spring.http.encoding 段保留 —— Boot 4 仍支持（Boot 3+ 名为 spring.http.encoding，未废弃）
+server:
+  undertow:
+    io-threads: 8
+    worker-threads: 120
+    buffer-size: 2048
+    direct-buffers: true
+
+spring:
+  http:
+    encoding:
+      charset: UTF-8
+      force: true
+      enabled: true
+  servlet:
+    multipart:
+      max-file-size: 512MB
+      max-request-size: 512MB
+
+dozer:
+  mappingFiles:
+    - classpath:dozer/global.dozer.xml
+    - classpath:dozer/biz.dozer.xml
+
+management:
+  endpoints:
+    web:
+      base-path: /actuator
+      exposure:
+        include: '*'
+  endpoint:
+    health:
+      show-details: ALWAYS
+      enabled: true
+
+id-generator:
+  machine-code: 1

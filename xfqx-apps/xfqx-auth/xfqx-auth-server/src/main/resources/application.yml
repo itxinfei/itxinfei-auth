@@ -1,0 +1,31 @@
+# 配置加载：Spring Cloud 2025 已移除 bootstrap 上下文，改由 spring.config.import
+# 显式声明要从 Nacos 拉哪些配置（common/redis/mysql 为共享配置，auth 为服务专属）
+xfqx:
+  nacos:
+    ip: ${NACOS_IP:192.168.20.88}
+    port: ${NACOS_PORT:8848}
+    namespace: ${NACOS_ID:78149618-da54-4184-81a6-43b68d18d529}
+
+spring:
+  main:
+    allow-bean-definition-overriding: true
+  application:
+    name: xfqx-auth-server
+  profiles:
+    active: dev
+  config:
+    import:
+      - optional:nacos:common.yml?group=DEFAULT_GROUP
+      - optional:nacos:redis.yml?group=DEFAULT_GROUP
+      - optional:nacos:mysql.yml?group=DEFAULT_GROUP
+      - optional:nacos:xfqx-auth-server.yml?group=DEFAULT_GROUP
+  cloud:
+    nacos:
+      discovery:
+        server-addr: ${xfqx.nacos.ip}:${xfqx.nacos.port}
+        namespace: ${xfqx.nacos.namespace}
+
+logging:
+  file:
+    path: /data/projects/logs
+    name: ${logging.file.path}/${spring.application.name}/root.log

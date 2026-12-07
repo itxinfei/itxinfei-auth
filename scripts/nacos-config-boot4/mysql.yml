@@ -1,0 +1,70 @@
+# mysql 连接配置（Boot 4 兼容版，由旧 mysql.yml 改写）
+# 变更点：
+#   1. 连接参数自定义键由 pinda.mysql.* 改为 xfqx.mysql.*（与 TenantWebMvcConfigurer 的
+#      @Value("${xfqx.mysql.database}") 对齐；其余 ip/port/username/password 代码无绑定类，
+#      供本文件内部占位引用）
+#   2. keeper 自建注释段（旧文件头注释）
+
+xfqx:
+  mysql:
+    ip: 192.168.20.88
+    port: 3306
+    database: pd_auth
+    username: root
+    password: 123456
+
+spring:
+  datasource:
+    druid:
+      username: ${xfqx.mysql.username}
+      password: ${xfqx.mysql.password}
+      url: jdbc:mysql://${xfqx.mysql.ip}:${xfqx.mysql.port}/${xfqx.mysql.database}?serverTimezone=CTT&characterEncoding=utf8&useUnicode=true&useSSL=false&autoReconnect=true&zeroDateTimeBehavior=convertToNull&allowMultiQueries=true
+      db-type: mysql
+      initial-size: 10
+      min-idle: 10
+      max-active: 500
+      max-wait: 60000
+      pool-prepared-statements: true
+      max-pool-prepared-statement-per-connection-size: 20
+      validation-query: SELECT 'x'
+      test-on-borrow: false
+      test-on-return: false
+      test-while-idle: true
+      time-between-eviction-runs-millis: 60000
+      min-evictable-idle-time-millis: 300000
+      filters: stat,wall
+      filter:
+        wall:
+          enabled: true
+          config:
+            commentAllow: true
+            multiStatementAllow: true
+            noneBaseStatementAllow: true
+      web-stat-filter:
+        enabled: true
+        url-pattern: /*
+        exclusions: "*.js , *.gif ,*.jpg ,*.png ,*.css ,*.ico , /druid/*"
+        session-stat-max-count: 1000
+        profile-enable: true
+        session-stat-enable: false
+      stat-view-servlet:
+        enabled: true
+        url-pattern: /druid/*
+        reset-enable: true
+        login-username: pinda
+        login-password: pinda
+
+mybatis-plus:
+  mapper-locations:
+    - classpath*:mapper_**/**/*Mapper.xml
+  type-aliases-package: com.itxinfei.xfqx.*.entity;com.itxinfei.xfqx.database.mybatis.typehandler
+  global-config:
+    db-config:
+      id-type: INPUT
+      insert-strategy: NOT_NULL
+      update-strategy: NOT_NULL
+      select-strategy: NOT_EMPTY
+  configuration:
+    map-underscore-to-camel-case: true
+    cache-enabled: false
+    jdbc-type-for-null: 'null'

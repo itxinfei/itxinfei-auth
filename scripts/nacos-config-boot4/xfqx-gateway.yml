@@ -1,0 +1,27 @@
+# 网关配置（Boot 4 兼容版，由旧 pd-gateway.yml 改写）
+# 变更点：
+#   1. zuul.routes → spring.cloud.gateway.routes（serviceId → lb:// 服务名）
+#   2. 删除 server.servlet.context-path 与 spring.mvc.servlet.path：
+#      WebFlux 网关统一由 bootstrap.yml 的 spring.webflux.base-path=/api 承担
+#   3. 删除 file/pay/web-manager/web-xczx 路由：对应服务不在当前仓库模块内
+
+server:
+  port: 8760
+
+spring:
+  cloud:
+    gateway:
+      routes:
+        - id: authority
+          uri: lb://xfqx-auth-server
+          predicates:
+            - Path=/authority/**
+        - id: goods
+          uri: lb://xfqx-goods-server
+          predicates:
+            - Path=/goods/**
+
+authentication:
+  user:
+    header-name: token
+    pub-key: client/pub.key

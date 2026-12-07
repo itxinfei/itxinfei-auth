@@ -19,7 +19,9 @@ function removeEl(el: HTMLElement) {
 export const hasPermission: Directive = {
   mounted(el: HTMLElement, binding) {
     const userStore = useUserStore()
-    const permissions = userStore.permissions || []
+    const permissions: string[] = userStore.permissions || []
+    // 超级管理员用 *:*:* 通配，逐条精确比对会把所有操作按钮都删掉
+    if (permissions.includes('*:*:*')) return
     const value = binding.value
     let flag = true
     for (const v of value) {
@@ -37,7 +39,12 @@ export const hasPermission: Directive = {
 export const hasNoPermission: Directive = {
   mounted(el: HTMLElement, binding) {
     const userStore = useUserStore()
-    const permissions = userStore.permissions || []
+    const permissions: string[] = userStore.permissions || []
+    // 超管拥有全部权限，hasNoPermission 语义下应隐藏元素
+    if (permissions.includes('*:*:*')) {
+      removeEl(el)
+      return
+    }
     const value = binding.value
     let flag = true
     for (const v of value) {
@@ -55,7 +62,9 @@ export const hasNoPermission: Directive = {
 export const hasAnyPermission: Directive = {
   mounted(el: HTMLElement, binding) {
     const userStore = useUserStore()
-    const permissions = userStore.permissions || []
+    const permissions: string[] = userStore.permissions || []
+    // 超级管理员用 *:*:* 通配，逐条精确比对会把所有操作按钮都删掉
+    if (permissions.includes('*:*:*')) return
     const value = binding.value
     let flag = false
     for (const v of value) {

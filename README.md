@@ -73,7 +73,7 @@ Nacos 是唯一必需的中间件，服务端口、数据源、JWT 密钥路径�
 2. 新建命名空间，记下**命名空间 ID**（不是名称）
 3. 在命名空间内创建配置集：`common.yml`、`redis.yml`、`mysql.yml`，以及各服务自身的 `yml`（数据源、Redis 地址、`server.port` 都在这里）
 
-> 仓库内不保存 Nacos 配置集源文件（早期 `nacos_config.zip` 已移除）。网关端口默认 8760、上下文路径 `/api` 写在 `xfqx-apps/xfqx-gateway/src/main/resources/bootstrap.yml` 里；权限服务与商品服务的端口由 Nacos 配置集决定。
+> Boot 4 兼容的配置集源文件（Boot 4 兼容版，zuul 路由已改写为 gateway 路由）放在 `scripts/nacos-config-boot4/`，共 6 份（common/redis/mysql + 三服务各自配置），发布到 Nacos 命名空间即可。网关端口默认 8760、`/api` 前缀写在 `xfqx-apps/xfqx-gateway/src/main/resources/application.yml` 里（`spring.webflux.base-path`）；权限服务与商品服务的端口由 Nacos 配置集决定。注意 Spring Cloud 2025 已移除 bootstrap 上下文，三服务均用 `spring.config.import` 显式声明 Nacos 配置拉取。
 
 4. 改 `xfqx-parent/pom.xml` 里三个属性，指向你自己的环境：
 

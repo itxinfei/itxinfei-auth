@@ -156,8 +156,8 @@
               v-model="msgsCenterInfo.msgsCenterInfoDTO.isSingleHandle"
               :disabled="type==='view'"
             >
-              <el-radio-button :label="true">{{ $t('common.yes') }}</el-radio-button>
-              <el-radio-button :label="false">{{ $t('common.no') }}</el-radio-button>
+              <el-radio-button :value="true">{{ $t('common.yes') }}</el-radio-button>
+              <el-radio-button :value="false">{{ $t('common.no') }}</el-radio-button>
             </el-radio-group>
           </el-form-item>
         </el-col>

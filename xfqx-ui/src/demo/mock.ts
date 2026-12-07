@@ -250,6 +250,8 @@ const SMS_RECORDS = Array.from({ length: 12 }).map((_, i) => ({
   templateId: `XFQX_${1001 + (i % 11)}`,
   receiver: `138****${String(6600 + i * 11).slice(-4)}`,
   draft: i % 5 === 4 ? '1' : '0',
+  // 列表用 status.code 决定状态徽标，缺这段会读到 undefined.code 抛错
+  status: { code: ['SUCCESS', 'WAITING', 'FAIL'][i % 3], desc: ['发送成功', '待发送', '发送失败'][i % 3] },
   createTime: time(i, 11, 8 + i)
 }))
 

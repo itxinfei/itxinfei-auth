@@ -224,7 +224,7 @@
       :before-close="closeDrawer"
       direction="rtl"
     >
-      <template #title>
+      <template #header>
         <div class="clearfix">
           <el-badge
             :type="(currentRow.type && currentRow.type.code == 'OPT') ? 'success' : 'danger' "

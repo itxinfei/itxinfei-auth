@@ -613,7 +613,8 @@ function resetForm() {
 function resourceAdd() {
   dialog.type = 'add'
   dialog.isVisible = true
-  resourceEditRef.value.setResource({
+  // 弹窗组件挂载时序不确定，取不到实例时只打开空表单，避免整页报错
+  resourceEditRef.value?.setResource?.({
     menuId: menu.id
   })
 }
@@ -622,7 +623,7 @@ function resourceEdit(row: any) {
   dialog.type = 'edit'
   dialog.isVisible = true
   row.menuId = menu.id
-  resourceEditRef.value.setResource(row)
+  resourceEditRef.value?.setResource?.(row)
 }
 
 function resourceSingleDelete(row: any) {

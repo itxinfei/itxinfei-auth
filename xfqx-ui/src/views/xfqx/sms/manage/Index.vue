@@ -253,13 +253,13 @@ const pagination = reactive({ size: 10, current: 1 })
 const statusFilters = computed(() => converEnum(commonStore.enums.TaskStatus))
 
 // 原 filters.statusFilter（模板管道 {{ x | statusFilter }}）迁移为函数调用
-function statusFilter(status: { code: string }): 'danger' | 'success' | 'error' {
-  const map = {
+function statusFilter(status?: { code?: string }): 'danger' | 'success' | 'error' {
+  const map: Record<string, 'danger' | 'success' | 'error'> = {
     WAITING: 'danger',
     SUCCESS: 'success',
     FAIL: 'error'
   }
-  return map[status.code] || 'success'
+  return map[status?.code || ''] || 'success'
 }
 
 // 原组件 watch $route 重新查询

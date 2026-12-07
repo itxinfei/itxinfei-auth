@@ -76,8 +76,8 @@
               v-model="msgsCenterInfo.receiveType"
               :disabled="type==='view' || disabledReceiveType"
             >
-              <el-radio-button label="user">用户</el-radio-button>
-              <el-radio-button label="role">角色</el-radio-button>
+              <el-radio-button value="user">用户</el-radio-button>
+              <el-radio-button value="role">角色</el-radio-button>
             </el-radio-group>
           </el-form-item>
         </el-col>

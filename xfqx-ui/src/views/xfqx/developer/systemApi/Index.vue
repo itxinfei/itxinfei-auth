@@ -232,7 +232,7 @@
       :before-close="closeDrawer"
       direction="rtl"
     >
-      <template #title>
+      <template #header>
         <div class="clearfix">{{ currentRow.path }}</div>
       </template>
       <el-scrollbar style="height: 100%;">

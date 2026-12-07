@@ -42,6 +42,7 @@ lettuce:
   storage: generic
   channel: j2cache
   scheme: redis
+  namespace: xfqx
   hosts: ${xfqx.redis.ip}:${xfqx.redis.port}
   password: ${xfqx.redis.password}
   database: ${xfqx.redis.database}

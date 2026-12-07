@@ -2,11 +2,9 @@
   <div class="sidebar-logo-container" :class="{ collapse }">
     <transition name="sidebarLogoFade">
       <router-link v-if="collapse" key="collapse" class="sidebar-logo-link" to="/">
-        <img v-if="logo" :src="logo" class="sidebar-logo" />
-        <h1 v-else class="sidebar-title">{{ title }}</h1>
+        <h1 class="sidebar-title is-collapse">{{ title }}</h1>
       </router-link>
       <router-link v-else key="expand" class="sidebar-logo-link" to="/">
-        <img v-if="logo" class="sidebar-logo" :src="logo" />
         <h1 class="sidebar-title">{{ systemTitle }}</h1>
       </router-link>
     </transition>
@@ -20,8 +18,6 @@
  * 仓库：https://gitee.com/itxinfei/xfqx
  * 描述：侧栏 Logo
  */
-import { computed } from 'vue'
-
 const props = defineProps({
   collapse: {
     type: Boolean,
@@ -29,15 +25,9 @@ const props = defineProps({
   }
 })
 
-// 原 image require 在 Vite 下改用 import.meta.glob 静态导入
-const logoModules = import.meta.glob('@/assets/brand/*.png')
-const logo = computed(() => {
-  const file = Object.keys(logoModules).find((f) => f.endsWith('/full-white-transparent.png'))
-  return file ? (logoModules[file] as any) : ''
-})
-
-const title = ''
-const systemTitle = '微服务权限管理平台'
+// 品牌位用文字标识，避免沿用第三方框架的图形
+const title = '心飞'
+const systemTitle = '心飞权限 XFQX'
 </script>
 
 <style lang="scss" scoped>

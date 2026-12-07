@@ -27,7 +27,8 @@
           {{ $t("table.more") }}
           <i class="el-icon-arrow-down el-icon--right" />
         </el-button>
-        <el-dropdown-menu #dropdown>
+        <template #dropdown>
+            <el-dropdown-menu>
           <el-dropdown-item
             v-has-permission="['file:add']"
             @click="upload"
@@ -41,6 +42,7 @@
             @click="batchDownload"
           >{{ $t("table.download") }}</el-dropdown-item>
         </el-dropdown-menu>
+          </template>
       </el-dropdown>
     </div>
 

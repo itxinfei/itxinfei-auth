@@ -45,7 +45,8 @@
           {{ $t('table.more') }}
           <el-icon class="el-icon--right"><ArrowDown /></el-icon>
         </el-button>
-        <el-dropdown-menu #dropdown>
+        <template #dropdown>
+            <el-dropdown-menu>
           <el-dropdown-item
             v-has-permission="['role:add']"
             @click="add"
@@ -59,6 +60,7 @@
             @click="exportExcel"
           >{{ $t('table.export') }}</el-dropdown-item>
         </el-dropdown-menu>
+          </template>
       </el-dropdown>
     </div>
     <el-card shadow="never" style="margin-top: 10px;">
@@ -149,7 +151,8 @@
                 {{ $t('table.more') }}
                 <el-icon class="el-icon--right"><ArrowDown /></el-icon>
               </span>
-              <el-dropdown-menu #dropdown>
+              <template #dropdown>
+            <el-dropdown-menu>
                 <el-dropdown-item
                   v-hasPermission="['role:delete']"
                   :icon="Delete"
@@ -169,6 +172,7 @@
                   @click="authResource(row)"
                 >配置</el-dropdown-item>
               </el-dropdown-menu>
+          </template>
             </el-dropdown>
 
             <el-link

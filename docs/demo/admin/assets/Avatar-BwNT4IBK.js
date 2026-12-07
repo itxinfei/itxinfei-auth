@@ -1,0 +1,1 @@
+export{t as default}from"./Avatar-BM_l6Qng.js";

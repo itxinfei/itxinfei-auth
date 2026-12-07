@@ -51,7 +51,7 @@ const router = createRouter({
           path: 'dashboard',
           component: () => import('@/views/dashboard/index.vue'),
           name: 'Dashboard',
-          meta: { title: 'dashboard', icon: 'dashboard', affix: true }
+          meta: { title: '工作台', icon: '', affix: true }
         }
       ]
     },
@@ -121,7 +121,8 @@ let asyncRouter: any = null
 const modules = import.meta.glob('@/views/**/*.vue')
 
 function view(path: string) {
-  const file = `src/views/${path}.vue`
+  // import.meta.glob('@/views/**/*.vue') 的 key 是 /src/views/... 绝对形式，缺前导斜杠会全部落到 404
+  const file = `/src/views/${path}.vue`
   return modules[file] || (() => import('@/views/error-page/404.vue'))
 }
 

@@ -36,7 +36,8 @@
             {{ $t('table.more') }}
             <el-icon class="el-icon--right"><ArrowDown /></el-icon>
           </el-button>
-          <el-dropdown-menu #dropdown>
+          <template #dropdown>
+            <el-dropdown-menu>
             <el-dropdown-item
               v-has-permission="['dict:add']"
               @click="add"
@@ -50,6 +51,7 @@
               @click="exportExcel"
             >{{ $t('table.export') }}</el-dropdown-item>
           </el-dropdown-menu>
+          </template>
         </el-dropdown>
       </div>
 
@@ -178,6 +180,7 @@ import { useI18n } from 'vue-i18n'
 import Pagination from '@/components/Pagination/index.vue'
 import DictionaryItemEdit from './DictionaryItemEdit.vue'
 import dictionaryItemApi from '@/api/DictionaryItem.js'
+import dictionaryApi from '@/api/Dictionary.js'
 
 const { t } = useI18n()
 
@@ -201,7 +204,7 @@ const queryParams = reactive<Record<string, any>>({
 const sort = reactive<Record<string, any>>({})
 const selection = ref<any[]>([])
 const loading = ref(false)
-const dictionary = reactive({
+const dictionary = reactive<Record<string, any>>({
   id: null,
   code: ''
 })
@@ -216,7 +219,21 @@ const pagination = reactive({
 const tableRef = ref<any>(null)
 const editRef = ref<any>(null)
 
-onMounted(() => {
+onMounted(async () => {
+  // 演示环境没有左侧字典列表可点，自动选中第一个字典，避免页面只剩“点击字典查看详情”
+  if (import.meta.env.VITE_DEMO === 'true' && queryParams.dictionaryId === -1) {
+    try {
+      const res: any = await dictionaryApi.page({ pageNum: 1, pageSize: 1 })
+      const first = res?.data?.records?.[0]
+      if (first) {
+        Object.assign(dictionary, { id: first.id, code: first.code })
+        queryParams.dictionaryId = first.id
+        if (first.name) dictionary.name = first.name
+      }
+    } catch {
+      /* 取不到字典列表时保持空态 */
+    }
+  }
   fetch({
     ...queryParams,
     ...sort

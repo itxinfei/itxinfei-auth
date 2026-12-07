@@ -1,5 +1,22 @@
 <template>
   <div class="login-container">
+    <section class="login-brand">
+      <div class="brand-line">
+        <span class="brand-glyph">QX</span>
+        <span class="brand-text">
+          <b>心飞权限</b>
+          <i>XFQX ACCESS</i>
+        </span>
+      </div>
+      <h1>用户、角色、菜单、数据范围，一套底座</h1>
+      <p>网关统一鉴权，业务服务只认透传身份；新业务接进来只配菜单和接口。</p>
+      <ul class="brand-points">
+        <li>四级权限粒度：菜单、按钮、接口、数据范围</li>
+        <li>令牌短周期 + 续期，登出即进黑名单</li>
+        <li>登录、授权变更、越权拒绝三类日志分开留痕</li>
+      </ul>
+    </section>
+
     <el-form
       ref="loginFormRef"
       :model="loginForm"
@@ -9,7 +26,8 @@
       label-position="left"
     >
       <div class="title-container">
-        <img src="/src/assets/brand/full-transparent.png" alt="" />
+        <span class="form-title">登录控制台</span>
+        <span class="form-sub">演示环境 · 账号已预填</span>
       </div>
       <span v-if="login.type === 'up'">
         <el-form-item v-show="isMultiTenant" prop="tenant">
@@ -60,7 +78,8 @@
             class="form-item-width code-input"
             @keyup.enter="handleLogin"
           />
-          <img :src="imageCode" alt="codeImage" class="code-image" @click="getCodeImage" />
+          <span v-if="isDemo" class="code-demo">免验证码</span>
+          <img v-else :src="imageCode" alt="验证码" class="code-image" @click="getCodeImage" />
         </el-form-item>
         <el-button
           :loading="loading"
@@ -69,7 +88,7 @@
           @click.prevent="handleLogin"
         >{{ $t("login.logIn") }}</el-button>
       </span>
-      <span class="login-footer">© 2020 - 心飞物流集团</span>
+      <span class="login-footer">© 2026 心飞软件 · 心飞权限 XFQX</span>
     </el-form>
   </div>
 </template>
@@ -100,12 +119,14 @@ const userStore = useUserStore()
 const isMultiTenant = import.meta.env.VITE_APP_IS_MULTI_TENANT === 'true'
 
 // 是否启用多租户
+const isDemo = import.meta.env.VITE_DEMO === 'true'
 const login = reactive({ type: 'up' })
 const loginForm = reactive({
-  account: '',
-  password: '',
+  // 演示站预填 admin / 123456（验证码在演示环境不校验）
+  account: isDemo ? 'admin' : '',
+  password: isDemo ? '123456' : '',
   tenant: '0000',
-  code: ''
+  code: isDemo ? '1234' : ''
 })
 const rules = {
   account: [
@@ -200,32 +221,129 @@ function loginSuccessCallback(_user: any) {
 </script>
 
 <style lang="scss" scoped>
-// 分栏登录：左 65% 品牌，右表单；背景图只铺左栏（::before inset 0 35% 0 0）
+// 分栏登录：左侧项目品牌，右侧表单；两侧各自独立居中
 .login-container {
   position: relative;
   display: grid;
-  grid-template-columns: 65% 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(380px, 460px);
   width: 100%;
   min-height: 100vh;
 
-  &::before {
-    content: '';
-    position: absolute;
-    inset: 0 35% 0 0;
-    background: url('@/assets/background.png') center no-repeat;
-    background-size: cover;
+  .login-brand {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 18px;
+    padding: 64px 8vw;
+    background: #1f2733;
+    color: #e5e7eb;
+
+    .brand-line {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .brand-glyph {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      background: #d92e2c;
+      color: #fff;
+      font: 600 16px/1 ui-monospace, monospace;
+      letter-spacing: 0.04em;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+
+      b {
+        font-size: 18px;
+        font-weight: 600;
+        color: #f9fafb;
+      }
+
+      i {
+        font: 11px/1 ui-monospace, monospace;
+        font-style: normal;
+        letter-spacing: 0.16em;
+        color: #9ca3af;
+      }
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 28px;
+      line-height: 1.35;
+      font-weight: 600;
+      color: #fff;
+      max-width: 520px;
+    }
+
+    p {
+      margin: 0;
+      max-width: 520px;
+      font-size: 14px;
+      line-height: 1.8;
+      color: #b6bec9;
+    }
+
+    .brand-points {
+      margin: 8px 0 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 10px;
+
+      li {
+        position: relative;
+        padding-left: 16px;
+        font-size: 13px;
+        color: #9ca3af;
+
+        &::before {
+          content: '';
+          position: absolute;
+          left: 0;
+          top: 8px;
+          width: 6px;
+          height: 6px;
+          border-radius: 50%;
+          background: #d92e2c;
+        }
+      }
+    }
   }
 
   .login-form {
-    position: relative;
-    z-index: 1;
-    grid-column: 2;
-    place-self: center;
-    width: 320px;
-    min-height: 440px;
-    padding: 36px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 48px 56px;
     background: #fff;
-    border-radius: 3px;
+
+    .title-container {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 26px;
+
+      .form-title {
+        font-size: 20px;
+        font-weight: 600;
+        color: #1f2733;
+      }
+
+      .form-sub {
+        font-size: 12px;
+        color: #9ca3af;
+      }
+    }
 
     .code-input {
       display: flex;
@@ -236,6 +354,18 @@ function loginSuccessCallback(_user: any) {
       .el-input {
         flex: 1;
       }
+    }
+
+    .code-demo {
+      height: 40px;
+      display: inline-flex;
+      align-items: center;
+      padding: 0 10px;
+      border: 1px dashed #d1d5db;
+      border-radius: 4px;
+      color: #9ca3af;
+      font-size: 12px;
+      white-space: nowrap;
     }
 
     .code-image {
@@ -259,35 +389,26 @@ function loginSuccessCallback(_user: any) {
   }
 
   .login-footer {
-    position: fixed;
-    bottom: 1rem;
-    width: 100%;
+    margin-top: 18px;
     text-align: center;
-    color: white;
-    font-size: 0.85rem;
-    line-height: 1rem;
-    height: 1rem;
+    color: #9ca3af;
+    font-size: 12px;
   }
 }
 
-@media screen and (max-width: 970px) {
+@media screen and (max-width: 900px) {
   .login-container {
     grid-template-columns: 1fr;
 
-    &::before {
-      inset: 0;
+    .login-brand {
+      padding: 32px 24px;
     }
 
     .login-form {
-      grid-column: 1;
-      max-width: 360px;
+      padding: 32px 24px 48px;
+      max-width: 460px;
       margin: 0 auto;
-
-      // 原品牌图 459×107 硬尺寸，窄屏会被单列顶出横向滚动
-      .title-container img {
-        max-width: 100%;
-        height: auto;
-      }
+      width: 100%;
     }
   }
 }

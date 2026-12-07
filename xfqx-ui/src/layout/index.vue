@@ -1,6 +1,6 @@
 <template>
   <div :class="classObj" class="app-wrapper">
-    <div v-if="device === 'mobile' && sidebar.opened" class="drawer-bg" @click="handleClickOutside" />
+    <div v-if="device === 'mobile' && sidebarState.opened" class="drawer-bg" @click="handleClickOutside" />
     <sidebar class="sidebar-container" />
     <div :class="{ hasTagsView: multipage }" class="main-container">
       <div :class="{ 'fixed-header': fixHeader }">
@@ -31,16 +31,17 @@ useResizeHandler()
 
 const settingStore = useSettingStore()
 
-const sidebar = computed(() => settingStore.sidebar)
+// 注意：不能叫 sidebar —— 模板里的 <sidebar> 会被解析成这个同名绑定，组件就渲染不出来
+const sidebarState = computed(() => settingStore.sidebar)
 const device = computed(() => settingStore.device)
 const settingBarOpened = computed(() => settingStore.settingBarOpened)
 const multipage = computed(() => settingStore.multipage)
 const fixHeader = computed(() => settingStore.fixHeader)
 
 const classObj = computed(() => ({
-  hideSidebar: !sidebar.value.opened,
-  openSidebar: sidebar.value.opened,
-  withoutAnimation: sidebar.value.withoutAnimation,
+  hideSidebar: !sidebarState.value.opened,
+  openSidebar: sidebarState.value.opened,
+  withoutAnimation: sidebarState.value.withoutAnimation,
   mobile: device.value === 'mobile'
 }))
 

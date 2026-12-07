@@ -6,15 +6,15 @@
           <div class="stat-float">
             <img src="@/assets/wd.png" class="stat-logo" />
             <div class="stat-block">
-              <div class="stat-name">昌平网点</div>
-              <div class="stat-sub">北京省/北京市/昌平区/金燕龙</div>
+              <div class="stat-name">心飞软件 · 武汉</div>
+              <div class="stat-sub">湖北省/武汉市/东湖高新区/研发中心</div>
             </div>
             <div class="stat-block">
-              <div class="stat-num">0</div>
+              <div class="stat-num">6</div>
               <div class="stat-sub">下属机构</div>
             </div>
             <div class="stat-block">
-              <div class="stat-num">120</div>
+              <div class="stat-num">128</div>
               <div class="stat-sub">系统员工</div>
             </div>
           </div>
@@ -25,29 +25,29 @@
           <div class="stat-float">
             <img src="@/assets/dfpzy.png" class="stat-logo stat-logo-offset" />
             <div class="stat-block">
-              <div class="stat-num stat-num-danger">65</div>
-              <div class="stat-sub">待分配作业范围</div>
+              <div class="stat-num stat-num-danger">12</div>
+              <div class="stat-sub">待授权角色</div>
             </div>
             <img src="@/assets/qjdb.png" class="stat-logo stat-logo-offset" />
             <div class="stat-block">
-              <div class="stat-num stat-num-danger">3456</div>
-              <div class="stat-sub">取件待办</div>
+              <div class="stat-num stat-num-danger">37</div>
+              <div class="stat-sub">今日越权拒绝</div>
             </div>
             <img src="@/assets/pjdb.png" class="stat-logo stat-logo-offset" />
             <div class="stat-block">
-              <div class="stat-num stat-num-danger">120</div>
-              <div class="stat-sub">派件待办</div>
+              <div class="stat-num stat-num-danger">8</div>
+              <div class="stat-sub">未读消息</div>
             </div>
           </div>
         </el-card>
       </el-col>
     </el-row>
-    <!-- 订单总量 订单分布-->
+    <!-- 登录趋势 / 登录地域分布-->
     <el-row :gutter="20" class="dashboard-row">
       <el-col :xs="24" :sm="12">
         <el-card class="hots">
           <template #header>
-            <span class="header-title">订单总量</span>
+            <span class="header-title">登录趋势</span>
           </template>
           <div ref="chartRef" class="chart"></div>
         </el-card>
@@ -55,73 +55,73 @@
       <el-col :xs="24" :sm="12">
         <el-card class="hots">
           <template #header>
-            <span class="header-title">订单分布</span>
+            <span class="header-title">登录地域分布</span>
           </template>
           <div ref="mapRef" class="chart"></div>
         </el-card>
       </el-col>
     </el-row>
-    <!-- 订单总量 订单分布 /-->
+    <!-- 登录趋势 / 登录地域分布 /-->
     <!-- 作业信息 -->
     <el-card class="hots">
       <template #header>
-        <span class="header-title">作业信息</span>
+        <span class="header-title">账号与权限概况</span>
       </template>
       <div class="work-float">
         <el-card class="box-card work-card">
           <div>
-            <span class="work-num">300</span>
-            <br />取件任务
+            <span class="work-num">128</span>
+            <br />账号总数
           </div>
           <div class="work-item">
-            <span class="work-num">300</span>
-            <br />仓库任务
+            <span class="work-num">121</span>
+            <br />启用中
           </div>
           <div class="work-item">
-            <span class="work-num">300</span>
-            <br />派件任务
+            <span class="work-num">7</span>
+            <br />已停用
           </div>
         </el-card>
         <el-card class="box-card work-card" shadow="hover">
           <div>
-            <span class="work-num">300</span>
-            <br />取件任务待派遣
+            <span class="work-num">12</span>
+            <br />角色总数
           </div>
           <div class="work-item">
-            <span class="work-num">300</span>
-            <br />仓库任务
+            <span class="work-num">94</span>
+            <br />绑定用户
           </div>
           <div class="work-item">
-            <span class="work-num">300</span>
-            <br />派件任务
+            <span class="work-num">12</span>
+            <br />待授权
           </div>
         </el-card>
         <el-card class="box-card work-card" shadow="hover">
           <div>
-            <span class="work-num">300</span>
-            <br />取件任务
+            <span class="work-num">46</span>
+            <br />接口总数
           </div>
           <div class="work-item">
-            <span class="work-num">300</span>
-            <br />仓库任务
+            <span class="work-num">9</span>
+            <br />对外开放
           </div>
           <div class="work-item">
-            <span class="work-num">300</span>
-            <br />派件任务
+            <span class="work-num">37</span>
+            <br />需鉴权
           </div>
         </el-card>
         <el-card class="box-card work-card" shadow="hover">
           <div>
-            <span class="work-num">300</span>
-            <br />取件任务
+            <span class="work-num">12</span>
+            <br />接入应用
           </div>
           <div class="work-item">
-            <span class="work-num">300</span>
-            <br />仓库任务
+            <span class="work-num">11</span>
+            <br />在线
           </div>
           <div class="work-item">
-            <span class="work-num">300</span>
-            <br />派件任务
+            <span class="work-num">1</span>
+            <br />停用
           </div>
         </el-card>
 
@@ -160,18 +160,31 @@ function storeChart(el: HTMLDivElement | undefined, option: any) {
 function chinaConfigure() {
   storeChart(mapRef.value, {
     backgroundColor: '#fff',
-    tooltip: {},
+    tooltip: { trigger: 'item', formatter: '{b}<br/>登录 {c} 人次' },
+    // geo + map 组合下必须给 visualMap，否则区域不上色只剩底图轮廓
+    visualMap: {
+      min: 0,
+      max: 900,
+      left: 10,
+      bottom: 10,
+      text: ['高', '低'],
+      calculable: true,
+      inRange: { color: ['#fdebe6', '#f6b9a8', '#e05635'] },
+      textStyle: { color: '#606266', fontSize: 12 }
+    },
     geo: {
       map: 'china',
       roam: true,
       label: {
         show: true,
-        textStyle: { color: 'rgba(0,0,0,0.4)' }
+        color: 'rgba(0, 0, 0, 0.45)',
+        fontSize: 11
       },
       itemStyle: {
-        borderColor: 'rgba(0, 0, 0, 0.2)',
+        areaColor: '#f5f6fa',
+        borderColor: 'rgba(0, 0, 0, 0.15)',
         emphasis: {
-          areaColor: null,
+          areaColor: '#f6b9a8',
           shadowOffsetX: 0,
           shadowOffsetY: 0,
           shadowBlur: 20,
@@ -181,18 +194,19 @@ function chinaConfigure() {
       }
     },
     series: [
-      { type: 'scatter', coordinateSystem: 'geo' },
       {
-        name: '启动次数',
+        name: '登录人次',
         type: 'map',
         geoIndex: 0,
         data: [
-          { name: '北京', value: 599 },
+          { name: '湖北', value: 810 },
           { name: '上海', value: 142 },
           { name: '黑龙江', value: 44 },
-          { name: '深圳', value: 92 },
-          { name: '湖北', value: 810 },
-          { name: '四川', value: 453 }
+          { name: '广东', value: 92 },
+          { name: '四川', value: 453 },
+          { name: '北京', value: 268 },
+          { name: '浙江', value: 196 },
+          { name: '江苏', value: 174 }
         ]
       }
     ]
@@ -204,7 +218,7 @@ function aa() {
     title: { left: 'center' },
     series: [
       {
-        name: '半径模式',
+        name: '角色分布',
         type: 'pie',
         radius: [20, 110],
         center: ['60%', '40%'],
@@ -212,13 +226,13 @@ function aa() {
         label: { show: false },
         emphasis: { label: { show: true } },
         data: [
-          { value: 7, name: '待出库' },
-          { value: 6, name: '未出库' },
-          { value: 5, name: '已出库' },
-          { value: 4, name: '已出库1' },
-          { value: 3, name: '已出库2' },
-          { value: 2, name: '已出库3' },
-          { value: 1, name: '已出库4' }
+          { value: 7, name: '超级管理员' },
+          { value: 6, name: '系统管理员' },
+          { value: 5, name: '安全审计员' },
+          { value: 4, name: '应用开发者' },
+          { value: 3, name: '部门主管' },
+          { value: 2, name: '短信运营' },
+          { value: 1, name: '只读观察员' }
         ]
       }
     ]
@@ -255,7 +269,7 @@ onMounted(() => {
     yAxis: [{ type: 'value' }],
     series: [
       {
-        name: '每月花费',
+        name: '每月登录人次',
         type: 'bar',
         barWidth: '60%',
         data: [995, 666, 444, 858, 654, 236, 645, 546, 846, 225, 547, 356]
@@ -367,7 +381,8 @@ onBeforeUnmount(() => {
 }
 
 .hots {
-  height: 400px;
+  /* 固定 400px 会小于“卡片头 + 内边距 + 图表 337px”，出现内部滚动条 */
+  min-height: 400px;
   position: relative;
 
   .header-title {

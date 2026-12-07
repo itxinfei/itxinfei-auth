@@ -21,6 +21,12 @@ import elDragDialog from '@/directive/el-drag-dialog'
 
 const app = createApp(App)
 
+// 演示构建：先接管请求与清会话，再挂应用，保证访客落在登录页
+if (import.meta.env.VITE_DEMO === 'true') {
+  const { installDemo } = await import('@/demo')
+  await installDemo()
+}
+
 const pinia = createPinia()
 pinia.use(createPersistedState())
 app.use(pinia)

@@ -28,7 +28,8 @@
                 {{ $t('table.more') }}
                 <el-icon class="el-icon--right"><ArrowDown /></el-icon>
               </el-button>
-              <el-dropdown-menu #dropdown>
+              <template #dropdown>
+            <el-dropdown-menu>
                 <el-dropdown-item
                   v-has-permission="['org:add']"
                   @click="add"
@@ -42,6 +43,7 @@
                   @click="exportExcel"
                 >{{ $t('table.export') }}</el-dropdown-item>
               </el-dropdown-menu>
+          </template>
             </el-dropdown>
           </div>
           <el-tree
@@ -49,6 +51,7 @@
             :check-strictly="true"
             :data="orgTree"
             :filter-node-method="filterNode"
+            :props="{ label: 'name', children: 'children' }"
             default-expand-all
             highlight-current
             node-key="id"
@@ -108,7 +111,7 @@
             </el-form>
           </div>
         </el-card>
-        <el-card class="box-card" style="margin-top: -2rem;">
+        <el-card class="box-card submit-card">
           <el-row>
             <el-col :span="24" style="text-align: center">
               <el-button
@@ -332,6 +335,10 @@ function resetForm() {
 }
 .el-card.is-always-shadow {
   box-shadow: none;
+}
+/* 原 Vue2 用 -2rem 让按钮卡压住表单卡底部，EP2 卡片内边距更大导致按钮溢出卡片，改为正常间距 */
+.submit-card {
+  margin-top: 8px;
 }
 .el-card {
   border-radius: 0;

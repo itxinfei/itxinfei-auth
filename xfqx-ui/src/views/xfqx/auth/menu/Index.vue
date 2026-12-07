@@ -36,7 +36,8 @@
                   {{ $t('table.more') }}
                   <el-icon class="el-icon--right"><ArrowDown /></el-icon>
                 </el-button>
-                <el-dropdown-menu #dropdown>
+                <template #dropdown>
+            <el-dropdown-menu>
                   <el-dropdown-item
                     v-has-permission="['menu:add']"
                     @click="add"
@@ -50,6 +51,7 @@
                     @click="exportExcel"
                   >{{ $t('table.export') }}</el-dropdown-item>
                 </el-dropdown-menu>
+          </template>
               </el-dropdown>
             </el-tooltip>
           </div>
@@ -157,7 +159,7 @@
             </el-form>
           </div>
         </el-card>
-        <el-card class="box-card" style="margin-top: -2rem;">
+        <el-card class="box-card submit-card">
           <el-row>
             <el-col :span="24" style="text-align: center">
               <el-button
@@ -200,7 +202,8 @@
                   {{ $t('table.more') }}
                   <el-icon class="el-icon--right"><ArrowDown /></el-icon>
                 </el-button>
-                <el-dropdown-menu #dropdown>
+                <template #dropdown>
+            <el-dropdown-menu>
                   <el-dropdown-item
                     v-has-permission="['resource:add']"
                     :disabled="!menu.id"
@@ -211,6 +214,7 @@
                     @click="resourceBatchDelete"
                   >{{ $t('table.delete') }}</el-dropdown-item>
                 </el-dropdown-menu>
+          </template>
               </el-dropdown>
             </div>
 
@@ -726,6 +730,10 @@ initMenuTree()
 }
 .el-card.is-always-shadow {
   box-shadow: none;
+}
+/* 原 Vue2 用 -2rem 叠按钮卡，EP2 下会盖住表单，改为正常间距 */
+.submit-card {
+  margin-top: 8px;
 }
 .el-card {
   border-radius: 0;

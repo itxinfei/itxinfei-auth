@@ -1,10 +1,11 @@
 <template>
   <section class="app-main">
-    <transition name="fade-transform" mode="out-in">
+    <!-- 页面多为多根节点，transition 包 keep-alive 会在切换时报 insertBefore 错误，这里去掉过渡只留缓存 -->
+    <router-view v-slot="{ Component }">
       <keep-alive>
-        <router-view :key="key" />
+        <component :is="Component" :key="key" />
       </keep-alive>
-    </transition>
+    </router-view>
   </section>
 </template>
 

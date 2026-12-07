@@ -1,0 +1,1 @@
+var e=`/xfqx/demo/admin/assets/8f5b60ef00714a399ee544d331231820-DALhxuaN.jpeg`;export{e as default};

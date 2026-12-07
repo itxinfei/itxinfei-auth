@@ -16,9 +16,7 @@
 
       <el-dropdown class="avatar-container right-menu-item hover-effect" trigger="click">
         <div class="avatar-wrapper">
-          <el-avatar fit="fill" :src="avatar">
-            <el-avatar>{{ name.charAt(0) }}</el-avatar>
-          </el-avatar>
+          <el-avatar :size="30" fit="fill" :src="avatar">{{ name.charAt(0) }}</el-avatar>
           <span class="user-name">{{ name }}</span>
         </div>
         <template #dropdown>
@@ -119,3 +117,72 @@ function deleteCache() {
 
 const { t } = useI18n()
 </script>
+
+<style lang="scss" scoped>
+.navbar {
+  height: 50px;
+  display: flex;
+  align-items: center;
+  position: relative;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 21, 41, 0.08);
+
+  .hamburger-container {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+    cursor: pointer;
+    transition: background 0.3s;
+
+    &:hover {
+      background: rgba(0, 0, 0, 0.025);
+    }
+  }
+
+  .breadcrumb-container {
+    display: flex;
+    align-items: center;
+    font-size: 14px;
+  }
+
+  .right-menu {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    height: 100%;
+
+    .right-menu-item {
+      display: inline-flex;
+      align-items: center;
+      height: 100%;
+      padding: 0 10px;
+      font-size: 16px;
+      color: #5a5e66;
+
+      &.hover-effect {
+        cursor: pointer;
+        transition: background 0.3s;
+
+        &:hover {
+          background: rgba(0, 0, 0, 0.025);
+        }
+      }
+    }
+
+    .avatar-container {
+      .avatar-wrapper {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+
+        .user-name {
+          font-size: 14px;
+          color: #606266;
+        }
+      }
+    }
+  }
+}
+</style>

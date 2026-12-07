@@ -15,11 +15,13 @@
               <el-button>
                 {{ $t('table.more') }}<el-icon class="el-icon--right"><ArrowDown /></el-icon>
               </el-button>
-              <el-dropdown-menu #dropdown>
+              <template #dropdown>
+            <el-dropdown-menu>
                 <el-dropdown-item v-has-permission="['role:add']" @click="add">{{ $t('table.add') }}</el-dropdown-item>
                 <el-dropdown-item v-has-permission="['role:delete']" @click="batchDelete">{{ $t('table.delete') }}</el-dropdown-item>
                 <el-dropdown-item v-has-permission="['role:export']" @click="exportExcel">{{ $t('table.export') }}</el-dropdown-item>
               </el-dropdown-menu>
+          </template>
             </el-dropdown>
           </div>
           <el-table

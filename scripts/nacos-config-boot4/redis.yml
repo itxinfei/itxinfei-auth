@@ -19,6 +19,7 @@ spring:
       database: ${xfqx.redis.database}
 
 j2cache:
+  serialization: java
   open-spring-cache: true
   cache-clean-mode: passive
   allow-null-values: true

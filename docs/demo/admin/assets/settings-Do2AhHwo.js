@@ -1,0 +1,1 @@
+var e=`微服务权限管理平台`,t=`http://127.0.0.1:8012/onlinePreview?url=`,n={authority:{development:`http://127.0.0.1:8764/druid`,production:`http://39.100.244.120:8764/druid`},file:{development:`http://127.0.0.1:8765/druid`,production:`http://39.100.244.120:8765/druid`}};export{t as n,e as r,n as t};

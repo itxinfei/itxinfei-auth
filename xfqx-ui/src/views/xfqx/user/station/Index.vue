@@ -53,7 +53,8 @@
           {{ $t('table.more') }}
           <el-icon class="el-icon--right"><ArrowDown /></el-icon>
         </el-button>
-        <el-dropdown-menu #dropdown>
+        <template #dropdown>
+            <el-dropdown-menu>
           <el-dropdown-item
             v-has-permission="['station:add']"
             @click="add"
@@ -67,6 +68,7 @@
             @click="exportExcel"
           >{{ $t('table.export') }}</el-dropdown-item>
         </el-dropdown-menu>
+          </template>
       </el-dropdown>
     </div>
     <el-card shadow="never" style="margin-top: 10px;">

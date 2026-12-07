@@ -1,0 +1,1 @@
+export{t as default}from"./DictionaryItem-DfpmqOR6.js";

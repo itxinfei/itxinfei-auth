@@ -11,7 +11,10 @@ import vue from '@vitejs/plugin-vue'
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
+  // 演示产物：静态托管在仓库 docs/demo/admin 下，hash 路由 + 绝对 base
+  const isDemo = mode === 'demo'
   return {
+    base: isDemo ? '/xfqx/demo/admin/' : '/',
     plugins: [vue()],
     resolve: {
       alias: {
@@ -45,6 +48,11 @@ export default defineConfig(({ mode }) => {
             path
         }
       }
+    },
+    build: {
+      outDir: isDemo ? 'dist-demo' : 'dist',
+      chunkSizeWarningLimit: 2400,
+      sourcemap: false
     }
   }
 })

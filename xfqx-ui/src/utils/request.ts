@@ -241,3 +241,6 @@ function saveData(data: any) {
 }
 
 export default request
+
+// 演示模式需要拿到 axios 实例本体，把 adapter 换成假数据应答
+export { service as requestInstance }

@@ -1,0 +1,1 @@
+var e=`/xfqx/demo/admin/assets/dingtalk-QnUlAH5o.png`;export{e as default};

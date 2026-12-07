@@ -25,6 +25,8 @@ spring:
       - optional:nacos:xfqx-gateway.yml?group=DEFAULT_GROUP
   cloud:
     nacos:
+      username: nacos
+      password: 123456
       config:
         server-addr: ${xfqx.nacos.ip}:${xfqx.nacos.port}
         namespace: ${xfqx.nacos.namespace}

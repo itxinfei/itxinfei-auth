@@ -1,61 +1,37 @@
-<template>
-  <div v-if="!isHidden(item)" class="menu-wrapper">
-    <template
-      v-if="hasOneShowingChild(item.children, item) && (!onlyOneChild.children || onlyOneChild.noShowingChildren) && !item.alwaysShow"
-    >
-      <app-link v-if="onlyOneChild.meta" :to="resolvePath(onlyOneChild.path)">
-        <el-menu-item
-          :index="resolvePath(onlyOneChild.path)"
-          :class="{ 'submenu-title-noDropdown': !isNest }"
-        >
-          <item
-            :icon="onlyOneChild.meta.icon || (item.meta && item.meta.icon)"
-            :title="generateTitle(onlyOneChild.meta.title)"
-          />
-        </el-menu-item>
-      </app-link>
-    </template>
-    <el-submenu v-else :ref="setSubMenu" :index="resolvePath(item.path)" popper-append-to-body>
-      <template #title>
-        <item
-          v-if="item.meta"
-          :icon="item.meta && item.meta.icon"
-          :title="generateTitle(item.meta.title)"
-        />
-      </template>
-      <sidebar-item
-        v-for="child in item.children"
-        :key="child.path"
-        :is-nest="true"
-        :item="child"
-        :base-path="resolvePath(child.path)"
-        class="nest-menu"
-      />
-    </el-submenu>
-  </div>
-</template>
-
-<script setup lang="ts">
 /**
  * 作者：心飞为你飞
  * 主页：https://gitee.com/itxinfei
  * 仓库：https://gitee.com/itxinfei/xfqx
- * 描述：侧栏菜单递归项（vuex → Pinia 调用；path.resolve 换字符串拼接，浏览器无 node path）
+ * 描述：侧栏菜单项：分组标题 + 常显子项（不用 el-sub-menu，规避折叠交互兼容问题）
  */
-import { ref, watch } from 'vue'
+<template>
+  <div v-if="!isHidden(item)" class="menu-wrapper">
+    <template v-if="children.length">
+      <template v-if="showGroupTitle">
+        <p class="menu-group-title">{{ title(item) }}</p>
+        <app-link v-for="child in children" :key="child.path" :to="fullPath(child.path)">
+          <el-menu-item :index="fullPath(child.path)">{{ title(child) }}</el-menu-item>
+        </app-link>
+      </template>
+      <app-link v-else :to="fullPath('')">
+        <el-menu-item :index="fullPath('')">{{ title(children[0]) }}</el-menu-item>
+      </app-link>
+    </template>
+    <app-link v-else :to="fullPath('')">
+      <el-menu-item :index="fullPath('')">{{ title(item) }}</el-menu-item>
+    </app-link>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { computed } from 'vue'
 import { generateTitle } from '@/utils/i18n'
-import Item from './Item.vue'
 import AppLink from './Link.vue'
-import { useSettingStore } from '@/store/modules/setting'
 
 const props = defineProps({
   item: {
     type: Object,
     required: true
-  },
-  isNest: {
-    type: Boolean,
-    default: false
   },
   basePath: {
     type: String,
@@ -63,59 +39,46 @@ const props = defineProps({
   }
 })
 
-const settingStore = useSettingStore()
-const onlyOneChild = ref<any>(null)
-const subMenuRef = ref<any>(null)
+const children = computed<any[]>(() =>
+  (props.item.children || []).filter((c: any) => !isHidden(c))
+)
 
-function setSubMenu(el: any) {
-  subMenuRef.value = el
-}
+// 单子项且与分组同名（如“工作台/工作台”）时不重复显示分组标题
+const showGroupTitle = computed(() => {
+  if (children.value.length !== 1) return true
+  return title(children.value[0]) !== title(props.item)
+})
 
-// FixiOSBug：移动端拦截 submenu mouseleave（原 mixin 逻辑）
-watch(() => settingStore.device, () => {
-  const subMenu = subMenuRef.value
-  if (subMenu) {
-    const handleMouseleave = subMenu.handleMouseleave
-    subMenu.handleMouseleave = (e: any) => {
-      if (settingStore.device === 'mobile') {
-        return
-      }
-      handleMouseleave(e)
-    }
-  }
-}, { immediate: true })
-
-// hidden 可能落在顶层（store 原始结构）或 meta（filterAsyncRouter 下沉后），双兼容
 function isHidden(route: any): boolean {
   return Boolean(route.hidden || route.meta?.hidden)
 }
 
-function hasOneShowingChild(children: any[] = [], parent: any) {
-  const showingChildren = children.filter((item) => {
-    if (isHidden(item)) {
-      return false
-    } else {
-      onlyOneChild.value = item
-      return true
-    }
-  })
-
-  if (showingChildren.length === 1) {
-    return true
-  }
-
-  if (showingChildren.length === 0) {
-    onlyOneChild.value = { ...parent, path: '', noShowingChildren: true }
-    return true
-  }
-
-  return false
+function title(route: any): string {
+  return generateTitle(route?.meta?.title || route?.name || '')
 }
 
-function resolvePath(routePath: string): string {
-  if (!routePath) return props.basePath
-  if (routePath.startsWith('/')) return routePath
-  const base = props.basePath.endsWith('/') ? props.basePath.slice(0, -1) : props.basePath
-  return `${base}/${routePath}`.replace(/\/+/g, '/')
+function fullPath(childPath: string): string {
+  const base = props.basePath || props.item.path || ''
+  if (!childPath) return base
+  if (childPath.startsWith('/')) return childPath
+  return `${base}/${childPath}`.replace(/\/+/g, '/')
 }
 </script>
+
+<style lang="scss" scoped>
+.menu-wrapper {
+  .menu-group-title {
+    margin: 14px 0 6px;
+    padding: 0 20px;
+    color: #7d8797;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+  }
+
+  :deep(.el-menu-item) {
+    height: 42px;
+    line-height: 42px;
+    font-size: 14px;
+  }
+}
+</style>

@@ -25,6 +25,7 @@ public class SpringJ2CacheConfigUtil {
         }
         String l2_section = l2_config_section;
         //配置在 application.yml 或者 j2cache.properties 中时，这里能正常读取
+        // Boot 4 下 Nacos 等 ConfigData 属性源未必是 MapPropertySource，统一按可枚举处理
         environment.getPropertySources().forEach(a -> {
             if (a instanceof MapPropertySource) {
                 MapPropertySource c = (MapPropertySource) a;
@@ -43,6 +44,22 @@ public class SpringJ2CacheConfigUtil {
                                 environment.getProperty(key));
                     }
                 });
+            } else if (a instanceof EnumerablePropertySource) {
+                // 兜底：非 MapPropertySource 的属性源（如 Boot 4 的 Nacos ConfigData 属性源）
+                for (String key : ((EnumerablePropertySource) a).getPropertyNames()) {
+                    if (key.startsWith(config.getBroadcast() + ".")) {
+                        config.getBroadcastProperties().setProperty(key.substring((config.getBroadcast() + ".").length()),
+                                environment.getProperty(key));
+                    }
+                    if (key.startsWith(config.getL1CacheName() + ".")) {
+                        config.getL1CacheProperties().setProperty(key.substring((config.getL1CacheName() + ".").length()),
+                                environment.getProperty(key));
+                    }
+                    if (key.startsWith(l2_section + ".")) {
+                        config.getL2CacheProperties().setProperty(key.substring((l2_section + ".").length()),
+                                environment.getProperty(key));
+                    }
+                }
             }
         });
 

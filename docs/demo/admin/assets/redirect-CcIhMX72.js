@@ -1,0 +1,1 @@
+import{R as e,b as t,j as n,m as r}from"./runtime-core.esm-bundler-DSlohUXJ.js";import{n as i,t as a}from"./useApi-MvYx6ZdH-BQGo3WjF.js";var o=t({__name:`index`,setup(t){let o=a(),s=i();return n(()=>{let{params:e,query:t}=o,{path:n}=e;s.replace({path:`/`+n,query:t})}),(t,n)=>(e(),r(`div`))}});export{o as default};

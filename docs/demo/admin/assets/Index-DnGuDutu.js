@@ -1,0 +1,1 @@
+import{R as e,b as t,dt as n,f as r}from"./runtime-core.esm-bundler-DSlohUXJ.js";import{t as i}from"./iFrame-EomAqu6z.js";var a=t({__name:`Index`,setup(t){let a=n(``);function o(e){a.value=e}return(t,n)=>(e(),r(i,{src:a.value,onRefresh:o},null,8,[`src`]))}});export{a as default};

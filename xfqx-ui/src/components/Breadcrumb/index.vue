@@ -27,15 +27,14 @@ const router = useRouter()
 const levelList = ref<any[]>([])
 
 function isDashboard(routeItem: any) {
-  const name = routeItem?.name
-  return name?.trim().toLocaleLowerCase() === 'Dashboard'.toLocaleLowerCase()
+  return routeItem?.path === '/dashboard'
 }
 
 function getBreadcrumb() {
   let matched = route.matched.filter((item) => item.meta && item.meta.title)
   const first = matched[0]
   if (!isDashboard(first)) {
-    matched = [{ path: '/dashboard', meta: { title: 'dashboard' } } as any].concat(matched)
+    matched = [{ path: '/dashboard', meta: { title: '工作台' } } as any].concat(matched)
   }
   levelList.value = matched.filter(
     (item) => item.meta && item.meta.title && item.meta.breadcrumb !== false

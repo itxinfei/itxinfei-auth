@@ -1,0 +1,1 @@
+import{H as e,R as t,b as n,m as r,y as i}from"./runtime-core.esm-bundler-DSlohUXJ.js";import{t as a}from"./_plugin-vue_export-helper-BDNMzG2s.js";var o={class:`gen-container`},s=a(n({__name:`Index`,setup(n){return(n,a)=>{let s=e(`el-empty`);return t(),r(`div`,o,[i(s,{description:`代码生成（该页在原仓库为空文件）`})])}}}),[[`__scopeId`,`data-v-52cc534d`]]);export{s as default};

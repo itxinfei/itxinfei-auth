@@ -52,7 +52,8 @@
           {{ $t("table.more") }}
           <i class="el-icon-arrow-down el-icon--right" />
         </el-button>
-        <el-dropdown-menu #dropdown>
+        <template #dropdown>
+            <el-dropdown-menu>
           <el-dropdown-item
             v-has-permission="['loginLog:delete']"
             @click="batchDelete"
@@ -62,6 +63,7 @@
             @click="exportExcel"
           >{{ $t("table.export") }}</el-dropdown-item>
         </el-dropdown-menu>
+          </template>
       </el-dropdown>
     </div>
     <el-card shadow="never" style="margin-top: 10px;">

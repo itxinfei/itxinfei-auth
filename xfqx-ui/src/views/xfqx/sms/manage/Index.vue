@@ -37,7 +37,8 @@
           {{ $t('table.more') }}
           <i class="el-icon-arrow-down el-icon--right" />
         </el-button>
-        <el-dropdown-menu #dropdown>
+        <template #dropdown>
+            <el-dropdown-menu>
           <router-link :to="{path:'/sms/manage/edit',query: {type: 'add'}}">
             <el-dropdown-item v-has-permission="['sms:manage:add']">{{ $t('table.add') }}</el-dropdown-item>
           </router-link>
@@ -50,6 +51,7 @@
             @click="exportExcel"
           >{{ $t("table.export") }}</el-dropdown-item>
         </el-dropdown-menu>
+          </template>
       </el-dropdown>
     </div>
 

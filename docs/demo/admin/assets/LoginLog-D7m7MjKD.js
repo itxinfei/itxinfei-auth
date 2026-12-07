@@ -1,0 +1,1 @@
+import{t as e}from"./AxiosApi-Mk8hnOvX.js";var t={page:{method:`GET`,url:`/authority/loginLog/page`},delete:{method:`DELETE`,url:`/authority/loginLog`}},n={page(n){return e({...t.page,formData:!0,data:n})},delete(n){return e({...t.delete,data:n})}};export{n as t};

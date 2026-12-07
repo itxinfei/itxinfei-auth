@@ -21,6 +21,9 @@ spring:
       - optional:nacos:xfqx-auth-server.yml?group=DEFAULT_GROUP
   cloud:
     nacos:
+      config:
+        server-addr: ${xfqx.nacos.ip}:${xfqx.nacos.port}
+        namespace: ${xfqx.nacos.namespace}
       discovery:
         server-addr: ${xfqx.nacos.ip}:${xfqx.nacos.port}
         namespace: ${xfqx.nacos.namespace}

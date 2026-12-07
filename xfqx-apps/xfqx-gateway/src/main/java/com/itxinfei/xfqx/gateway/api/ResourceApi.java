@@ -41,10 +41,10 @@ public class ResourceApi {
 
     private final String serviceName;
 
-    public ResourceApi(WebClient.Builder webClientBuilder,
-                       DiscoveryClient discoveryClient,
+    public ResourceApi(DiscoveryClient discoveryClient,
                        @Value("${xfqx.feign.authority-server:xfqx-auth-server}") String serviceName) {
-        this.webClient = webClientBuilder.build();
+        // Boot 4 下 WebClient.Builder 不再自动装配为 bean，直接构建（与 Feign 时代同为模板复用）
+        this.webClient = WebClient.builder().build();
         this.discoveryClient = discoveryClient;
         this.serviceName = serviceName;
     }

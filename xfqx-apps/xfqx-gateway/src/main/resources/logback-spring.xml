@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <configuration>
 
-    <include resource="com/xfqx/log/logback/xfqx-defaults.xml"/>
+    <include resource="com/itxinfei/xfqx/log/logback/xfqx-defaults.xml"/>
 
     <springProfile name="test,docker,prod">
         <logger name="com.itxinfei.xfqx.gateway" additivity="true" level="INFO">

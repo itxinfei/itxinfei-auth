@@ -33,7 +33,6 @@ j2cache:
     config_section: lettuce
   sync_ttl_to_redis: true
   default_cache_null_object: false
-  serialization: fst
 
 caffeine:
   properties: /j2cache/caffeine.properties

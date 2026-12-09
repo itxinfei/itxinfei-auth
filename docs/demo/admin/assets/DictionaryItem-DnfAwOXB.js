@@ -1,0 +1,1 @@
+export{t as default}from"./DictionaryItem-B35Xh9-f.js";

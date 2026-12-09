@@ -70,7 +70,7 @@
         <el-form-item class="code-input" prop="code">
           <el-input
             v-model="loginForm.code"
-            :placeholder="$t('login.code')"
+            :placeholder="isDemo ? '请输入右图字符' : $t('login.code')"
             autocomplete="off"
             name="code"
             :prefix-icon="Lock"
@@ -78,9 +78,21 @@
             class="form-item-width code-input"
             @keyup.enter="handleLogin"
           />
-          <span v-if="isDemo" class="code-demo">免验证码</span>
-          <img v-else :src="imageCode" alt="验证码" class="code-image" @click="getCodeImage" />
+          <!-- 演示模式：纯前端 canvas 图形码，必须手动输入（不预填、不可跳过） -->
+          <canvas
+            v-if="isDemo"
+            ref="demoCaptchaCanvas"
+            class="code-canvas"
+            width="118"
+            height="40"
+            title="点击刷新验证码"
+            aria-label="图形验证码，点击刷新"
+            @click="refreshDemoCaptcha"
+          ></canvas>
+          <span v-else class="code-demo">免验证码</span>
+          <img v-if="!isDemo" :src="imageCode" alt="验证码" class="code-image" @click="getCodeImage" />
         </el-form-item>
+        <p v-if="isDemo && demoCaptchaMsg" class="code-msg" :class="{ 'is-ok': demoCaptchaOk }" role="alert">{{ demoCaptchaMsg }}</p>
         <el-button
           :loading="loading"
           class="login-btn"
@@ -100,7 +112,7 @@
  * 仓库：https://gitee.com/itxinfei/xfqx
  * 描述：登录页（迁移自 Vue 2 login；验证码 base64、分隔布局保留）
  */
-import { ref, reactive } from 'vue'
+import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { User, Key, Lock } from '@element-plus/icons-vue'
@@ -122,12 +134,99 @@ const isMultiTenant = import.meta.env.VITE_APP_IS_MULTI_TENANT === 'true'
 const isDemo = import.meta.env.VITE_DEMO === 'true'
 const login = reactive({ type: 'up' })
 const loginForm = reactive({
-  // 演示站预填 admin / 123456（验证码在演示环境不校验）
+  // 演示站预填 admin / 123456；图形验证码必须访客手动输入，不预填
   account: isDemo ? 'admin' : '',
   password: isDemo ? '123456' : '',
   tenant: '0000',
-  code: isDemo ? '1234' : ''
+  code: ''
 })
+
+// ===== 演示模式纯前端图形验证码（canvas 弱校验，仅满足「必须手动输入」演示交互）=====
+const DEMO_CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+const demoCaptchaCanvas = ref<HTMLCanvasElement | null>(null)
+const demoCaptchaCode = ref('')
+const demoCaptchaMsg = ref('')
+const demoCaptchaOk = ref(false)
+
+function genDemoCaptcha() {
+  let s = ''
+  for (let i = 0; i < 4; i++) s += DEMO_CODE_CHARS.charAt(Math.floor(Math.random() * DEMO_CODE_CHARS.length))
+  return s
+}
+
+function drawDemoCaptcha() {
+  const canvas = demoCaptchaCanvas.value
+  if (!canvas) return
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return
+  const w = canvas.width
+  const h = canvas.height
+  ctx.clearRect(0, 0, w, h)
+  const bg = ctx.createLinearGradient(0, 0, w, h)
+  bg.addColorStop(0, '#f1f5f9')
+  bg.addColorStop(1, '#e2e8f0')
+  ctx.fillStyle = bg
+  ctx.fillRect(0, 0, w, h)
+  for (let i = 0; i < 4; i++) {
+    ctx.strokeStyle = 'rgba(100,116,139,' + (0.25 + Math.random() * 0.25) + ')'
+    ctx.lineWidth = 1
+    ctx.beginPath()
+    ctx.moveTo(Math.random() * w, Math.random() * h)
+    ctx.lineTo(Math.random() * w, Math.random() * h)
+    ctx.stroke()
+  }
+  for (let j = 0; j < 26; j++) {
+    ctx.fillStyle = 'rgba(71,85,105,' + (0.2 + Math.random() * 0.3) + ')'
+    ctx.beginPath()
+    ctx.arc(Math.random() * w, Math.random() * h, 1, 0, Math.PI * 2)
+    ctx.fill()
+  }
+  const step = w / 5
+  for (let k = 0; k < 4; k++) {
+    ctx.save()
+    const x = step * (k + 1)
+    const y = h / 2 + (Math.random() * 6 - 3)
+    ctx.translate(x, y)
+    ctx.rotate(((Math.random() * 44 - 22) * Math.PI) / 180)
+    ctx.font = '700 ' + (22 + Math.floor(Math.random() * 5)) + 'px Georgia, "Times New Roman", serif'
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.fillStyle = ['#1e3a8a', '#0f766e', '#9a3412', '#334155'][Math.floor(Math.random() * 4)]
+    ctx.fillText(demoCaptchaCode.value.charAt(k), 0, 0)
+    ctx.restore()
+  }
+}
+
+function refreshDemoCaptcha() {
+  demoCaptchaCode.value = genDemoCaptcha()
+  loginForm.code = ''
+  demoCaptchaMsg.value = ''
+  demoCaptchaOk.value = false
+  drawDemoCaptcha()
+}
+
+function checkDemoCaptcha(): boolean {
+  const val = (loginForm.code || '').trim()
+  if (!val) {
+    demoCaptchaMsg.value = '请输入图形验证码（不区分大小写）'
+    demoCaptchaOk.value = false
+    return false
+  }
+  if (val.toUpperCase() !== demoCaptchaCode.value) {
+    refreshDemoCaptcha()
+    demoCaptchaMsg.value = '验证码错误，已刷新，请重新输入'
+    demoCaptchaOk.value = false
+    return false
+  }
+  demoCaptchaMsg.value = '验证码正确'
+  demoCaptchaOk.value = true
+  return true
+}
+
+// 仅本地测试暴露读取钩子（线上 hostname 非 localhost 不暴露）
+if (typeof window !== 'undefined' && /^(localhost|127\.0\.0\.1)$/.test(window.location.hostname)) {
+  ;(window as any).__DEMO_CAPTCHA_CODE__ = () => demoCaptchaCode.value
+}
 const rules = {
   account: [
     { required: true, message: t('rules.require'), trigger: 'blur' }
@@ -147,6 +246,10 @@ const loginFormRef = ref<any>(null)
 const loading = ref(false)
 const imageCode = ref('')
 const randomId = randomNum(24, 16)
+
+onMounted(() => {
+  if (isDemo) refreshDemoCaptcha()
+})
 
 function getCodeImage() {
   loginApi.getCaptcha(randomId).then((response: any) => {
@@ -172,6 +275,8 @@ function getCodeImage() {
 }
 
 function handleLogin() {
+  // 演示模式：先强制校验手动输入的图形码，通过后才走原登录流程
+  if (isDemo && !checkDemoCaptcha()) return
   loginFormRef.value.validate((valid: boolean) => {
     if (!valid) return
     loading.value = true
@@ -373,6 +478,28 @@ function loginSuccessCallback(_user: any) {
       width: 110px;
       cursor: pointer;
       object-fit: contain;
+    }
+
+    .code-canvas {
+      flex: none;
+      width: 118px;
+      height: 40px;
+      border: 1px solid #d1d5db;
+      border-radius: 4px;
+      cursor: pointer;
+      background: #f1f5f9;
+      display: block;
+    }
+
+    .code-msg {
+      margin: -6px 0 0;
+      font-size: 12px;
+      line-height: 1.4;
+      color: #dc2626;
+
+      &.is-ok {
+        color: #16a34a;
+      }
     }
 
     .form-item-width {

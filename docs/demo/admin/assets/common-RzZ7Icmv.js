@@ -1,0 +1,1 @@
+import{n as e}from"./pinia-D-eTuC0n.js";import{dt as t}from"./runtime-core.esm-bundler-DSlohUXJ.js";import{n}from"./axios-DmYta1q-.js";var r=e(`common`,()=>{let e=t(n.get(`ENUMS`));function r(t){n.save(`ENUMS`,t),e.value=t}return{enums:e,setEnums:r}});export{r as t};

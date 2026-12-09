@@ -1,1 +1,0 @@
-export{t as default}from"./Icons-BBA7StD5.js";

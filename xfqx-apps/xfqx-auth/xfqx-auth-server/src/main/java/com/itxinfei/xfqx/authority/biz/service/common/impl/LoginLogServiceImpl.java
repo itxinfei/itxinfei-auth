@@ -56,12 +56,14 @@ public class LoginLogServiceImpl extends ServiceImpl<LoginLogMapper, LoginLog> i
         UserAgent userAgent = UserAgent.parseUserAgentString(ua);
         Browser browser = userAgent.getBrowser();
         OperatingSystem operatingSystem = userAgent.getOperatingSystem();
+        // useragentutils 解析不出浏览器版本时 getBrowserVersion() 返回 null（如非浏览器 UA），直接 .getVersion() 会 NPE
+        String browserVersion = userAgent.getBrowserVersion() == null ? null : userAgent.getBrowserVersion().getVersion();
         LoginLog loginLog = LoginLog.builder()
                 .account(account).location(location)
                 .loginDate(LocalDate.now())
                 .description(description)
                 .requestIp(ip).ua(ua).userName(account)
-                .browser(simplifyBrowser(browser.getName())).browserVersion(userAgent.getBrowserVersion().getVersion())
+                .browser(simplifyBrowser(browser.getName())).browserVersion(browserVersion)
                 .operatingSystem(simplifyOperatingSystem(operatingSystem.getName()))
                 .build();
         if (user != null) {

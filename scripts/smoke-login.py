@@ -69,11 +69,15 @@ def main():
         sys.exit(1)
 
     # 3. 登录
-    payload = json.dumps({'key': key, 'code': code, 'account': 'admin', 'password': '123456'}).encode()
+    payload = json.dumps({'key': key, 'code': code, 'account': 'xfqx', 'password': '123456'}).encode()
     st, body = http('POST', GATEWAY + '/api/authority/anno/login', payload,
                     {'Content-Type': 'application/json'})
     body = json.loads(body.decode())
-    token = body.get('data') if isinstance(body.get('data'), str) else None
+    # 登录响应是嵌套结构：data.token.token（老模板返回裸字符串，新结构包了一层）
+    data = body.get('data') or {}
+    token = data.get('token') if isinstance(data, dict) else data
+    if isinstance(token, dict):
+        token = token.get('token')
     results.append(('login', st, str(body)[:200]))
     if not token:
         print('FAIL: login did not return token')

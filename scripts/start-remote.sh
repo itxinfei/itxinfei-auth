@@ -12,7 +12,8 @@ sleep 2
 APP_ARGS=""
 if ! mkdir -p /data/projects/logs/xfqx-gateway /data/projects/logs/xfqx-auth-server /data/projects/logs/xfqx-goods-server 2>/dev/null; then
   echo "WARN: /data/projects/logs 不可写，日志路径降级到 /tmp/xfqx-logs"
-  APP_ARGS="--logging.file.path=/tmp/xfqx-logs"
+  # 属性名以 xfqx-defaults.xml 的 springProperty source 为准：logging.path（不是 logging.file.path）
+  APP_ARGS="--logging.path=/tmp/xfqx-logs"
   mkdir -p /tmp/xfqx-logs
 fi
 

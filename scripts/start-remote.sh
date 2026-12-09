@@ -8,9 +8,17 @@ export NACOS_IP=192.168.20.88
 pkill -f '/tmp/xfqx-' 2>/dev/null
 sleep 2
 
-setsid nohup java $OPTS -jar /tmp/xfqx-gateway.jar     > /tmp/xfqx-gateway.log     2>&1 < /dev/null &
-setsid nohup java $OPTS -jar /tmp/xfqx-auth-server.jar > /tmp/xfqx-auth.log      2>&1 < /dev/null &
-setsid nohup java $OPTS -jar /tmp/xfqx-goods-server.jar > /tmp/xfqx-goods.log    2>&1 < /dev/null &
+# logback 文件 appender 需要 /data/projects/logs/<服务> 存在，否则 Spring Boot fail-fast 直接退出
+APP_ARGS=""
+if ! mkdir -p /data/projects/logs/xfqx-gateway /data/projects/logs/xfqx-auth-server /data/projects/logs/xfqx-goods-server 2>/dev/null; then
+  echo "WARN: /data/projects/logs 不可写，日志路径降级到 /tmp/xfqx-logs"
+  APP_ARGS="--logging.file.path=/tmp/xfqx-logs"
+  mkdir -p /tmp/xfqx-logs
+fi
+
+setsid nohup java $OPTS -jar /tmp/xfqx-gateway.jar     $APP_ARGS > /tmp/xfqx-gateway.log     2>&1 < /dev/null &
+setsid nohup java $OPTS -jar /tmp/xfqx-auth-server.jar $APP_ARGS > /tmp/xfqx-auth.log      2>&1 < /dev/null &
+setsid nohup java $OPTS -jar /tmp/xfqx-goods-server.jar $APP_ARGS > /tmp/xfqx-goods.log    2>&1 < /dev/null &
 
 echo "launched detached, polling up to 240s..."
 for i in $(seq 1 24); do

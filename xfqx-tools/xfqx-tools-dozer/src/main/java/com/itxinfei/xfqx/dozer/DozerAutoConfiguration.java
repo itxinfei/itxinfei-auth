@@ -1,8 +1,10 @@
 package com.itxinfei.xfqx.dozer;
 
 
+import com.github.dozermapper.core.DozerBeanMapperBuilder;
 import com.github.dozermapper.core.Mapper;
 
+import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.context.annotation.Bean;
 
 
@@ -16,7 +18,19 @@ import org.springframework.context.annotation.Bean;
  * http://www.jianshu.com/p/bf8f0e8aee23
  *
  */
+@AutoConfiguration
 public class DozerAutoConfiguration {
+    /**
+     * Dozer Mapper：加载 dozer/ 目录下的映射配置
+     * （dozer-core 6.5.0 无公开无参构造，走 DozerBeanMapperBuilder）
+     */
+    @Bean
+    public Mapper dozerMapper() {
+        return DozerBeanMapperBuilder.create()
+                .withMappingFiles("dozer/global.dozer.xml", "dozer/biz.dozer.xml")
+                .build();
+    }
+
     @Bean
     public DozerUtils getDozerUtils(Mapper mapper) {
         DozerUtils dozerUtils = new DozerUtils(mapper);

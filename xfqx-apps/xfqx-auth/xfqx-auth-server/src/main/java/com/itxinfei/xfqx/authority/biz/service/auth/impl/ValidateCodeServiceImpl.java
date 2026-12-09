@@ -35,7 +35,8 @@ public class ValidateCodeServiceImpl implements ValidateCodeService {
         response.setHeader(HttpHeaders.CACHE_CONTROL, "No-cache");
         response.setDateHeader(HttpHeaders.EXPIRES, 0L);
 
-        Captcha captcha = new ArithmeticCaptcha(115, 42);
+        // JDK 25 移除 Nashorn（javax.script），easy-captcha 的 ArithmeticCaptcha 生成表达式依赖脚本引擎会 NPE，改用 SpecCaptcha
+        Captcha captcha = new SpecCaptcha(115, 42, 4);
         captcha.setCharType(2);
 
         cache.set(CacheKey.CAPTCHA, key, StringUtils.lowerCase(captcha.text()));

@@ -80,12 +80,12 @@ public class GoodsDatabaseAutoConfiguration extends BaseDatabaseConfiguration {
 
     @Bean(DATABASE_PREFIX + "SqlSessionTemplate")
     public SqlSessionTemplate getSqlSessionTemplate(@Qualifier(DATABASE_PREFIX + "SqlSessionFactory") SqlSessionFactory sqlSessionFactory) {
+        // mybatis-spring 3.x 单参构造走 builder，executorType 必填；未配置时显式兜底 SIMPLE
         ExecutorType executorType = this.properties.getExecutorType();
-        if (executorType != null) {
-            return new SqlSessionTemplate(sqlSessionFactory, executorType);
-        } else {
-            return new SqlSessionTemplate(sqlSessionFactory);
+        if (executorType == null) {
+            executorType = ExecutorType.SIMPLE;
         }
+        return new SqlSessionTemplate(sqlSessionFactory, executorType);
     }
 
     /**

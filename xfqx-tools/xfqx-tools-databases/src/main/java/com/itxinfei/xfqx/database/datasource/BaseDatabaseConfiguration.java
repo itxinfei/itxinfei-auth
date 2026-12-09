@@ -17,6 +17,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.mapping.DatabaseIdProvider;
 import org.apache.ibatis.plugin.Interceptor;
 import org.apache.ibatis.scripting.LanguageDriver;
+import org.apache.ibatis.session.ExecutorType;
 import org.apache.ibatis.session.SqlSessionFactory;
 import org.apache.ibatis.type.TypeHandler;
 import org.springframework.aop.Advisor;
@@ -219,7 +220,14 @@ public abstract class BaseDatabaseConfiguration implements InitializingBean {
         }
         // TODO 设置 GlobalConfig 到 MybatisSqlSessionFactoryBean
         factory.setGlobalConfig(globalConfig);
-        return factory.getObject();
+        SqlSessionFactory sessionFactory = factory.getObject();
+        // mybatis-spring 4.x: SqlSessionTemplate(factory) 取 Configuration.getDefaultExecutorType，
+        // 未显式设置即 null，抛 "Property 'executorType' is required"（老版本容忍 null）。
+        // 与 @MapperScan(sqlSessionFactoryRef=...) 路径强相关——那里不经过 SqlSessionTemplate bean。
+        if (sessionFactory.getConfiguration().getDefaultExecutorType() == null) {
+            sessionFactory.getConfiguration().setDefaultExecutorType(ExecutorType.SIMPLE);
+        }
+        return sessionFactory;
     }
 
     private void applyConfiguration(MybatisSqlSessionFactoryBean factory) {

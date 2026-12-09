@@ -11,15 +11,21 @@ server:
 spring:
   cloud:
     gateway:
-      routes:
-        - id: authority
-          uri: lb://xfqx-auth-server
-          predicates:
-            - Path=/authority/**
-        - id: goods
-          uri: lb://xfqx-goods-server
-          predicates:
-            - Path=/goods/**
+      server:
+        webflux:
+          routes:
+            - id: authority
+              uri: lb://xfqx-auth-server
+              predicates:
+                - Path=/authority/**
+              filters:
+                - StripPrefix=1
+            - id: goods
+              uri: lb://xfqx-goods-server
+              predicates:
+                - Path=/goods/**
+              filters:
+                - StripPrefix=1
 
 authentication:
   user:

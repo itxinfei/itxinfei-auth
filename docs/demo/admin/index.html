@@ -20,7 +20,18 @@
         s.parentNode.insertBefore(hm, s)
       })()
     </script>
-    <script type="module" crossorigin src="/xfqx/demo/admin/assets/index-D6H9jQbJ.js"></script>
+    <script>
+    /* 演示首屏固定落登录页：该端路由默认跳 #/dashboard，而演示环境没有后端，进来就是白屏 */
+    (function () {
+      try {
+        var KEY = 'xfqx:demo:login-entry'
+        if (location.hash.indexOf('/login') > -1 || sessionStorage.getItem(KEY)) return
+        sessionStorage.setItem(KEY, '1')
+        location.replace(location.pathname + location.search + '#/login')
+      } catch (e) {}
+    })()
+  </script>
+  <script type="module" crossorigin src="/xfqx/demo/admin/assets/index-D6H9jQbJ.js"></script>
     <link rel="modulepreload" crossorigin href="/xfqx/demo/admin/assets/rolldown-runtime-9C0vUP4u.js">
     <link rel="modulepreload" crossorigin href="/xfqx/demo/admin/assets/runtime-core.esm-bundler-DSlohUXJ.js">
     <link rel="modulepreload" crossorigin href="/xfqx/demo/admin/assets/runtime-dom.esm-bundler-B7TxGlm9.js">
@@ -44,7 +55,7 @@
     <link rel="modulepreload" crossorigin href="/xfqx/demo/admin/assets/el-drag-dialog-B0sb4xBS.js">
     <link rel="stylesheet" crossorigin href="/xfqx/demo/admin/assets/request-1oWo33m3.css">
     <link rel="stylesheet" crossorigin href="/xfqx/demo/admin/assets/index-DaFzG9qt.css">
-  <script src="../assets/gate/demo-gate.js" data-demo-project="xfqx" data-demo-title="心飞权限" data-demo-code="itxinfei" data-demo-qrcode="../assets/gate/qrcode.jpg" data-demo-mp-name="心飞为你飞" data-demo-scaffold="1"></script>
+  <script src="../assets/gate/demo-gate.js" data-demo-project="xfqx" data-demo-title="心飞权限" data-demo-code="itxinfei" data-demo-qrcode="../assets/gate/qrcode.jpg" data-demo-mp-name="心飞为你飞" data-demo-standalone="1"></script>
 </head>
   <body>
     <div id="app"></div>

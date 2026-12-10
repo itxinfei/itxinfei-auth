@@ -17,8 +17,10 @@ import org.springframework.core.Ordered;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
+import reactor.core.scheduler.Schedulers;
 
 import java.util.List;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
@@ -37,6 +39,15 @@ public class AccessFilter extends BaseFilter implements GlobalFilter, Ordered {
 
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
+        // 过滤器内含阻塞调用（ResourceApi 的 WebClient.block、j2cache CacheChannel），
+        // WebFlux 禁止在 reactor-http-epoll 事件循环线程 block（抛 IllegalStateException），
+        // 整体挪到 boundedElastic 调度器执行，保持判定逻辑不变
+        return Mono.fromCallable(() -> doFilter(exchange, chain))
+                .subscribeOn(Schedulers.boundedElastic())
+                .flatMap(Function.identity());
+    }
+
+    private Mono<Void> doFilter(ServerWebExchange exchange, GatewayFilterChain chain) {
         // 第1步：判断当前请求 uri 是否需要忽略
         if (isIgnoreToken(exchange)) {
             return chain.filter(exchange);

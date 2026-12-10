@@ -1,5 +1,5 @@
 {
-  "name": "xfqx-ui",
+  "name": "itxinfei-auth-admin",
   "version": "1.0.0",
   "description": "微服务权限管理平台前端（Vue 3 迁移版）",
   "private": true,

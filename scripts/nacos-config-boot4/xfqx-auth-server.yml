@@ -1,5 +1,5 @@
 # 权限服务配置（Boot 4 兼容版，由旧 pd-auth-server.yml 改写）
-# 变更点：自定义键由 pinda.* 改为 xfqx.*；docket basePackage 由 com.itheima.pinda.* 改为 com.itxinfei.xfqx.*
+# 变更点：自定义键统一为 xfqx.*；docket basePackage 由 com.itxinfei.xfqx.* 改为 com.itxinfei.xfqx.*
 
 xfqx:
   mysql:

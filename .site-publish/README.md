@@ -7,7 +7,7 @@
 | 内容 | 地址 |
 |---|---|
 | 源码（Gitee） | <https://gitee.com/itxinfei/xfqx> |
-| 源码镜像（GitHub） | <https://github.com/itxinfei/xfqx> |
+| 源码镜像（GitHub） | <https://github.com/itxinfei/itxinfei-auth> |
 | 项目官网 | <https://itxinfei.github.io/xfqx/> · <https://itxinfei-xfqx.pages.dev/xfqx/> |
 | API 文档 | <https://itxinfei.github.io/xfqx/api.html> |
 | 文档站 | <https://itxinfei.github.io/xfqx/doc.html> |

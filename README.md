@@ -18,7 +18,7 @@
 
 ```bash
 git clone https://gitee.com/itxinfei/xfqx.git
-# GitHub 镜像：https://github.com/itxinfei/xfqx
+# GitHub 镜像：https://github.com/itxinfei/itxinfei-auth
 ```
 
 <sub>Gitee 与 GitHub 仓名统一为 <code>xfqx</code>（历史名称 pinda-authority）；Cloudflare Pages 项目名同为 <code>xfqx</code>，域名 itxinfei-xfqx.pages.dev。</sub>

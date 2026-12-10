@@ -1,63 +1,48 @@
 package com.itxinfei.xfqx.demo.config;
 
+import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.info.Contact;
+import io.swagger.v3.oas.models.info.Info;
+import org.springdoc.core.models.GroupedOpenApi;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import springfox.documentation.builders.ApiInfoBuilder;
-import springfox.documentation.builders.RequestHandlerSelectors;
-import springfox.documentation.service.ApiInfo;
-import springfox.documentation.service.Contact;
-import springfox.documentation.spi.DocumentationType;
-import springfox.documentation.spring.web.plugins.Docket;
-import springfox.documentation.swagger2.annotations.EnableSwagger2;
+
+import java.util.List;
 
 /**
- * 自动配置类
+ * springdoc OpenAPI 分组配置（替代 springfox Docket）。
+ * springdoc 3.x 自动扫描 @RestController，此配置仅负责文档信息与分组。
  *
- * @author Administrator
+ * @author 心飞为你飞
  */
 @Configuration
-@EnableSwagger2
 public class SwaggerAutoConfiguration {
 
-    @Bean
-    public Docket createRestApi1() {
-        //ApiInfo apiInfo = new ApiInfoBuilder().title("我的接口文档").contact(new Contact("百度首页", "https://www.baidu.com", "747011882@qq.com")).version("1.0").description("接口文档描述").build();
+    private static final Contact CONTACT =
+            new Contact().name("心飞为你飞");
 
-        //docket对象用于封装接口文档相关信息
-        Docket docket = new Docket(DocumentationType.SWAGGER_2).
-                apiInfo(apiInfo()).groupName("用户接口组").
-                //apiInfo(apiInfo).
-                        groupName("用户接口组").select().
-                        apis(RequestHandlerSelectors.basePackage("com.itxinfei.xfqx.demo.controller")).
-                        build();
-        return docket;
+    private static final Info INFO = new Info()
+            .title("API接口文档")
+            .description("API 描述")
+            .version("1.0")
+            .contact(CONTACT);
+
+    @Bean
+    public OpenAPI openApi() {
+        return new OpenAPI().info(INFO);
     }
 
     @Bean
-    public Docket createRestApi2() {
-        //ApiInfo apiInfo = new ApiInfoBuilder().title("我的接口文档").contact(new Contact("百度首页", "https://www.baidu.com", "747011882@qq.com")).version("1.0").description("接口文档描述").build();
-
-        //docket对象用于封装接口文档相关信息
-        Docket docket = new Docket(DocumentationType.SWAGGER_2).
-                apiInfo(apiInfo()).groupName("菜单接口组").
-                //apiInfo(apiInfo).
-                        groupName("菜单接口组").select().
-                        apis(RequestHandlerSelectors.basePackage("com.itxinfei.xfqx.demo.controller.menu")).
-                        build();
-        return docket;
-    }
-
-    //构建 api文档的详细信息
-    private ApiInfo apiInfo() {
-        return new ApiInfoBuilder()
-                //页面标题
-                .title("API接口文档")
-                //创建人
-                .contact(new Contact("心飞为你飞", "", ""))
-                //版本号
-                .version("1.0")
-                //描述
-                .description("API 描述")
-                .build();
+    public List<GroupedOpenApi> groupedApis() {
+        return List.of(
+                GroupedOpenApi.builder()
+                        .group("用户接口组")
+                        .packagesToScan("com.itxinfei.xfqx.demo.controller.user")
+                        .build(),
+                GroupedOpenApi.builder()
+                        .group("菜单接口组")
+                        .packagesToScan("com.itxinfei.xfqx.demo.controller.menu")
+                        .build()
+        );
     }
 }

@@ -35,12 +35,13 @@ j2cache:
     config_section: lettuce
   sync_ttl_to_redis: true
   default_cache_null_object: false
-  serialization: fst
+  # JDK 25 强封装：fst serializer 反射 JDK 内部类炸静态初始化，与主工程 redis.yml 同款改 java
+  serialization: java
 caffeine:
   properties: /caffeine.properties   # 这个配置文件需要放在项目中
 lettuce:
   mode: single
-  namespace:
+  namespace: xfqx
   storage: generic
   channel: j2cache
   scheme: redis

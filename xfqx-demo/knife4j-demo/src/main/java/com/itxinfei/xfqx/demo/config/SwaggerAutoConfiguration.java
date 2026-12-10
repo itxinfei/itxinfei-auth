@@ -1,150 +1,49 @@
 package com.itxinfei.xfqx.demo.config;
 
-import com.google.common.base.Predicate;
-import com.google.common.base.Predicates;
-import org.springframework.beans.BeansException;
-import org.springframework.beans.factory.BeanFactory;
-import org.springframework.beans.factory.BeanFactoryAware;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.config.ConfigurableBeanFactory;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.info.Contact;
+import io.swagger.v3.oas.models.info.Info;
+import org.springdoc.core.models.GroupedOpenApi;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.web.bind.annotation.RequestMethod;
-import springfox.documentation.builders.ApiInfoBuilder;
-import springfox.documentation.builders.PathSelectors;
-import springfox.documentation.builders.RequestHandlerSelectors;
-import springfox.documentation.service.ApiInfo;
-import springfox.documentation.service.Contact;
-import springfox.documentation.spi.DocumentationType;
-import springfox.documentation.spring.web.plugins.Docket;
-import springfox.documentation.swagger2.annotations.EnableSwagger2;
 
 import java.util.ArrayList;
-import java.util.LinkedList;
 import java.util.List;
 
+/**
+ * Knife4j 文档配置（基于 springdoc 3.x + knife4j 4.5.0，直接依赖 starter 自动装配，
+ * 本配置只负责文档信息与 xfqx.swagger.enabled 开关下的分组声明）。
+ *
+ * @author 心飞为你飞
+ */
 @Configuration
 @ConditionalOnProperty(name = "xfqx.swagger.enabled", havingValue = "true",
         matchIfMissing = true)
-@EnableSwagger2
 @EnableConfigurationProperties(SwaggerProperties.class)
-public class SwaggerAutoConfiguration implements BeanFactoryAware {
-    @Autowired
-    SwaggerProperties swaggerProperties;
-    private BeanFactory beanFactory;
+public class SwaggerAutoConfiguration {
 
     @Bean
-    @ConditionalOnMissingBean
-    public List<Docket> createRestApi() {
-        ConfigurableBeanFactory configurableBeanFactory =
-                (ConfigurableBeanFactory) beanFactory;
-        List<Docket> docketList = new LinkedList<>();
-        // 没有分组
-        if (swaggerProperties.getDocket().isEmpty()) {
-            Docket docket = createDocket(swaggerProperties);
-            configurableBeanFactory.registerSingleton(swaggerProperties.getTitle(),
-                    docket);
-            docketList.add(docket);
-            return docketList;
-        }
-        // 分组创建
-        for (String groupName : swaggerProperties.getDocket().keySet()) {
-            SwaggerProperties.DocketInfo docketInfo =
-                    swaggerProperties.getDocket().get(groupName);
-            ApiInfo apiInfo = new ApiInfoBuilder()
-                    //页面标题
-                    .title(docketInfo.getTitle())
-                    //创建人
-                    .contact(new Contact(docketInfo.getContact().getName(),
-                            docketInfo.getContact().getUrl(),
-                            docketInfo.getContact().getEmail()))
-                    //版本号
-                    .version(docketInfo.getVersion())
-                    //描述
-                    .description(docketInfo.getDescription())
-                    .build();
-
-            // base-path处理
-            // 当没有配置任何path的时候，解析/**
-            if (docketInfo.getBasePath().isEmpty()) {
-                docketInfo.getBasePath().add("/**");
-            }
-            List<Predicate<String>> basePath = new ArrayList<>();
-            for (String path : docketInfo.getBasePath()) {
-                basePath.add(PathSelectors.ant(path));
-            }
-
-            // exclude-path处理
-            List<Predicate<String>> excludePath = new ArrayList<>();
-            for (String path : docketInfo.getExcludePath()) {
-                excludePath.add(PathSelectors.ant(path));
-            }
-
-            Docket docket = new Docket(DocumentationType.SWAGGER_2)
-                    .apiInfo(apiInfo)
-                    .groupName(docketInfo.getGroup())
-                    .select()
-                    //为当前包路径
-                    .apis(RequestHandlerSelectors.basePackage(docketInfo.getBasePackage()))
-                    .paths(Predicates.and(Predicates.not(Predicates.or(excludePath)), Predicates.or(basePath)))
-                    .build();
-            configurableBeanFactory.registerSingleton(groupName, docket);
-            docketList.add(docket);
-        }
-        return docketList;
+    public OpenAPI openApi(SwaggerProperties props) {
+        return new OpenAPI().info(new Info()
+                .title(props.getTitle())
+                .description(props.getDescription())
+                .version(props.getVersion())
+                .contact(new Contact()
+                        .name(props.getContact().getName())
+                        .url(props.getContact().getUrl())
+                        .email(props.getContact().getEmail())));
     }
 
-    //构建 api文档的详细信息
-    private ApiInfo apiInfo(SwaggerProperties swaggerProperties) {
-        return new ApiInfoBuilder()
-                //页面标题
-                .title(swaggerProperties.getTitle())
-                //创建人
-                .contact(new Contact(swaggerProperties.getContact().getName(),
-                        swaggerProperties.getContact().getUrl(),
-                        swaggerProperties.getContact().getEmail()))
-                //版本号
-                .version(swaggerProperties.getVersion())
-                //描述
-                .description(swaggerProperties.getDescription())
-                .build();
-    }
-
-    //创建接口文档对象
-    private Docket createDocket(SwaggerProperties swaggerProperties) {
-        //API 基础信息
-        ApiInfo apiInfo = apiInfo(swaggerProperties);
-
-        // base-path处理
-        // 当没有配置任何path的时候，解析/**
-        if (swaggerProperties.getBasePath().isEmpty()) {
-            swaggerProperties.getBasePath().add("/**");
-        }
-        List<Predicate<String>> basePath = new ArrayList<>();
-        for (String path : swaggerProperties.getBasePath()) {
-            basePath.add(PathSelectors.ant(path));
-        }
-
-        // exclude-path处理
-        List<Predicate<String>> excludePath = new ArrayList<>();
-        for (String path : swaggerProperties.getExcludePath()) {
-            excludePath.add(PathSelectors.ant(path));
-        }
-
-        return new Docket(DocumentationType.SWAGGER_2)
-                .apiInfo(apiInfo)
-                .groupName(swaggerProperties.getGroup())
-                .select()
-                .apis(RequestHandlerSelectors.basePackage(swaggerProperties.getBasePackage()))
-                .paths(Predicates.and(Predicates.not(Predicates.or(excludePath)), Predicates.or(basePath)))
-                .build();
-    }
-
-    @Override
-    public void setBeanFactory(BeanFactory beanFactory) throws BeansException {
-        this.beanFactory = beanFactory;
+    @Bean
+    public List<GroupedOpenApi> groupedApis(SwaggerProperties props) {
+        List<GroupedOpenApi> groups = new ArrayList<>();
+        props.getDocket().forEach((groupName, docketInfo) -> groups.add(
+                GroupedOpenApi.builder()
+                        .group(docketInfo.getGroup())
+                        .packagesToScan(docketInfo.getBasePackage())
+                        .build()));
+        return groups;
     }
 }

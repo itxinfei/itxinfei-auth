@@ -1,20 +1,21 @@
 package com.itxinfei.xfqx.demo.controller.menu;
 
 import com.itxinfei.xfqx.demo.entity.Menu;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiImplicitParam;
-import io.swagger.annotations.ApiImplicitParams;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.Parameters;
 import org.springframework.web.bind.annotation.*;
 import java.util.ArrayList;
 import java.util.List;
 
 @RestController
 @RequestMapping("/menu")
-@Api(tags = "菜单控制器")
+@Tag(name = "菜单控制器")
 public class MenuController {
     @GetMapping("/getMenus")
-    @ApiOperation(value = "查询所有菜单", notes = "查询所有菜单信息")
+    @Operation(summary = "查询所有菜单")
     public List<Menu> getMenus(){
         Menu menu = new Menu();
         menu.setId(100);
@@ -25,30 +26,28 @@ public class MenuController {
     }
 
     @PostMapping("/save")
-    @ApiOperation(value = "新增菜单", notes = "新增菜单信息")
+    @Operation(summary = "新增菜单")
     public String save(@RequestBody Menu menu){
         return "OK";
     }
 
     @PutMapping("/update")
-    @ApiOperation(value = "修改菜单", notes = "修改菜单信息")
+    @Operation(summary = "修改菜单")
     public String update(@RequestBody Menu menu){
         return "OK";
     }
 
     @DeleteMapping("/delete")
-    @ApiOperation(value = "删除菜单", notes = "删除菜单信息")
+    @Operation(summary = "删除菜单")
     public String delete(int id){
         return "OK";
     }
 
-    @ApiImplicitParams({
-            @ApiImplicitParam(name = "pageNum", value = "页码",
-                    required = true, type = "Integer"),
-            @ApiImplicitParam(name = "pageSize", value = "每页条数",
-                    required = true, type = "Integer"),
+    @Parameters({
+            @Parameter(name = "pageNum", description = "页码", required = true),
+            @Parameter(name = "pageSize", description = "每页条数", required = true),
     })
-    @ApiOperation(value = "分页查询菜单信息")
+    @Operation(summary = "分页查询菜单信息")
     @GetMapping(value = "page/{pageNum}/{pageSize}")
     public String findByPage(@PathVariable Integer pageNum,
                              @PathVariable Integer pageSize) {

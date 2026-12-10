@@ -1,18 +1,19 @@
 package com.itxinfei.xfqx.demo.entity;
 
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
-import lombok.Data;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
  * 菜单实体
  */
-@Data
-@ApiModel(value = "菜单实体",description = "菜单实体")
+@Schema(description = "菜单实体")
 public class Menu {
-    @ApiModelProperty(value = "主键")
+    @Schema(description = "主键")
     private int id;
-    @ApiModelProperty(value = "菜单名称")
+    @Schema(description = "菜单名称")
     private String name;
+
+    public int getId() { return id; }
+    public void setId(int id) { this.id = id; }
+    public String getName() { return name; }
+    public void setName(String name) { this.name = name; }
 }

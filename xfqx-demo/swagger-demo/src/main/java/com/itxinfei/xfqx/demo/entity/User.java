@@ -1,21 +1,27 @@
 package com.itxinfei.xfqx.demo.entity;
 
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
-import lombok.Data;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
  * 用户实体
  */
-@ApiModel(value = "用户实体",description = "用户实体")
-@Data
+@Schema(description = "用户实体")
 public class User {
-    @ApiModelProperty(value = "主键")
+    @Schema(description = "主键")
     private int id;
-    @ApiModelProperty(value = "姓名")
+    @Schema(description = "姓名")
     private String name;
-    @ApiModelProperty(value = "年龄")
+    @Schema(description = "年龄")
     private int age;
-    @ApiModelProperty(value = "地址")
+    @Schema(description = "地址")
     private String address;
+
+    public int getId() { return id; }
+    public void setId(int id) { this.id = id; }
+    public String getName() { return name; }
+    public void setName(String name) { this.name = name; }
+    public int getAge() { return age; }
+    public void setAge(int age) { this.age = age; }
+    public String getAddress() { return address; }
+    public void setAddress(String address) { this.address = address; }
 }

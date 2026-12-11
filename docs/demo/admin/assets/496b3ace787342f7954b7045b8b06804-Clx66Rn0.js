@@ -1,1 +1,1 @@
-var e=`/xfqx/demo/admin/assets/496b3ace787342f7954b7045b8b06804-BggukahU.jpeg`;export{e as default};
+var e=`/itxinfei-auth/demo/admin/assets/496b3ace787342f7954b7045b8b06804-BggukahU.jpeg`;export{e as default};

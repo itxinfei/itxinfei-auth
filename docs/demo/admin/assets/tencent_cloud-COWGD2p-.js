@@ -1,1 +1,1 @@
-var e=`/xfqx/demo/admin/assets/tencent_cloud-ugpKKmR6.png`;export{e as default};
+var e=`/itxinfei-auth/demo/admin/assets/tencent_cloud-ugpKKmR6.png`;export{e as default};

@@ -1,1 +1,1 @@
-var e=`/xfqx/demo/admin/assets/qq-COT5pIID.png`;export{e as default};
+var e=`/itxinfei-auth/demo/admin/assets/qq-COT5pIID.png`;export{e as default};

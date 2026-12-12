@@ -27,7 +27,7 @@ const props = defineProps({
 
 // 品牌位用文字标识，避免沿用第三方框架的图形
 const title = '心飞'
-const systemTitle = '心飞权限 XFQX'
+const systemTitle = '心飞权限 XINFEI'
 </script>
 
 <style lang="scss" scoped>

@@ -241,13 +241,13 @@ const SMS_TEMPLATES = Array.from({ length: 11 }).map((_, i) => ({
   appId: `sms${100230 + i}`,
   appSecret: '******',
   name: ['登录验证码', '密码重置', '越权告警', '审批结果', '账号停用', '任务逾期', '短信余额', '接入申请', '权限变更', '安全提示', '周报推送'][i],
-  customCode: `XFQX_${1001 + i}`,
+  customCode: `AUTH_${1001 + i}`,
   createTime: time(300 - i * 19)
 }))
 
 const SMS_RECORDS = Array.from({ length: 12 }).map((_, i) => ({
   id: id('sms', i),
-  templateId: `XFQX_${1001 + (i % 11)}`,
+  templateId: `AUTH_${1001 + (i % 11)}`,
   receiver: `138****${String(6600 + i * 11).slice(-4)}`,
   draft: i % 5 === 4 ? '1' : '0',
   // 列表用 status.code 决定状态徽标，缺这段会读到 undefined.code 抛错

@@ -100,7 +100,7 @@
           @click.prevent="handleLogin"
         >{{ $t("login.logIn") }}</el-button>
       </span>
-      <span class="login-footer">© 2026 心飞软件 · 心飞权限 XFQX</span>
+      <span class="login-footer">© 2026 心飞软件 · 心飞权限 XINFEI</span>
     </el-form>
   </div>
 </template>

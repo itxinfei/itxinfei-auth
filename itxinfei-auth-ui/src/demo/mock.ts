@@ -155,17 +155,17 @@ const APIS = [
 
 const APPS = [
   ['itxinfei-auth-admin', '权限管理后台', 'https://itxinfei-auth.pages.dev'],
-  ['xfwl-admin', '物流管理后台', 'https://itxinfei-xfwl.pages.dev'],
-  ['xfwm-admin', '外卖管理后台', 'https://itxinfei-xfwm.pages.dev'],
-  ['xfwms-admin', '仓储管理后台', 'https://itxinfei-xfwms.pages.dev'],
-  ['xfjz-admin', '家政管理后台', 'https://itxinfei-xfjz.pages.dev'],
-  ['xfdj-merchant', '到店商户端', 'https://itxinfei-xfdj.pages.dev'],
-  ['xftt-admin', '台球管理后台', 'https://itxinfei-xftt.pages.dev'],
+  ['itxinfei-logistics-admin', '物流管理后台', 'https://itxinfei-logistics.pages.dev'],
+  ['itxinfei-takeout-admin', '外卖管理后台', 'https://itxinfei-takeout.pages.dev'],
+  ['itxinfei-wms-admin', '仓储管理后台', 'https://itxinfei-wms.pages.dev'],
+  ['itxinfei-housekeeping-admin', '家政管理后台', 'https://itxinfei-housekeeping.pages.dev'],
+  ['itxinfei-onsite-merchant', '到店商户端', 'https://itxinfei-onsite.pages.dev'],
+  ['itxinfei-news-admin', '台球管理后台', 'https://itxinfei-news.pages.dev'],
   ['itxinfei-catering-admin', '餐饮管理后台', 'https://itxinfei-catering.pages.dev'],
-  ['xfjk-admin', '健康管理后台', 'https://itxinfei-xfjk.pages.dev'],
-  ['xfjr-admin', '金融管理后台', 'https://itxinfei-xfjr.pages.dev'],
-  ['xfyl-admin', '养老管理后台', 'https://itxinfei-xfyl.pages.dev'],
-  ['xfhj-admin', '环境管理后台', 'https://itxinfei-xfhj.pages.dev']
+  ['itxinfei-health-admin', '健康管理后台', 'https://itxinfei-health.pages.dev'],
+  ['itxinfei-finance-admin', '金融管理后台', 'https://itxinfei-finance.pages.dev'],
+  ['itxinfei-eldercare-admin', '养老管理后台', 'https://itxinfei-eldercare.pages.dev'],
+  ['itxinfei-callcenter-admin', '环境管理后台', 'https://itxinfei-callcenter.pages.dev']
 ].map((r, i) => ({
   id: id('app', i),
   appKey: `xf${String(100200 + i * 37)}`,

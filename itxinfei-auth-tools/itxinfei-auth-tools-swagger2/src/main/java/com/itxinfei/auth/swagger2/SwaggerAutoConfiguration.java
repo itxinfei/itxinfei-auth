@@ -42,7 +42,7 @@ public class SwaggerAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean
-    public OpenAPI xfqxOpenAPI(SwaggerProperties properties) {
+    public OpenAPI authOpenAPI(SwaggerProperties properties) {
         SwaggerProperties.Contact c = properties.getContact();
         return new OpenAPI()
                 .info(new Info()
@@ -64,8 +64,8 @@ public class SwaggerAutoConfiguration {
      * 未配置分组时按 basePackage 生成默认分组；配置了 docket 则逐组生成。
      */
     @Bean
-    @ConditionalOnMissingBean(name = "xfqxGroupedOpenApis")
-    public List<GroupedOpenApi> xfqxGroupedOpenApis(SwaggerProperties properties) {
+    @ConditionalOnMissingBean(name = "authGroupedOpenApis")
+    public List<GroupedOpenApi> authGroupedOpenApis(SwaggerProperties properties) {
         List<GroupedOpenApi> groups = new ArrayList<>();
         Map<String, SwaggerProperties.DocketInfo> dockets = properties.getDocket();
         if (dockets == null || dockets.isEmpty()) {

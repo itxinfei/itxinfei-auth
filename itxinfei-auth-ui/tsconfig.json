@@ -3,7 +3,7 @@
     "target": "esnext",
     "module": "esnext",
     "moduleResolution": "bundler",
-    // 存量 Vue 2 代码迁 TS 6 strict 会撞大量机械类型错，按 xfjz-admin 同批口径拍板显式宽松
+    // 存量 Vue 2 代码迁 TS 6 strict 会撞大量机械类型错，按 itxinfei-housekeeping-admin 同批口径拍板显式宽松
     "strict": false,
     "noImplicitAny": false,
     "noImplicitThis": false,

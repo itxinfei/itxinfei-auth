@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>心飞权限 xfqx · Spring Cloud 权限脚手架</title>
-<meta name="description" content="xfqx：一套 Spring Cloud 权限脚手架，用户、部门、岗位、角色、菜单管理，网关统一鉴权，JWT 令牌，XSS 防护。本仓库为个人学习归档，不授予任何许可，请勿用于商业用途。">
+<title>心飞权限 itxinfei-auth · Spring Cloud 权限脚手架</title>
+<meta name="description" content="itxinfei-auth：一套 Spring Cloud 权限脚手架，用户、部门、岗位、角色、菜单管理，网关统一鉴权，JWT 令牌，XSS 防护。本仓库为个人学习归档，不授予任何许可，请勿用于商业用途。">
 <link rel="stylesheet" href="site/style.css">
 </head>
 <body>
@@ -20,7 +20,7 @@
       <a href="#license">许可</a>
     </nav>
     <div class="nav-actions">
-      <a class="btn btn-primary" href="https://gitee.com/itxinfei/xfqx">Gitee 仓库</a>
+      <a class="btn btn-primary" href="https://gitee.com/itxinfei/auth">Gitee 仓库</a>
       <a class="btn btn-outline" href="https://github.com/itxinfei/itxinfei-auth">GitHub 镜像</a>
     </div>
   </div>
@@ -39,7 +39,7 @@
     <h1>用户权限这件重复的活，抽成一套通用能力</h1>
     <p class="lead">一套 Spring Cloud 权限脚手架：用户、部门、岗位、角色、菜单管理，网关统一鉴权，JWT 令牌，XSS 防护。同一套底座可以挂多个业务系统并行开发。</p>
     <div class="hero-cta">
-      <a class="btn btn-primary" href="https://gitee.com/itxinfei/xfqx">查看源码</a>
+      <a class="btn btn-primary" href="https://gitee.com/itxinfei/auth">查看源码</a>
       <a class="btn btn-outline" href="doc.html?p=README.md">阅读文档</a>
     </div>
     <div class="stats">
@@ -93,7 +93,7 @@
           <tr><td>令牌</td><td>JWT（RSA 非对称签名）</td></tr>
           <tr><td>缓存</td><td>Redis + J2Cache</td></tr>
           <tr><td>接口文档</td><td>Swagger2 + Knife4j</td></tr>
-          <tr><td>前端</td><td>Vue 2 + vue-cli（<code>xfqx-ui</code>）</td></tr>
+          <tr><td>前端</td><td>Vue 2 + vue-cli（<code>itxinfei-auth-ui</code>）</td></tr>
         </tbody>
       </table>
     </div>
@@ -122,26 +122,26 @@
       <h2>模块结构</h2>
       <p>聚合工程分五块：父工程、应用、公共组件、管理端前端、组件示例。</p>
     </div>
-    <pre class="code-block"><code>xfqx                       # 聚合工程（仓库 xfqx，历史名称 xfqx-authority）
-├── xfqx-parent                # 父工程：依赖与 Nacos 参数管理
-├── xfqx-apps                  # 应用
-│   ├── xfqx-auth              # 权限服务（entity + server）
-│   ├── xfqx-gateway           # 网关服务
-│   └── xfqx-goods             # 商品服务（示例业务）
-├── xfqx-tools                 # 公共组件
-│   ├── xfqx-tools-common      # 基础配置、统一异常、常量
-│   ├── xfqx-tools-core        # 基础实体、上下文、分布式锁、树
-│   ├── xfqx-tools-databases   # 数据源、数据权限、查询条件
-│   ├── xfqx-tools-dozer       # 对象转换
-│   ├── xfqx-tools-j2cache     # 缓存
-│   ├── xfqx-tools-jwt         # JWT 签发与验签
-│   ├── xfqx-tools-log         # 日志实体、事件、拦截器
-│   ├── xfqx-tools-swagger2    # Knife4j 文档
-│   ├── xfqx-tools-user        # 当前登录用户上下文
-│   ├── xfqx-tools-validator   # 表单校验
-│   └── xfqx-tools-xss         # XSS 防注入
-├── xfqx-ui          # 管理端前端
-└── xfqx-demo                  # 组件示例（j2cache / knife4j / swagger）</code></pre>
+    <pre class="code-block"><code>itxinfei-auth                       # 聚合工程（仓库 itxinfei-auth，历史名称 itxinfei-auth-authority）
+├── itxinfei-auth-parent                # 父工程：依赖与 Nacos 参数管理
+├── itxinfei-auth-apps                  # 应用
+│   ├── itxinfei-auth-auth              # 权限服务（entity + server）
+│   ├── itxinfei-auth-gateway           # 网关服务
+│   └── itxinfei-auth-goods             # 商品服务（示例业务）
+├── itxinfei-auth-tools                 # 公共组件
+│   ├── itxinfei-auth-tools-common      # 基础配置、统一异常、常量
+│   ├── itxinfei-auth-tools-core        # 基础实体、上下文、分布式锁、树
+│   ├── itxinfei-auth-tools-databases   # 数据源、数据权限、查询条件
+│   ├── itxinfei-auth-tools-dozer       # 对象转换
+│   ├── itxinfei-auth-tools-j2cache     # 缓存
+│   ├── itxinfei-auth-tools-jwt         # JWT 签发与验签
+│   ├── itxinfei-auth-tools-log         # 日志实体、事件、拦截器
+│   ├── itxinfei-auth-tools-swagger2    # Knife4j 文档
+│   ├── itxinfei-auth-tools-user        # 当前登录用户上下文
+│   ├── itxinfei-auth-tools-validator   # 表单校验
+│   └── itxinfei-auth-tools-xss         # XSS 防注入
+├── itxinfei-auth-ui          # 管理端前端
+└── itxinfei-auth-demo                  # 组件示例（j2cache / knife4j / swagger）</code></pre>
   </div>
 </section>
 
@@ -155,7 +155,7 @@
     <ol class="steps">
       <li>
         <strong>起 Nacos 并导入配置</strong>
-        <p>启动 Nacos 1.1.4（<code>http://127.0.0.1:8848/nacos</code>），新建命名空间记下命名空间 ID，导入仓库根目录 <code>nacos_config.zip</code> 中的配置集，再改 <code>xfqx-parent/pom.xml</code> 里三个 Nacos 属性。</p>
+        <p>启动 Nacos 1.1.4（<code>http://127.0.0.1:8848/nacos</code>），新建命名空间记下命名空间 ID，导入仓库根目录 <code>nacos_config.zip</code> 中的配置集，再改 <code>itxinfei-auth-parent/pom.xml</code> 里三个 Nacos 属性。</p>
       </li>
       <li>
         <strong>生成 RSA 密钥对</strong>
@@ -163,11 +163,11 @@
       </li>
       <li>
         <strong>建库导数据</strong>
-        <p>库名 <code>xfqx-auth</code>（带连字符，建库语句要加反引号），导入 <code>xfqx_auth.sql</code> 与 <code>xfqx_goods_info.sql</code>。</p>
+        <p>库名 <code>itxinfei-auth-auth</code>（带连字符，建库语句要加反引号），导入 <code>itxinfei-auth_auth.sql</code> 与 <code>itxinfei-auth_goods_info.sql</code>。</p>
       </li>
       <li>
         <strong>编译、启动、开前端</strong>
-        <p><code>mvn clean package -DskipTests</code>；先起 <code>xfqx-auth-server.jar</code>，再起 <code>xfqx-gateway.jar</code>；前端进 <code>xfqx-ui</code> 执行 <code>npm install</code> 与 <code>npm run dev</code>。</p>
+        <p><code>mvn clean package -DskipTests</code>；先起 <code>itxinfei-auth-auth-server.jar</code>，再起 <code>itxinfei-auth-gateway.jar</code>；前端进 <code>itxinfei-auth-ui</code> 执行 <code>npm install</code> 与 <code>npm run dev</code>。</p>
       </li>
     </ol>
   </div>
@@ -186,14 +186,14 @@
           <tr><th>应用</th><th>端口</th><th>说明</th></tr>
         </thead>
         <tbody>
-          <tr><td><code>xfqx-gateway</code></td><td><code>8760</code></td><td>网关，统一入口，上下文路径 <code>/api</code></td></tr>
-          <tr><td><code>xfqx-auth-server</code></td><td><code>8764</code></td><td>权限服务</td></tr>
-          <tr><td><code>xfqx-ui</code></td><td><code>8080</code></td><td>管理端（vue-cli dev 默认端口）</td></tr>
+          <tr><td><code>itxinfei-auth-gateway</code></td><td><code>8760</code></td><td>网关，统一入口，上下文路径 <code>/api</code></td></tr>
+          <tr><td><code>itxinfei-auth-auth-server</code></td><td><code>8764</code></td><td>权限服务</td></tr>
+          <tr><td><code>itxinfei-auth-ui</code></td><td><code>8080</code></td><td>管理端（vue-cli dev 默认端口）</td></tr>
         </tbody>
       </table>
     </div>
     <div class="notice notice-warning">
-      演示账号 <code>xfqx / xfqx123</code>：本地环境初始化后可用，仅用于本地联调，不要带到任何公网环境。
+      演示账号 <code>itxinfei-auth / xfqx123</code>：本地环境初始化后可用，仅用于本地联调，不要带到任何公网环境。
     </div>
   </div>
 </section>
@@ -221,11 +221,11 @@
 <footer>
   <div class="container">
     <div>
-      仓库：<a href="https://gitee.com/itxinfei/xfqx">gitee.com/itxinfei/xfqx</a>
+      仓库：<a href="https://gitee.com/itxinfei/auth">gitee.com/itxinfei/auth</a>
       　镜像：<a href="https://github.com/itxinfei/itxinfei-auth">github.com/itxinfei/itxinfei-auth</a>
       　关联：<a href="https://gitee.com/itxinfei/xfwl">xfwl</a>
     </div>
-    <div>文档站：<a href="doc.html?p=README.md">doc.html</a> · <a href="api.html">api.html</a> ｜ GitHub Pages <a href="https://itxinfei.github.io/xfqx/">itxinfei.github.io/xfqx</a> · Cloudflare Pages 项目名 <code>xfqx</code></div>
+    <div>文档站：<a href="doc.html?p=README.md">doc.html</a> · <a href="api.html">api.html</a> ｜ GitHub Pages <a href="https://itxinfei.github.io/itxinfei-auth/">itxinfei.github.io/itxinfei-auth</a> · Cloudflare Pages 项目名 <code>itxinfei-auth</code></div>
     <div>作者：心飞为你飞（itxinfei） · 个人学习归档，不授予任何许可</div>
   </div>
 </footer>

@@ -15,13 +15,13 @@ spring:
         webflux:
           routes:
             - id: authority
-              uri: lb://xfqx-auth-server
+              uri: lb://itxinfei-auth-auth-server
               predicates:
                 - Path=/authority/**
               filters:
                 - StripPrefix=1
             - id: goods
-              uri: lb://xfqx-goods-server
+              uri: lb://itxinfei-auth-goods-server
               predicates:
                 - Path=/goods/**
               filters:

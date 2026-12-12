@@ -1,0 +1,17 @@
+package com.itxinfei.auth.goods.config;
+
+import com.itxinfei.auth.common.handler.DefaultGlobalExceptionHandler;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.ControllerAdvice;
+import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.RestController;
+
+/**
+ * 全局异常处理
+ */
+@Configuration(proxyBeanMethods = false)
+@ControllerAdvice(annotations = {RestController.class, Controller.class})
+@ResponseBody
+public class ExceptionConfiguration extends DefaultGlobalExceptionHandler {
+}

@@ -4,12 +4,12 @@
 
 /itxinfei-auth        /itxinfei-auth/      301
 /itxinfei-auth/*      /:splat       200
-# Cloudflare Pages 路径前缀映射（GitHub Pages 自带 /xfqx/，CF 站点根无前缀）
+# Cloudflare Pages 路径前缀映射（GitHub Pages 自带 /itxinfei-auth/，CF 站点根无前缀）
 # 顺序敏感：以下两条必须在其他规则之前，首条命中即生效。
-/xfqx/       /            200
+/itxinfei-auth/       /            200
 
-/xfqx        /xfqx/      301
-/xfqx/*      /:splat       200
+/itxinfei-auth        /itxinfei-auth/      301
+/itxinfei-auth/*      /:splat       200
 
 # 白名单外的内部资料一律 302 回首页（防公网下载）
 /品达通用权限系统讲义.md    /index.html   302

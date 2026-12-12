@@ -1,7 +1,7 @@
 # redis 连接配置（Boot 4 兼容版，由旧 redis.yml 改写）
-# 变更点：自定义键由 pinda.redis.* 改为 xfqx.redis.*（供本文件内部占位引用）
+# 变更点：自定义键由 pinda.redis.* 改为 itxinfei-auth.redis.*（供本文件内部占位引用）
 
-xfqx:
+itxinfei-auth:
   redis:
     ip: 192.168.20.88
     port: 6379
@@ -13,10 +13,10 @@ spring:
     type: GENERIC
   data:
     redis:
-      host: ${xfqx.redis.ip}
-      port: ${xfqx.redis.port}
-      password: ${xfqx.redis.password}
-      database: ${xfqx.redis.database}
+      host: ${itxinfei-auth.redis.ip}
+      port: ${itxinfei-auth.redis.port}
+      password: ${itxinfei-auth.redis.password}
+      database: ${itxinfei-auth.redis.database}
 
 j2cache:
   serialization: java
@@ -42,10 +42,10 @@ lettuce:
   storage: generic
   channel: j2cache
   scheme: redis
-  namespace: xfqx
-  hosts: ${xfqx.redis.ip}:${xfqx.redis.port}
-  password: ${xfqx.redis.password}
-  database: ${xfqx.redis.database}
+  namespace: itxinfei-auth
+  hosts: ${itxinfei-auth.redis.ip}:${itxinfei-auth.redis.port}
+  password: ${itxinfei-auth.redis.password}
+  database: ${itxinfei-auth.redis.database}
   maxTotal: 100
   maxIdle: 10
   minIdle: 10

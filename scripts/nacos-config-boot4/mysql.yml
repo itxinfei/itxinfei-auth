@@ -1,11 +1,11 @@
 # mysql 连接配置（Boot 4 兼容版，由旧 mysql.yml 改写）
 # 变更点：
-#   1. 连接参数自定义键由 pinda.mysql.* 改为 xfqx.mysql.*（与 TenantWebMvcConfigurer 的
-#      @Value("${xfqx.mysql.database}") 对齐；其余 ip/port/username/password 代码无绑定类，
+#   1. 连接参数自定义键由 pinda.mysql.* 改为 itxinfei-auth.mysql.*（与 TenantWebMvcConfigurer 的
+#      @Value("${itxinfei-auth.mysql.database}") 对齐；其余 ip/port/username/password 代码无绑定类，
 #      供本文件内部占位引用）
 #   2. keeper 自建注释段（旧文件头注释）
 
-xfqx:
+itxinfei-auth:
   mysql:
     ip: 192.168.20.88
     port: 3306
@@ -16,9 +16,9 @@ xfqx:
 spring:
   datasource:
     druid:
-      username: ${xfqx.mysql.username}
-      password: ${xfqx.mysql.password}
-      url: jdbc:mysql://${xfqx.mysql.ip}:${xfqx.mysql.port}/${xfqx.mysql.database}?serverTimezone=Asia/Shanghai&characterEncoding=utf8&useUnicode=true&useSSL=false&autoReconnect=true&zeroDateTimeBehavior=convertToNull&allowMultiQueries=true
+      username: ${itxinfei-auth.mysql.username}
+      password: ${itxinfei-auth.mysql.password}
+      url: jdbc:mysql://${itxinfei-auth.mysql.ip}:${itxinfei-auth.mysql.port}/${itxinfei-auth.mysql.database}?serverTimezone=Asia/Shanghai&characterEncoding=utf8&useUnicode=true&useSSL=false&autoReconnect=true&zeroDateTimeBehavior=convertToNull&allowMultiQueries=true
       db-type: mysql
       initial-size: 10
       min-idle: 10
@@ -57,7 +57,7 @@ spring:
 mybatis-plus:
   mapper-locations:
     - classpath*:mapper_**/**/*Mapper.xml
-  type-aliases-package: com.itxinfei.xfqx.*.entity;com.itxinfei.xfqx.database.mybatis.typehandler
+  type-aliases-package: com.itxinfei.auth.*.entity;com.itxinfei.auth.database.mybatis.typehandler
   global-config:
     db-config:
       id-type: INPUT

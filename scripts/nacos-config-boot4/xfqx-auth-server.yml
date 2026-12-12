@@ -1,7 +1,7 @@
 # 权限服务配置（Boot 4 兼容版，由旧 pd-auth-server.yml 改写）
-# 变更点：自定义键统一为 xfqx.*；docket basePackage 由 com.itxinfei.xfqx.* 改为 com.itxinfei.xfqx.*
+# 变更点：自定义键统一为 itxinfei-auth.*；docket basePackage 由 com.itxinfei.auth.* 改为 com.itxinfei.auth.*
 
-xfqx:
+itxinfei-auth:
   mysql:
     database: pd_auth
   swagger:
@@ -9,13 +9,13 @@ xfqx:
     docket:
       auth:
         title: 权限模块
-        base-package: com.itxinfei.xfqx.authority.controller.auth
+        base-package: com.itxinfei.auth.authority.controller.auth
       common:
         title: 公共模块
-        base-package: com.itxinfei.xfqx.authority.controller.common
+        base-package: com.itxinfei.auth.authority.controller.common
       core:
         title: 组织岗位模块
-        base-package: com.itxinfei.xfqx.authority.controller.core
+        base-package: com.itxinfei.auth.authority.controller.core
 
 authentication:
   user:

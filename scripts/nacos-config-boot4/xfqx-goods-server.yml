@@ -1,7 +1,7 @@
 # 商品服务配置（Boot 4 兼容版，由旧 pd-goods-server.yml 改写）
-# 变更点：自定义键统一为 xfqx.*；docket basePackage 由 com.itxinfei.pinda.goods.controller 改为 com.itxinfei.xfqx.goods.controller
+# 变更点：自定义键统一为 itxinfei-auth.*；docket basePackage 由 com.itxinfei.pinda.goods.controller 改为 com.itxinfei.auth.goods.controller
 
-xfqx:
+itxinfei-auth:
   mysql:
     database: pd_goods
   swagger:
@@ -9,7 +9,7 @@ xfqx:
     docket:
       core:
         title: 核心模块
-        base-package: com.itxinfei.xfqx.goods.controller
+        base-package: com.itxinfei.auth.goods.controller
 
 server:
   port: 8767

@@ -1,0 +1,36 @@
+# 配置加载：Spring Cloud 2025 已移除 bootstrap 上下文，改由 spring.config.import 显式声明
+# （common/redis/mysql 为共享配置，goods 为服务专属）
+itxinfei-auth:
+  nacos:
+    ip: ${NACOS_IP:192.168.20.88}
+    port: ${NACOS_PORT:8848}
+    namespace: ${NACOS_ID:78149618-da54-4184-81a6-43b68d18d529}
+
+spring:
+  main:
+    allow-bean-definition-overriding: true
+  application:
+    name: itxinfei-auth-goods-server
+  profiles:
+    active: dev
+  config:
+    import:
+      - optional:nacos:common.yml?group=DEFAULT_GROUP
+      - optional:nacos:redis.yml?group=DEFAULT_GROUP
+      - optional:nacos:mysql.yml?group=DEFAULT_GROUP
+      - optional:nacos:itxinfei-auth-goods-server.yml?group=DEFAULT_GROUP
+  cloud:
+    nacos:
+      username: nacos
+      password: 123456
+      config:
+        server-addr: ${itxinfei-auth.nacos.ip}:${itxinfei-auth.nacos.port}
+        namespace: ${itxinfei-auth.nacos.namespace}
+      discovery:
+        server-addr: ${itxinfei-auth.nacos.ip}:${itxinfei-auth.nacos.port}
+        namespace: ${itxinfei-auth.nacos.namespace}
+
+logging:
+  file:
+    path: /data/projects/logs
+    name: ${logging.file.path}/${spring.application.name}/root.log

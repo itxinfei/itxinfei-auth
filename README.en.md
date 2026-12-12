@@ -1,4 +1,4 @@
-# Xinfei Authority (xfqx)
+# Xinfei Authority (itxinfei-auth)
 
 [中文](README.md) · English
 
@@ -11,13 +11,13 @@ Two things hold at once:
 
 ## Tech stack
 
-Spring Boot 4.0.10, Spring Cloud 2025.1.5, Spring Cloud Alibaba 2025.1.0.0, Spring Cloud Gateway (WebFlux), Nacos 3.3.1, MyBatis-Plus 3.5.18.1, JWT with RSA asymmetric signing (jjwt 0.13.0), Redis 8.10.3 + J2Cache, springdoc 3.2.1, Vue 3.5.46 + Vite 8.4.1 + TypeScript (`xfqx-ui`)
+Spring Boot 4.0.10, Spring Cloud 2025.1.5, Spring Cloud Alibaba 2025.1.0.0, Spring Cloud Gateway (WebFlux), Nacos 3.3.1, MyBatis-Plus 3.5.18.1, JWT with RSA asymmetric signing (jjwt 0.13.0), Redis 8.10.3 + J2Cache, springdoc 3.2.1, Vue 3.5.46 + Vite 8.4.1 + TypeScript (`itxinfei-auth-ui`)
 
 Runtime: JDK 25, Maven 3.9+, Node 24.16.0.
 
 ## Getting started
 
-Nacos is the only required middleware; service ports, data sources and the JWT key path live in the configuration centre. Create the config sets (`common.yml`, `redis.yml`, `mysql.yml` plus each service's own yml) in your namespace, then point the three properties in `xfqx-parent/pom.xml` at your own environment. Full steps, service ports and demo accounts are in the [Chinese README](README.md).
+Nacos is the only required middleware; service ports, data sources and the JWT key path live in the configuration centre. Create the config sets (`common.yml`, `redis.yml`, `mysql.yml` plus each service's own yml) in your namespace, then point the three properties in `itxinfei-auth-parent/pom.xml` at your own environment. Full steps, service ports and demo accounts are in the [Chinese README](README.md).
 
 ## License
 

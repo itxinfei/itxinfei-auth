@@ -1,2 +1,2 @@
 org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
-    com.itxinfei.xfqx.dozer.DozerAutoConfiguration
+    com.itxinfei.auth.dozer.DozerAutoConfiguration

@@ -1,4 +1,4 @@
 org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
-    com.itxinfei.xfqx.log.LogAutoConfiguration
+    com.itxinfei.auth.log.LogAutoConfiguration
 org.springframework.context.ApplicationContextInitializer=\
-    com.itxinfei.xfqx.log.init.ApplicationLoggerInitializer
+    com.itxinfei.auth.log.init.ApplicationLoggerInitializer

@@ -1,2 +1,2 @@
 org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
-    com.itxinfei.xfqx.swagger2.SwaggerAutoConfiguration
+    com.itxinfei.auth.swagger2.SwaggerAutoConfiguration

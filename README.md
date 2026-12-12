@@ -12,8 +12,8 @@
 </p>
 
 <p align="center">
-  <b>Cloudflare</b> <a href="https://itxinfei-xfqx.pages.dev/itxinfei-auth/"><b>🌐 官网</b></a> ·
-  <a href="https://itxinfei-xfqx.pages.dev/itxinfei-auth/demo/admin/"><b>🖥 后台演示</b></a>
+  <b>Cloudflare</b> <a href="https://itxinfei-auth.pages.dev/itxinfei-auth/"><b>🌐 官网</b></a> ·
+  <a href="https://itxinfei-auth.pages.dev/itxinfei-auth/demo/admin/"><b>🖥 后台演示</b></a>
 </p>
 
 ```bash
@@ -21,7 +21,7 @@ git clone https://gitee.com/itxinfei/auth.git
 # GitHub 镜像：https://github.com/itxinfei/itxinfei-auth
 ```
 
-<sub>Gitee 与 GitHub 仓名统一为 <code>itxinfei-auth</code>（历史名称 pinda-authority）；Cloudflare Pages 项目名同为 <code>itxinfei-auth</code>，域名 itxinfei-xfqx.pages.dev。</sub>
+<sub>Gitee 与 GitHub 仓名统一为 <code>itxinfei-auth</code>（历史名称 pinda-authority）；Cloudflare Pages 项目名同为 <code>itxinfei-auth</code>，域名 itxinfei-auth.pages.dev。</sub>
 
 ## 一、它解决什么问题
 

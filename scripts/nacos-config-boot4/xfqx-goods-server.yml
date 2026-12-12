@@ -3,7 +3,7 @@
 
 itxinfei-auth:
   mysql:
-    database: pd_goods
+    database: itxinfei_goods
   swagger:
     enabled: true
     docket:

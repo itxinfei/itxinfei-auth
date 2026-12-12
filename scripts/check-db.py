@@ -2,7 +2,7 @@ import pymysql
 
 conn = pymysql.connect(host='192.168.20.88', port=3306, user='root', password='123456', connect_timeout=10)
 cur = conn.cursor()
-cur.execute("SELECT TABLE_NAME FROM information_schema.tables WHERE table_schema='pd_auth' ORDER BY TABLE_NAME")
+cur.execute("SELECT TABLE_NAME FROM information_schema.tables WHERE table_schema='itxinfei_auth' ORDER BY TABLE_NAME")
 tables = [r[0] for r in cur.fetchall()]
 print('pd_auth tables (%d):' % len(tables))
 print(tables)

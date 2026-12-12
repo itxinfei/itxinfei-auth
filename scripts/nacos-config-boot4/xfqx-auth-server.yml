@@ -3,7 +3,7 @@
 
 itxinfei-auth:
   mysql:
-    database: pd_auth
+    database: itxinfei_auth
   swagger:
     enabled: true
     docket:

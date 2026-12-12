@@ -57,7 +57,7 @@ def split_statements(sql):
 
 
 conn = pymysql.connect(host='192.168.20.88', port=3306, user='root', password='123456',
-                       database='pd_auth', connect_timeout=10)
+                       database='itxinfei_auth', connect_timeout=10)
 cur = conn.cursor()
 try:
     with open('xfqx_auth.sql', 'rb') as f:
@@ -77,7 +77,7 @@ except Exception as e:
     print('FAIL:', str(e)[:300])
     raise
 finally:
-    cur.execute("SELECT TABLE_NAME FROM information_schema.tables WHERE table_schema='pd_auth' ORDER BY TABLE_NAME")
+    cur.execute("SELECT TABLE_NAME FROM information_schema.tables WHERE table_schema='itxinfei_auth' ORDER BY TABLE_NAME")
     tables = [r[0] for r in cur.fetchall()]
     print('tables now (%d):' % len(tables))
     print(tables)

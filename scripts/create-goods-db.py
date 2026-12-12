@@ -2,7 +2,7 @@
 作者：心飞为你飞
 主页：https://gitee.com/itxinfei
 仓库：https://gitee.com/itxinfei/xfqx
-描述：在 88 MySQL 建 pd_goods 库并导入商品表（复用状态机切分脚本的解法，CRLF 规范化）
+描述：在 88 MySQL 建 itxinfei_goods 库并导入商品表（复用状态机切分脚本的解法，CRLF 规范化）
 """
 import pymysql
 
@@ -57,14 +57,14 @@ conn = pymysql.connect(host='192.168.20.88', port=3306, user='root', password='1
                       connect_timeout=10)
 cur = conn.cursor()
 try:
-    cur.execute("CREATE DATABASE IF NOT EXISTS pd_goods DEFAULT CHARACTER SET utf8mb4")
+    cur.execute("CREATE DATABASE IF NOT EXISTS itxinfei_goods DEFAULT CHARACTER SET utf8mb4")
     cur.execute("USE pd_goods")
     with open('xfqx_goods_info.sql', 'rb') as f:
         sql = f.read().decode('utf-8', errors='ignore').replace('\r\n', '\n')
     for s in split_statements(sql):
         cur.execute(s)
     conn.commit()
-    cur.execute("SELECT TABLE_NAME FROM information_schema.tables WHERE table_schema='pd_goods'")
+    cur.execute("SELECT TABLE_NAME FROM information_schema.tables WHERE table_schema='itxinfei_goods'")
     print('pd_goods tables:', [r[0] for r in cur.fetchall()])
 except Exception as e:
     conn.rollback()

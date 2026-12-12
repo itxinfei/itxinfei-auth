@@ -9,7 +9,7 @@ itxinfei-auth:
   mysql:
     ip: 192.168.20.88
     port: 3306
-    database: pd_auth
+    database: itxinfei_auth
     username: root
     password: 123456
 

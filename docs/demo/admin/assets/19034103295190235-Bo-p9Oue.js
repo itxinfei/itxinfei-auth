@@ -1,1 +1,1 @@
-var e=`/itxinfei-auth/demo/admin/assets/19034103295190235-BFlb8EPE.jpg`;export{e as default};
+var e=`/demo/admin/assets/19034103295190235-BFlb8EPE.jpg`;export{e as default};

@@ -1,1 +1,1 @@
-var e=`/itxinfei-auth/demo/admin/assets/dingtalk-QnUlAH5o.png`;export{e as default};
+var e=`/demo/admin/assets/dingtalk-QnUlAH5o.png`;export{e as default};

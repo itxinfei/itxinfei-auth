@@ -8,7 +8,7 @@
 |---|---|
 | 源码（Gitee） | <https://gitee.com/itxinfei/auth> |
 | 源码镜像（GitHub） | <https://github.com/itxinfei/itxinfei-auth> |
-| 项目官网 | <https://itxinfei.github.io/itxinfei-auth/> · <https://itxinfei-xfqx.pages.dev/itxinfei-auth/> |
+| 项目官网 | <https://itxinfei.github.io/itxinfei-auth/> · <https://itxinfei-auth.pages.dev/> |
 | API 文档 | <https://itxinfei.github.io/itxinfei-auth/api.html> |
 | 文档站 | <https://itxinfei.github.io/itxinfei-auth/doc.html> |
 

@@ -1,7 +1,7 @@
 """
 作者：心飞为你飞
 主页：https://gitee.com/itxinfei
-仓库：https://gitee.com/itxinfei/xfqx
+仓库：https://gitee.com/itxinfei/itxinfei-auth
 描述：在 88 pd_auth 库执行 dump 建表（状态机切分语句，正确跳过字符串与注释）
 """
 import pymysql
@@ -60,7 +60,7 @@ conn = pymysql.connect(host='192.168.20.88', port=3306, user='root', password='1
                        database='itxinfei_auth', connect_timeout=10)
 cur = conn.cursor()
 try:
-    with open('xfqx_auth.sql', 'rb') as f:
+    with open('itxinfei_auth.sql', 'rb') as f:
         sql = f.read().decode('utf-8', errors='ignore')
     sql = sql.replace('\r\n', '\n')  # CRLF 会让 MySQL 的 -- 注释失效（要求 -- 后跟空格）
     stmts = split_statements(sql)

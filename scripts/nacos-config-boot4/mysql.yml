@@ -1,6 +1,6 @@
 # mysql 连接配置（Boot 4 兼容版，由旧 mysql.yml 改写）
 # 变更点：
-#   1. 连接参数自定义键由 pinda.mysql.* 改为 itxinfei-auth.mysql.*（与 TenantWebMvcConfigurer 的
+#   1. 连接参数自定义键统一为 itxinfei-auth.mysql.*（与 TenantWebMvcConfigurer 的
 #      @Value("${itxinfei-auth.mysql.database}") 对齐；其余 ip/port/username/password 代码无绑定类，
 #      供本文件内部占位引用）
 #   2. keeper 自建注释段（旧文件头注释）
@@ -51,8 +51,8 @@ spring:
         enabled: true
         url-pattern: /druid/*
         reset-enable: true
-        login-username: pinda
-        login-password: pinda
+        login-username: itxinfei
+        login-password: itxinfei
 
 mybatis-plus:
   mapper-locations:

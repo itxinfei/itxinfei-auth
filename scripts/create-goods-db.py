@@ -1,7 +1,7 @@
 """
 作者：心飞为你飞
 主页：https://gitee.com/itxinfei
-仓库：https://gitee.com/itxinfei/xfqx
+仓库：https://gitee.com/itxinfei/itxinfei-auth
 描述：在 88 MySQL 建 itxinfei_goods 库并导入商品表（复用状态机切分脚本的解法，CRLF 规范化）
 """
 import pymysql
@@ -59,7 +59,7 @@ cur = conn.cursor()
 try:
     cur.execute("CREATE DATABASE IF NOT EXISTS itxinfei_goods DEFAULT CHARACTER SET utf8mb4")
     cur.execute("USE pd_goods")
-    with open('xfqx_goods_info.sql', 'rb') as f:
+    with open('itxinfei_goods_info.sql', 'rb') as f:
         sql = f.read().decode('utf-8', errors='ignore').replace('\r\n', '\n')
     for s in split_statements(sql):
         cur.execute(s)

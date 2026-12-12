@@ -1,8 +1,8 @@
 """
 作者：心飞为你飞
 主页：https://gitee.com/itxinfei
-仓库：https://gitee.com/itxinfei/xfqx
-描述：回读 88 Nacos 中 xfqx 配置，与本地源文件做规范化 diff（去尾部空白/换行差异）
+仓库：https://gitee.com/itxinfei/itxinfei-auth
+描述：回读 88 Nacos 中 itxinfei-auth 配置，与本地源文件做规范化 diff（去尾部空白/换行差异）
 """
 import urllib.request
 import urllib.parse
@@ -12,10 +12,10 @@ import difflib
 BASE = 'http://192.168.20.88:8848'
 NS = '78149618-da54-4184-81a6-43b68d18d529'
 GROUP = 'DEFAULT_GROUP'
-CONFIG_DIR = r'D:\MyCode\xfqx\scripts\nacos-config-boot4'
+CONFIG_DIR = r'D:\MyCode\itxinfei-auth\scripts\nacos-config-boot4'
 
-CONFIGS = ['common.yml', 'mysql.yml', 'redis.yml', 'xfqx-gateway.yml',
-           'xfqx-auth-server.yml', 'xfqx-goods-server.yml']
+CONFIGS = ['common.yml', 'mysql.yml', 'redis.yml', 'itxinfei-auth-gateway.yml',
+           'itxinfei-auth-auth-server.yml', 'itxinfei-auth-goods-server.yml']
 
 
 def norm(s):

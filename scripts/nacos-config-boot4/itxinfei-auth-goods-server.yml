@@ -1,5 +1,5 @@
 # 商品服务配置（Boot 4 兼容版，由旧 pd-goods-server.yml 改写）
-# 变更点：自定义键统一为 itxinfei-auth.*；docket basePackage 由 com.itxinfei.pinda.goods.controller 改为 com.itxinfei.auth.goods.controller
+# 变更点：自定义键统一为 itxinfei-auth.*；docket basePackage 为 com.itxinfei.auth.goods.controller
 
 itxinfei-auth:
   mysql:

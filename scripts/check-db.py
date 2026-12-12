@@ -8,7 +8,7 @@ print('pd_auth tables (%d):' % len(tables))
 print(tables)
 # 对照 SQL dump 里的表
 import re
-dump = open('xfqx_auth.sql', 'rb').read().decode('utf-8', errors='ignore')
+dump = open('itxinfei_auth.sql', 'rb').read().decode('utf-8', errors='ignore')
 dump_tables = re.findall(r'CREATE TABLE `([a-z_]+)`', dump)
 print('dump tables (%d):' % len(dump_tables))
 print(dump_tables)

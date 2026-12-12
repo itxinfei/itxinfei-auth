@@ -1,8 +1,8 @@
 """
 作者：心飞为你飞
 主页：https://gitee.com/itxinfei
-仓库：https://gitee.com/itxinfei/xfqx
-描述：向 88 Nacos 的 xfqx 命名空间发布 Boot 4 兼容配置集，端点按变体试探
+仓库：https://gitee.com/itxinfei/itxinfei-auth
+描述：向 88 Nacos 的 itxinfei-auth 命名空间发布 Boot 4 兼容配置集，端点按变体试探
 """
 import urllib.request
 import urllib.parse
@@ -13,15 +13,15 @@ import sys
 BASE = 'http://192.168.20.88:8848'
 NS = '78149618-da54-4184-81a6-43b68d18d529'
 GROUP = 'DEFAULT_GROUP'
-CONFIG_DIR = r'D:\MyCode\xfqx\scripts\nacos-config-boot4'
+CONFIG_DIR = r'D:\MyCode\itxinfei-auth\scripts\nacos-config-boot4'
 
 CONFIGS = [
     'common.yml',
     'mysql.yml',
     'redis.yml',
-    'xfqx-gateway.yml',
-    'xfqx-auth-server.yml',
-    'xfqx-goods-server.yml',
+    'itxinfei-auth-gateway.yml',
+    'itxinfei-auth-auth-server.yml',
+    'itxinfei-auth-goods-server.yml',
 ]
 
 

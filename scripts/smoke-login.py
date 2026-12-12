@@ -1,8 +1,8 @@
 """
 作者：心飞为你飞
 主页：https://gitee.com/itxinfei
-仓库：https://gitee.com/itxinfei/xfqx
-描述：xfqx 登录端到端冒烟（经网关 8760：captcha → Redis 取码 → login → token → 受保护接口 → goods 转发 → 无 token 拒）
+仓库：https://gitee.com/itxinfei/itxinfei-auth
+描述：itxinfei-auth 登录端到端冒烟（经网关 8760：captcha → Redis 取码 → login → token → 受保护接口 → goods 转发 → 无 token 拒）
 """
 import os
 import urllib.request
@@ -32,7 +32,7 @@ def http(method, url, data=None, headers=None):
 def redis_get(key):
     """ssh 到 88 用 redis-cli 取原始字节（j2cache L2 是 Java 序列化值，验证码明文在其字符串段）"""
     cmd = ['sshpass', '-p', '123456', 'ssh', '-o', 'ConnectTimeout=8', 'itxinfei@192.168.20.88',
-           'redis-cli', '-h', '127.0.0.1', '-a', '123456', '--no-raw', 'GET', 'xfqx:captcha:' + key]
+           'redis-cli', '-h', '127.0.0.1', '-a', '123456', '--no-raw', 'GET', 'captcha:' + key]
     out = subprocess.run(cmd, capture_output=True, timeout=30)
     if out.returncode != 0:
         raise RuntimeError('redis ssh failed: ' + out.stderr.decode(errors='ignore')[:200])

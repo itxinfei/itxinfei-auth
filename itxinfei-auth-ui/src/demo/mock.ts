@@ -154,14 +154,14 @@ const APIS = [
 }))
 
 const APPS = [
-  ['itxinfei-auth-admin', '权限管理后台', 'https://itxinfei-xfqx.pages.dev'],
+  ['itxinfei-auth-admin', '权限管理后台', 'https://itxinfei-auth.pages.dev'],
   ['xfwl-admin', '物流管理后台', 'https://itxinfei-xfwl.pages.dev'],
   ['xfwm-admin', '外卖管理后台', 'https://itxinfei-xfwm.pages.dev'],
   ['xfwms-admin', '仓储管理后台', 'https://itxinfei-xfwms.pages.dev'],
   ['xfjz-admin', '家政管理后台', 'https://itxinfei-xfjz.pages.dev'],
   ['xfdj-merchant', '到店商户端', 'https://itxinfei-xfdj.pages.dev'],
   ['xftt-admin', '台球管理后台', 'https://itxinfei-xftt.pages.dev'],
-  ['xfcy-admin', '餐饮管理后台', 'https://itxinfei-xfcy.pages.dev'],
+  ['itxinfei-catering-admin', '餐饮管理后台', 'https://itxinfei-catering.pages.dev'],
   ['xfjk-admin', '健康管理后台', 'https://itxinfei-xfjk.pages.dev'],
   ['xfjr-admin', '金融管理后台', 'https://itxinfei-xfjr.pages.dev'],
   ['xfyl-admin', '养老管理后台', 'https://itxinfei-xfyl.pages.dev'],

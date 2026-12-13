@@ -17,7 +17,7 @@
 </p>
 
 ```bash
-git clone https://gitee.com/itxinfei/auth.git
+git clone https://gitee.com/itxinfei/itxinfei-auth.git
 # GitHub 镜像：https://github.com/itxinfei/itxinfei-auth
 ```
 

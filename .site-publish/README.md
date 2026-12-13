@@ -47,7 +47,7 @@ Spring Boot 4.0.10 + Spring Cloud 2025.1.5 + Spring Cloud Alibaba 2025.1.0.0、S
 
 ## 许可
 
-本仓库代码著作权归原作者／原课程机构，**不授予任何许可**，请勿用于商业用途。归属声明见仓库 NOTICE。关联仓库：[心飞物流](https://gitee.com/itxinfei/xfwl)。
+本仓库代码著作权归原作者／原课程机构，**不授予任何许可**，请勿用于商业用途。归属声明见仓库 NOTICE。关联仓库：[心飞物流](https://gitee.com/itxinfei/itxinfei-logistics)。
 
 ## 内部资料边界
 

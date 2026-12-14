@@ -34,7 +34,7 @@
 /**
  * 作者：心飞为你飞
  * 主页：https://gitee.com/itxinfei
- * 仓库：https://gitee.com/itxinfei/auth
+ * 仓库：https://gitee.com/itxinfei/itxinfei-auth
  * 描述：登录日志时间线（迁移自 Vue 2 Timeline；el-icon-xxx 类名改 Element Plus 图标组件）
  */
 import { ref, onMounted } from 'vue'

@@ -1,7 +1,7 @@
 /**
  * 作者：心飞为你飞
  * 主页：https://gitee.com/itxinfei
- * 仓库：https://gitee.com/itxinfei/auth
+ * 仓库：https://gitee.com/itxinfei/itxinfei-auth
  * 描述：SVG 图标名清单（require.context → import.meta.glob）
  */
 const modules = import.meta.glob('/src/icons/svg/*.svg', {

@@ -1,7 +1,7 @@
 /**
  * 作者：心飞为你飞
  * 主页：https://gitee.com/itxinfei
- * 仓库：https://gitee.com/itxinfei/auth
+ * 仓库：https://gitee.com/itxinfei/itxinfei-auth
  * 描述：HTTP 请求层（迁移自 Vue 2 utils/request.js：form-urlencoded 主通道 + refresh token 自动续期）
  */
 import axios from 'axios'

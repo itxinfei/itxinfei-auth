@@ -15,7 +15,7 @@
 /**
  * 作者：心飞为你飞
  * 主页：https://gitee.com/itxinfei
- * 仓库：https://gitee.com/itxinfei/auth
+ * 仓库：https://gitee.com/itxinfei/itxinfei-auth
  * 描述：Druid 监控页签（迁移自 Vue 2 Options API；NODE_ENV 改 import.meta.env.MODE）
  */
 import { ref, onMounted } from 'vue'

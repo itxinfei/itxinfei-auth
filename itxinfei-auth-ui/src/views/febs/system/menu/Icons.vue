@@ -62,7 +62,7 @@
 /**
  * 作者：心飞为你飞
  * 主页：https://gitee.com/itxinfei
- * 仓库：https://gitee.com/itxinfei/auth
+ * 仓库：https://gitee.com/itxinfei/itxinfei-auth
  * 描述：菜单图标选择弹窗（迁移自 Vue 2 Icons；Element UI 字体图标名迁 EP 组件，交互不变）
  */
 import { computed, reactive, ref, onMounted, onBeforeUnmount } from 'vue'

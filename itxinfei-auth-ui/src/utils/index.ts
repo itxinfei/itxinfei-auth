@@ -1,7 +1,7 @@
 /**
  * 作者：心飞为你飞
  * 主页：https://gitee.com/itxinfei
- * 仓库：https://gitee.com/itxinfei/auth
+ * 仓库：https://gitee.com/itxinfei/itxinfei-auth
  * 描述：通用工具集（PanJiaChen 原版逐字保留，Vue 2 js 直迁 ts）
  */
 /**

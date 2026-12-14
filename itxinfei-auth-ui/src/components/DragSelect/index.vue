@@ -8,7 +8,7 @@
 /**
  * 作者：心飞为你飞
  * 主页：https://gitee.com/itxinfei
- * 仓库：https://gitee.com/itxinfei/auth
+ * 仓库：https://gitee.com/itxinfei/itxinfei-auth
  * 描述：可拖拽排序的多选下拉（迁移自 Vue 2 DragSelect；Vue 3 合并 $listeners 进 $attrs，input 事件改 modelValue）
  */
 import { computed, onMounted, ref } from 'vue'

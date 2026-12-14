@@ -187,7 +187,7 @@
 /**
  * 作者：心飞为你飞
  * 主页：https://gitee.com/itxinfei
- * 仓库：https://gitee.com/itxinfei/auth
+ * 仓库：https://gitee.com/itxinfei/itxinfei-auth
  * 描述：应用管理列表（迁移自 Vue 2 Options API 到组合式 API）
  */
 import { reactive, ref } from 'vue'

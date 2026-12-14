@@ -13,7 +13,7 @@
 /**
  * 作者：心飞为你飞
  * 主页：https://gitee.com/itxinfei
- * 仓库：https://gitee.com/itxinfei/auth
+ * 仓库：https://gitee.com/itxinfei/itxinfei-auth
  * 描述：右侧设置抽屉容器（迁移自 Vue 2 RightPanel；挂 body 的做法保留）
  */
 import { computed, onMounted, onBeforeUnmount, ref } from 'vue'

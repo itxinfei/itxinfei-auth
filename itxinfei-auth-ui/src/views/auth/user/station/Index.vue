@@ -180,7 +180,7 @@
 /**
  * 作者：心飞为你飞
  * 主页：https://gitee.com/itxinfei
- * 仓库：https://gitee.com/itxinfei/auth
+ * 仓库：https://gitee.com/itxinfei/itxinfei-auth
  * 描述：岗位管理列表页（迁移自 Vue 2 StationManage；筛选/表格/删除）
  */
 import { reactive, ref, computed, watch, onMounted } from 'vue'

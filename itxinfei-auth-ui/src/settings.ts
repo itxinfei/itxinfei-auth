@@ -1,7 +1,7 @@
 /**
  * 作者：心飞为你飞
  * 主页：https://gitee.com/itxinfei
- * 仓库：https://gitee.com/itxinfei/auth
+ * 仓库：https://gitee.com/itxinfei/itxinfei-auth
  * 描述：站点配置（迁移自 Vue 2 settings.js，键名与原文件一致）
  */
 export const title = '微服务权限管理平台'

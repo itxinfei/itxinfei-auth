@@ -129,7 +129,7 @@
 /**
  * 作者：心飞为你飞
  * 主页：https://gitee.com/itxinfei
- * 仓库：https://gitee.com/itxinfei/auth
+ * 仓库：https://gitee.com/itxinfei/itxinfei-auth
  * 描述：角色菜单资源授权弹窗（迁移自 Vue 2 RoleAuthorityEdit；菜单树勾选联动 + 资源表勾选）
  */
 import { ref, reactive, computed, onMounted, onBeforeUnmount } from 'vue'

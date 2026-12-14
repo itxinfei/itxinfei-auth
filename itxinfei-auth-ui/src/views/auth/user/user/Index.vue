@@ -229,7 +229,7 @@
 /**
  * 作者：心飞为你飞
  * 主页：https://gitee.com/itxinfei
- * 仓库：https://gitee.com/itxinfei/auth
+ * 仓库：https://gitee.com/itxinfei/itxinfei-auth
  * 描述：用户管理列表页（迁移自 Vue 2 UserManage；筛选/表格/重置密码/查看与编辑弹窗）
  */
 import { reactive, ref, computed, watch, onMounted } from 'vue'

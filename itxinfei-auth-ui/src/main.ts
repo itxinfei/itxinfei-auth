@@ -1,7 +1,7 @@
 /**
  * 作者：心飞为你飞
  * 主页：https://gitee.com/itxinfei
- * 仓库：https://gitee.com/itxinfei/auth
+ * 仓库：https://gitee.com/itxinfei/itxinfei-auth
  * 描述：应用入口（Vue 3 迁移版：createApp + Pinia + vue-router 5 + Element Plus + vue-i18n 11）
  */
 import { createApp } from 'vue'

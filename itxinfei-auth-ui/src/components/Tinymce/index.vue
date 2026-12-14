@@ -11,7 +11,7 @@
 /**
  * 作者：心飞为你飞
  * 主页：https://gitee.com/itxinfei
- * 仓库：https://gitee.com/itxinfei/auth
+ * 仓库：https://gitee.com/itxinfei/itxinfei-auth
  * 描述：富文本编辑器（迁移自 Vue 2 Tinymce；tinymce CDN 加载方案保留；v-model 改 modelValue/update:modelValue）
  */
 import { ref, computed, watch, onMounted, onBeforeUnmount, onActivated, onDeactivated, nextTick } from 'vue'

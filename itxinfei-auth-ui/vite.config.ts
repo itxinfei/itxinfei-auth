@@ -1,7 +1,7 @@
 /**
  * 作者：心飞为你飞
  * 主页：https://gitee.com/itxinfei
- * 仓库：https://gitee.com/itxinfei/auth
+ * 仓库：https://gitee.com/itxinfei/itxinfei-auth
  * 描述：itxinfei-auth-ui Vite 8 构建配置（Vue 2 vue-cli 3 迁移至 Vue 3 + Vite）
  */
 import { fileURLToPath, URL } from 'node:url'

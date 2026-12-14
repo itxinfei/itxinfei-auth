@@ -28,7 +28,7 @@
 /**
  * 作者：心飞为你飞
  * 主页：https://gitee.com/itxinfei
- * 仓库：https://gitee.com/itxinfei/auth
+ * 仓库：https://gitee.com/itxinfei/itxinfei-auth
  * 描述：文件上传组件（迁移自 Vue 2 fileUpload；字符串 ref 改模板 ref；旧 vuex hasLoading 键已无对应 store，删赋值）
  */
 import { ref, computed, reactive } from 'vue'

@@ -18,7 +18,7 @@
 /**
  * 作者：心飞为你飞
  * 主页：https://gitee.com/itxinfei
- * 仓库：https://gitee.com/itxinfei/auth
+ * 仓库：https://gitee.com/itxinfei/itxinfei-auth
  * 描述：分页组件（迁移自 Vue 2 Pagination；.sync 改 v-model 前缀；EP el-pagination v-model:current-page）
  */
 import { computed } from 'vue'

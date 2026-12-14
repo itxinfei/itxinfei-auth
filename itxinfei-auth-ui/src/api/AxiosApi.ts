@@ -1,7 +1,7 @@
 /**
  * 作者：心飞为你飞
  * 主页：https://gitee.com/itxinfei
- * 仓库：https://gitee.com/itxinfei/auth
+ * 仓库：https://gitee.com/itxinfei/itxinfei-auth
  * 描述：HTTP 请求通道（迁移自 Vue 2 AxiosApi.js：token/tenant 头 + isError 分发；与 request.ts 的 form-urlencoded 通道并存）
  */
 import axios from 'axios'

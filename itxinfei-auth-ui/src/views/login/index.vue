@@ -109,7 +109,7 @@
 /**
  * 作者：心飞为你飞
  * 主页：https://gitee.com/itxinfei
- * 仓库：https://gitee.com/itxinfei/auth
+ * 仓库：https://gitee.com/itxinfei/itxinfei-auth
  * 描述：登录页（迁移自 Vue 2 login；验证码 base64、分隔布局保留）
  */
 import { ref, reactive, onMounted } from 'vue'

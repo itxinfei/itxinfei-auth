@@ -49,7 +49,7 @@
 /**
  * 作者：心飞为你飞
  * 主页：https://gitee.com/itxinfei
- * 仓库：https://gitee.com/itxinfei/auth
+ * 仓库：https://gitee.com/itxinfei/itxinfei-auth
  * 描述：头像更换弹窗（迁移自 Vue 2 Avatar；require 改 import.meta.glob，dialog 可见性改 v-model）
  * 注：imgUpload 组件（src/components/itxinfei-auth/imgUpload.vue）仍为 Vue 2 存量，本批不改，import 保留
  */

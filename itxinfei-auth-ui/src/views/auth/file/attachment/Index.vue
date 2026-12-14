@@ -182,7 +182,7 @@
 /**
  * 作者：心飞为你飞
  * 主页：https://gitee.com/itxinfei
- * 仓库：https://gitee.com/itxinfei/auth
+ * 仓库：https://gitee.com/itxinfei/itxinfei-auth
  * 描述：附件（文件）管理列表（迁移自 Vue 2 Options API；require 改 import.meta.glob，dialog 可见性改 v-model）
  */
 import { reactive, ref } from 'vue'

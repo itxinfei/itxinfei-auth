@@ -68,7 +68,7 @@
 /**
  * 作者：心飞为你飞
  * 主页：https://gitee.com/itxinfei
- * 仓库：https://gitee.com/itxinfei/auth
+ * 仓库：https://gitee.com/itxinfei/itxinfei-auth
  * 描述：Excel 导入导出页（迁移自 Vue 2 ExImport；按钮图标迁 EP，NProgress 进度保留）
  */
 import { reactive, ref, onMounted } from 'vue'

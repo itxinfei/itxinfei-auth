@@ -8,7 +8,7 @@
 /**
  * 作者：心飞为你飞
  * 主页：https://gitee.com/itxinfei
- * 仓库：https://gitee.com/itxinfei/auth
+ * 仓库：https://gitee.com/itxinfei/itxinfei-auth
  * 描述：外部页面嵌入（迁移自 Vue 2 iframe；hash 模式下 src 从 location.href 截取）
  */
 import { ref, watch } from 'vue'

@@ -111,7 +111,7 @@
 /**
  * 作者：心飞为你飞
  * 主页：https://gitee.com/itxinfei
- * 仓库：https://gitee.com/itxinfei/auth
+ * 仓库：https://gitee.com/itxinfei/itxinfei-auth
  * 描述：用户新增/编辑弹窗（迁移自 Vue 2 UserEdit；头像上传、组织树降级、账号查重）
  * 注：imgUpload 组件（src/components/itxinfei-auth/imgUpload.vue）仍为 Vue 2 存量，本批不改，import 保留
  */

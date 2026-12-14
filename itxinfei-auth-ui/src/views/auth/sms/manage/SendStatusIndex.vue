@@ -131,7 +131,7 @@
 /**
  * 作者：心飞为你飞
  * 主页：https://gitee.com/itxinfei
- * 仓库：https://gitee.com/itxinfei/auth
+ * 仓库：https://gitee.com/itxinfei/itxinfei-auth
  * 描述：短信发送状态列表（嵌入短信编辑页 view 态展示，迁移自 Vue 2 Options API）
  */
 import { computed, reactive, ref } from 'vue'

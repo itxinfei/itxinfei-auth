@@ -77,7 +77,7 @@
 /**
  * 作者：心飞为你飞
  * 主页：https://gitee.com/itxinfei
- * 仓库：https://gitee.com/itxinfei/auth
+ * 仓库：https://gitee.com/itxinfei/itxinfei-auth
  * 描述：系统接口新增/编辑弹窗（迁移自 Vue 2 Options API；未引 codemirror，无需降级）
  */
 import { ref, computed, onMounted } from 'vue'

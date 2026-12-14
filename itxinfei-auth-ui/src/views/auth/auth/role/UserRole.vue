@@ -43,7 +43,7 @@
 /**
  * 作者：心飞为你飞
  * 主页：https://gitee.com/itxinfei
- * 仓库：https://gitee.com/itxinfei/auth
+ * 仓库：https://gitee.com/itxinfei/itxinfei-auth
  * 描述：角色成员分配弹窗（迁移自 Vue 2 UserRoleEdit；穿梭框渲染函数迁为 h()）
  */
 import { ref, reactive, computed, onMounted, onBeforeUnmount } from 'vue'

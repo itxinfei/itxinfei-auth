@@ -76,7 +76,7 @@
 /**
  * 作者：心飞为你飞
  * 主页：https://gitee.com/itxinfei
- * 仓库：https://gitee.com/itxinfei/auth
+ * 仓库：https://gitee.com/itxinfei/itxinfei-auth
  * 描述：部门树管理页（迁移自 Vue 2 DeptManager；tree ref 迁 ref 变量，接口走 request）
  */
 import { reactive, ref, onMounted } from 'vue'

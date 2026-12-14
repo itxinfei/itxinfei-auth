@@ -101,7 +101,7 @@
 /**
  * 作者：心飞为你飞
  * 主页：https://gitee.com/itxinfei
- * 仓库：https://gitee.com/itxinfei/auth
+ * 仓库：https://gitee.com/itxinfei/itxinfei-auth
  * 描述：OAuth 客户端管理列表页（迁移自 Vue 2 ClientManage；filters 迁函数、图标迁 EP）
  */
 import { reactive, ref, onMounted } from 'vue'

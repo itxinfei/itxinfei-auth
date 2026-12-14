@@ -136,7 +136,7 @@
 /**
  * 作者：心飞为你飞
  * 主页：https://gitee.com/itxinfei
- * 仓库：https://gitee.com/itxinfei/auth
+ * 仓库：https://gitee.com/itxinfei/itxinfei-auth
  * 描述：工作台（迁移自 Vue 2 Dashboard；echarts 3 图表原样，内联 style 收进 class）
  */
 import { onMounted, onBeforeUnmount, ref } from 'vue'

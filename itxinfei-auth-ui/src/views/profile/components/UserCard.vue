@@ -78,7 +78,7 @@
 /**
  * 作者：心飞为你飞
  * 主页：https://gitee.com/itxinfei
- * 仓库：https://gitee.com/itxinfei/auth
+ * 仓库：https://gitee.com/itxinfei/itxinfei-auth
  * 描述：个人资料卡片（迁移自 Vue 2 UserCard；require 改 import.meta.glob，$get/$delete 改 request 模块）
  */
 import { ref, computed, onBeforeUnmount } from 'vue'

@@ -1,7 +1,7 @@
 /**
  * 作者：心飞为你飞
  * 主页：https://gitee.com/itxinfei
- * 仓库：https://gitee.com/itxinfei/auth
+ * 仓库：https://gitee.com/itxinfei/itxinfei-auth
  * 描述：权限指令（迁移自 Vue 2 permissionDirect.js；bind → beforeMount，vnode.context 改 useUserStore）
  */
 import { Directive } from 'vue'

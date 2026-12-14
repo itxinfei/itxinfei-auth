@@ -34,7 +34,7 @@
 /**
  * 作者：心飞为你飞
  * 主页：https://gitee.com/itxinfei
- * 仓库：https://gitee.com/itxinfei/auth
+ * 仓库：https://gitee.com/itxinfei/itxinfei-auth
  * 描述：个人资料编辑表单（迁移自 Vue 2 Account；vuex common.enums 迁 Pinia）
  */
 import { reactive, ref, computed } from 'vue'

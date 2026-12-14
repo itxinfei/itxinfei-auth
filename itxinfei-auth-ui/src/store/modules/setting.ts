@@ -1,7 +1,7 @@
 /**
  * 作者：心飞为你飞
  * 主页：https://gitee.com/itxinfei
- * 仓库：https://gitee.com/itxinfei/auth
+ * 仓库：https://gitee.com/itxinfei/itxinfei-auth
  * 描述：界面设置 store（vuex setting 模块迁 Pinia：侧栏/菜单/主题色/语言）
  */
 import { defineStore } from 'pinia'

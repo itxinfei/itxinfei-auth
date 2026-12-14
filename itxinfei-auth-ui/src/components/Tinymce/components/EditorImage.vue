@@ -33,7 +33,7 @@
 /**
  * 作者：心飞为你飞
  * 主页：https://gitee.com/itxinfei
- * 仓库：https://gitee.com/itxinfei/auth
+ * 仓库：https://gitee.com/itxinfei/itxinfei-auth
  * 描述：Tinymce 图片上传按钮（迁移自 Vue 2 EditorImage；:visible.sync → v-model，$message → ElMessage）
  */
 import { ref } from 'vue'

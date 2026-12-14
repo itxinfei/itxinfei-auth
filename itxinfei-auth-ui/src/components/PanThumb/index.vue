@@ -13,7 +13,7 @@
 /**
  * 作者：心飞为你飞
  * 主页：https://gitee.com/itxinfei
- * 仓库：https://gitee.com/itxinfei/auth
+ * 仓库：https://gitee.com/itxinfei/itxinfei-auth
  * 描述：圆形头像展示组件（迁移自 Vue 2 PanThumb，Props 逐项保留）
  */
 withDefaults(

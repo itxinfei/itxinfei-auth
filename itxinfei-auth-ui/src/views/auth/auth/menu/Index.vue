@@ -301,7 +301,7 @@
 /**
  * 作者：心飞为你飞
  * 主页：https://gitee.com/itxinfei
- * 仓库：https://gitee.com/itxinfei/auth
+ * 仓库：https://gitee.com/itxinfei/itxinfei-auth
  * 描述：菜单管理页（迁移自 Vue 2 MenuManage；三栏：菜单树 / 菜单编辑 / 所属资源表）
  */
 import { ref, reactive, computed, watch } from 'vue'

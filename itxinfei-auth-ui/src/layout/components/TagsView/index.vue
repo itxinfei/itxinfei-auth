@@ -7,7 +7,7 @@
 /**
  * 作者：心飞为你飞
  * 主页：https://gitee.com/itxinfei
- * 仓库：https://gitee.com/itxinfei/auth
+ * 仓库：https://gitee.com/itxinfei/itxinfei-auth
  * 描述：多页签（原始仓库 TagsView/index.vue 为空文件，保持空渲染不新增功能）
  */
 </script>

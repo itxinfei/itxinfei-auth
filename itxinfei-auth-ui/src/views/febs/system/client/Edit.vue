@@ -60,7 +60,7 @@
 /**
  * 作者：心飞为你飞
  * 主页：https://gitee.com/itxinfei
- * 仓库：https://gitee.com/itxinfei/auth
+ * 仓库：https://gitee.com/itxinfei/itxinfei-auth
  * 描述：OAuth 客户端新增/编辑弹窗（迁移自 Vue 2 ClientEdit；visible.sync 迁 v-model，resize 监听补清理）
  */
 import { computed, reactive, ref, onMounted, onBeforeUnmount } from 'vue'

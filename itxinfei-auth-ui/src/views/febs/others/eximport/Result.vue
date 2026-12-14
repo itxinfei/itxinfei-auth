@@ -117,7 +117,7 @@
 /**
  * 作者：心飞为你飞
  * 主页：https://gitee.com/itxinfei
- * 仓库：https://gitee.com/itxinfei/auth
+ * 仓库：https://gitee.com/itxinfei/itxinfei-auth
  * 描述：导入结果弹窗（迁移自 Vue 2 ImportResult；errorsData computed 保留）
  */
 import { computed, ref, onMounted, onBeforeUnmount } from 'vue'

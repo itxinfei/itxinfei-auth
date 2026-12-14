@@ -1,7 +1,7 @@
 /**
  * 作者：心飞为你飞
  * 主页：https://gitee.com/itxinfei
- * 仓库：https://gitee.com/itxinfei/auth
+ * 仓库：https://gitee.com/itxinfei/itxinfei-auth
  * 描述：侧栏菜单项：分组标题 + 常显子项（不用 el-sub-menu，规避折叠交互兼容问题）
  */
 <template>

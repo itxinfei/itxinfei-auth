@@ -1,7 +1,7 @@
 /**
  * 作者：心飞为你飞
  * 主页：https://gitee.com/itxinfei
- * 仓库：https://gitee.com/itxinfei/auth
+ * 仓库：https://gitee.com/itxinfei/itxinfei-auth
  * 描述：复制到剪贴板（Vue 2 clipboard.js 迁 TS；Vue.prototype.$message 改 ElMessage）
  */
 import { ElMessage } from 'element-plus'

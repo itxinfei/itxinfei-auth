@@ -1,7 +1,7 @@
 /**
  * 作者：心飞为你飞
  * 主页：https://gitee.com/itxinfei
- * 仓库：https://gitee.com/itxinfei/auth
+ * 仓库：https://gitee.com/itxinfei/itxinfei-auth
  * 描述：账号 store（vuex account 模块迁 Pinia：token/refresh/用户/权限/动态路由）
  */
 import { defineStore } from 'pinia'

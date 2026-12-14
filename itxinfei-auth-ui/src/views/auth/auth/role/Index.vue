@@ -216,7 +216,7 @@
 /**
  * 作者：心飞为你飞
  * 主页：https://gitee.com/itxinfei
- * 仓库：https://gitee.com/itxinfei/auth
+ * 仓库：https://gitee.com/itxinfei/itxinfei-auth
  * 描述：角色管理列表页（迁移自 Vue 2 RoleManage；筛选/表格/分页/三个子弹窗）
  */
 import { reactive, ref, onMounted } from 'vue'

@@ -1,7 +1,7 @@
 /**
  * 作者：心飞为你飞
  * 主页：https://gitee.com/itxinfei
- * 仓库：https://gitee.com/itxinfei/auth
+ * 仓库：https://gitee.com/itxinfei/itxinfei-auth
  * 描述：演示模式假数据应答（不连后端；字段与 views 里 el-table 的 prop 一一对应）
  */
 import type { AxiosRequestConfig } from 'axios'

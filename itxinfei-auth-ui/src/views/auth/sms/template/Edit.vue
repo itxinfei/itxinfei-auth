@@ -72,7 +72,7 @@
 /**
  * 作者：心飞为你飞
  * 主页：https://gitee.com/itxinfei
- * 仓库：https://gitee.com/itxinfei/auth
+ * 仓库：https://gitee.com/itxinfei/itxinfei-auth
  * 描述：短信模板编辑弹窗（迁移自 Vue 2 Options API；新增校验自定义编码唯一性）
  */
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'

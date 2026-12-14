@@ -1,7 +1,7 @@
 /**
  * 作者：心飞为你飞
  * 主页：https://gitee.com/itxinfei
- * 仓库：https://gitee.com/itxinfei/auth
+ * 仓库：https://gitee.com/itxinfei/itxinfei-auth
  * 描述：国际化（vue-i18n 7 迁 11 legacy 模式；词条文件 en.js/zh.js 内容原样保留）
  */
 import { createI18n } from 'vue-i18n'

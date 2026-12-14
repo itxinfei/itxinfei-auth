@@ -6,7 +6,7 @@
 /**
  * 作者：心飞为你飞
  * 主页：https://gitee.com/itxinfei
- * 仓库：https://gitee.com/itxinfei/auth
+ * 仓库：https://gitee.com/itxinfei/itxinfei-auth
  * 描述：SVG 图标组件（vue-element-admin svg-sprite-loader 迁 import.meta.glob 内联方案；模板用法 <svg-icon :icon-class="x" /> 不变）
  */
 import { computed } from 'vue'

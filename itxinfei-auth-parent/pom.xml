@@ -2,7 +2,7 @@
 <!--
   作者：心飞为你飞
   主页：https://gitee.com/itxinfei
-  仓库：https://gitee.com/itxinfei/auth
+  仓库：https://gitee.com/itxinfei/itxinfei-auth
   描述：心飞权限（itxinfei-auth）父 POM，统一依赖版本与构建工具链
 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"

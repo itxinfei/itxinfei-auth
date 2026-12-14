@@ -51,7 +51,7 @@
 /**
  * 作者：心飞为你飞
  * 主页：https://gitee.com/itxinfei
- * 仓库：https://gitee.com/itxinfei/auth
+ * 仓库：https://gitee.com/itxinfei/itxinfei-auth
  * 描述：岗位新增/编辑弹窗（迁移自 Vue 2 StationEdit；组织树降级为扁平 el-select）
  */
 import { ref, reactive, computed, onMounted, onBeforeUnmount } from 'vue'

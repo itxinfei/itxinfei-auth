@@ -31,7 +31,7 @@
 /**
  * 作者：心飞为你飞
  * 主页：https://gitee.com/itxinfei
- * 仓库：https://gitee.com/itxinfei/auth
+ * 仓库：https://gitee.com/itxinfei/itxinfei-auth
  * 描述：404 页（迁移自 Vue 2 Page404，样式原样保留）
  */
 const message = 'The webmaster said that you can not enter this page...'

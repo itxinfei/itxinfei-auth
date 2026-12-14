@@ -190,7 +190,7 @@
 /**
  * 作者：心飞为你飞
  * 主页：https://gitee.com/itxinfei
- * 仓库：https://gitee.com/itxinfei/auth
+ * 仓库：https://gitee.com/itxinfei/itxinfei-auth
  * 描述：发送消息页（迁移自 Vue 2 Options API；富文本区降级为 textarea）
  */
 import { computed, reactive, ref, watch } from 'vue'

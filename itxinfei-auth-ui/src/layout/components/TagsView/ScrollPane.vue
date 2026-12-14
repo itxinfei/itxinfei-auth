@@ -13,7 +13,7 @@
 /**
  * 作者：心飞为你飞
  * 主页：https://gitee.com/itxinfei
- * 仓库：https://gitee.com/itxinfei/auth
+ * 仓库：https://gitee.com/itxinfei/itxinfei-auth
  * 描述：多页签滚动容器（vue2 迁 vue3；@wheel.native → @wheel，refs 访问子组件实例）
  */
 import { ref, computed } from 'vue'

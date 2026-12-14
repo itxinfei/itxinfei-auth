@@ -145,7 +145,7 @@
 /**
  * 作者：心飞为你飞
  * 主页：https://gitee.com/itxinfei
- * 仓库：https://gitee.com/itxinfei/auth
+ * 仓库：https://gitee.com/itxinfei/itxinfei-auth
  * 描述：短信发送任务编辑页（迁移自 Vue 2 Options API；含模板参数替换与定时发送）
  */
 import { reactive, ref, watch } from 'vue'

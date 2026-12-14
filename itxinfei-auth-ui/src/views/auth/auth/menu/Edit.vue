@@ -41,7 +41,7 @@
 /**
  * 作者：心飞为你飞
  * 主页：https://gitee.com/itxinfei
- * 仓库：https://gitee.com/itxinfei/auth
+ * 仓库：https://gitee.com/itxinfei/itxinfei-auth
  * 描述：资源新增/编辑弹窗（迁移自 Vue 2 ResourceEdit；code 编辑态禁用）
  */
 import { ref, reactive, computed, onMounted, onBeforeUnmount } from 'vue'

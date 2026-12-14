@@ -41,7 +41,7 @@
 /**
  * 作者：心飞为你飞
  * 主页：https://gitee.com/itxinfei
- * 仓库：https://gitee.com/itxinfei/auth
+ * 仓库：https://gitee.com/itxinfei/itxinfei-auth
  * 描述：图标展示页（迁移自 Vue 2 Icons；require.context → import.meta.glob，Element UI 图标迁 EP 组件）
  */
 import { markRaw } from 'vue'

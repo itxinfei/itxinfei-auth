@@ -157,7 +157,7 @@
 /**
  * 作者：心飞为你飞
  * 主页：https://gitee.com/itxinfei
- * 仓库：https://gitee.com/itxinfei/auth
+ * 仓库：https://gitee.com/itxinfei/itxinfei-auth
  * 描述：字典列表页（迁移自 Vue 2 DictionaryManage；筛选/表格/分页/新增编辑弹窗）
  */
 import { reactive, ref, onMounted } from 'vue'

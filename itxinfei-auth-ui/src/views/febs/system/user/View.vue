@@ -83,7 +83,7 @@
 /**
  * 作者：心飞为你飞
  * 主页：https://gitee.com/itxinfei
- * 仓库：https://gitee.com/itxinfei/auth
+ * 仓库：https://gitee.com/itxinfei/itxinfei-auth
  * 描述：用户详情弹窗（迁移自 Vue 2 UserView；require 头像改 import.meta.glob，过滤器迁函数）
  */
 import { computed, ref, onMounted, onBeforeUnmount } from 'vue'

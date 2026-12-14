@@ -151,7 +151,7 @@
 /**
  * 作者：心飞为你飞
  * 主页：https://gitee.com/itxinfei
- * 仓库：https://gitee.com/itxinfei/auth
+ * 仓库：https://gitee.com/itxinfei/itxinfei-auth
  * 描述：登录日志列表页（迁移自 Vue 2 LoginLog；$get/$delete/$download 迁 request，$refs.table 迁 tableRef）
  */
 import { reactive, ref, onMounted } from 'vue'

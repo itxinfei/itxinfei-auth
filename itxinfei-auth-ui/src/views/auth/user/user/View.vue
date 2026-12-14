@@ -137,7 +137,7 @@
 /**
  * 作者：心飞为你飞
  * 主页：https://gitee.com/itxinfei
- * 仓库：https://gitee.com/itxinfei/auth
+ * 仓库：https://gitee.com/itxinfei/itxinfei-auth
  * 描述：用户查看弹窗（迁移自 Vue 2 UserView；过滤器迁函数、el-icon-xxx 迁 EP 图标组件）
  */
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'

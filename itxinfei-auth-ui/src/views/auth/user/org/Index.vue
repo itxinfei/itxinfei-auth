@@ -129,7 +129,7 @@
 /**
  * 作者：心飞为你飞
  * 主页：https://gitee.com/itxinfei
- * 仓库：https://gitee.com/itxinfei/auth
+ * 仓库：https://gitee.com/itxinfei/itxinfei-auth
  * 描述：单位管理页（迁移自 Vue 2 OrgManager；左侧单位树 + 右侧编辑表单）
  */
 import { ref, reactive, onMounted } from 'vue'

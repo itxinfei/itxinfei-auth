@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>心飞权限 · 应用接入 演示</title>
+<meta name="description" content="心飞权限 应用接入 演示环境，数据为本地虚构。">
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="../assets/demo.css">
+<script src="../assets/gate/demo-gate.js" data-demo-project="itxinfei-auth" data-demo-title="心飞权限 · 应用接入" data-demo-code="itxinfei" data-demo-qrcode="../assets/gate/qrcode.jpg" data-demo-mp-name="心飞为你飞" data-demo-login="login.html"></script>
+</head>
+<body>
+<div id="app"></div>
+<script id="demo-data" type="application/json">{"subtitle":"应用接入 · 演示","mode":"admin","module":"应用接入","views":[{"title":"应用列表","sub":"已接入 12 个应用","lines":{"title":"接入事件","items":[{"title":"应用「运费结算」申请接入","meta":"等待安全评审","time":"10:20"},{"title":"回调地址变更","meta":"itxinfei-tms · 已生效","time":"09:52"},{"title":"密钥轮换提醒","meta":"3 个应用密钥 30 天内到期","time":"09:20"},{"title":"新增授权范围","meta":"openid profile phone","time":"昨天"},{"title":"应用「报表中心」上线","meta":"授权模式：客户端凭证","time":"昨天"}],"note":"按时间倒序"},"kpis":[{"value":"12","label":"接入应用","unit":"个"},{"delta":"需安全评审","value":"2","label":"待审批","tone":"warn","unit":"个"},{"value":"99.6","label":"回调成功率","unit":"%"},{"value":"8,642","label":"日均授权","unit":"次"}],"chart":{"title":"近 7 日授权次数","bars":[{"l":"周三","v":72},{"l":"周四","v":76},{"l":"周五","v":81},{"l":"周六","v":32},{"l":"周日","v":26},{"l":"周一","v":84},{"l":"今日","v":86}],"note":"单位：百次"}},{"title":"密钥与回调","sub":"到期与失败优先","kpis":[{"value":"24","label":"有效密钥","unit":"个"},{"delta":"需轮换","value":"3","label":"30 天内到期","tone":"warn","unit":"个"},{"value":"6","label":"回调失败","unit":"次"}],"table":{"title":"应用清单","rows":[["itxinfei-tms","授权码","2027-01-10","正常",{"t":"正常","tone":"ok"}],["itxinfei-wms","授权码","2027-01-06","正常",{"t":"正常","tone":"ok"}],["itxinfei-pay","客户端凭证","2026-12-28","正常",{"t":"即将到期","tone":"warn"}],["itxinfei-crm","授权码","2026-12-30","正常",{"t":"即将到期","tone":"warn"}],["itxinfei-sms","客户端凭证","2027-02-12","正常",{"t":"正常","tone":"ok"}],["运费结算","授权码","—","—",{"t":"待审批","tone":"warn"}],["报表中心","客户端凭证","2027-03-01","偶发超时",{"t":"正常","tone":"ok"}],["旧门户","授权码","—","已停用",{"t":"已停用","tone":"mute"}]],"cols":["应用","模式","密钥到期","回调","状态"],"note":"按到期时间"}}],"brand":"#161D22","project":"itxinfei-auth","menu":["应用列表","密钥与回调"],"glyph":"APP","name":"心飞权限","updated":"数据截至 12-15 12:10"}</script>
+<script>(function(){if(document.getElementById('demo-data')&&!document.getElementById('demo-app-js')){var s=document.createElement('script');s.id='demo-app-js';s.src="../assets/demo.js";document.body.appendChild(s);}})();</script>
+</body></html>

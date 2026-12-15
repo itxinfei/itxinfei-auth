@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>心飞权限 · 租户控制台 演示</title>
+<meta name="description" content="心飞权限 租户控制台 演示环境，数据为本地虚构。">
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="../assets/demo.css">
+<script src="../assets/gate/demo-gate.js" data-demo-project="itxinfei-auth" data-demo-title="心飞权限 · 租户控制台" data-demo-code="itxinfei" data-demo-qrcode="../assets/gate/qrcode.jpg" data-demo-mp-name="心飞为你飞" data-demo-login="login.html"></script>
+</head>
+<body>
+<div id="app"></div>
+<script id="demo-data" type="application/json">{"subtitle":"租户控制台 · 演示","mode":"admin","module":"租户控制台","views":[{"title":"租户概览","sub":"租户：心飞物流（pinda）","lines":{"title":"租户事件","items":[{"title":"新增成员 3 人","meta":"来自组织架构同步","time":"10:20"},{"title":"角色「调度员」权限调整","meta":"新增订单改派","time":"09:40"},{"title":"1 个成员账号被停用","meta":"离职流程触发","time":"昨天"},{"title":"应用授权变更","meta":"新增「运费结算」应用","time":"昨天"},{"title":"配额提醒","meta":"成员数达 72%","time":"12-13"}],"note":"按时间倒序"},"kpis":[{"delta":"本月新增 6 人","value":"86","label":"成员","unit":"人"},{"value":"12","label":"角色","unit":"个"},{"value":"62","label":"今日登录","unit":"次"},{"value":"86/120","label":"配额","unit":"人"}],"chart":{"title":"近 7 日活跃成员","bars":[{"l":"周三","v":52},{"l":"周四","v":56},{"l":"周五","v":58},{"l":"周六","v":18},{"l":"周日","v":12},{"l":"周一","v":60},{"l":"今日","v":62}],"note":"单位：人"}},{"title":"成员与角色","sub":"待处理优先","kpis":[{"value":"82","label":"在职成员","unit":"人"},{"delta":"新入职","value":"4","label":"待分配角色","tone":"warn","unit":"人"},{"value":"4","label":"停用","unit":"人"}],"table":{"title":"成员列表","rows":[["张敏","财务部","财务审核","刚刚",{"t":"正常","tone":"ok"}],["李伟","运营部","调度员","5 分钟前",{"t":"正常","tone":"ok"}],["王芳","人事部","人事管理员","1 小时前",{"t":"正常","tone":"ok"}],["赵磊","技术部","—","—",{"t":"待分配","tone":"warn"}],["陈静","运营部","运营专员","昨天",{"t":"正常","tone":"ok"}],["周涛","技术部","开发","昨天",{"t":"正常","tone":"ok"}],["吴倩","财务部","出纳","12-13",{"t":"正常","tone":"ok"}],["郑强","运营部","司机管理","12-10",{"t":"已停用","tone":"mute"}]],"cols":["成员","部门","角色","最近登录","状态"],"note":"按加入时间"}}],"brand":"#161D22","project":"itxinfei-auth","menu":["租户概览","成员与角色"],"glyph":"TEN","name":"心飞权限","updated":"数据截至 12-15 12:10"}</script>
+<script>(function(){if(document.getElementById('demo-data')&&!document.getElementById('demo-app-js')){var s=document.createElement('script');s.id='demo-app-js';s.src="../assets/demo.js";document.body.appendChild(s);}})();</script>
+</body></html>

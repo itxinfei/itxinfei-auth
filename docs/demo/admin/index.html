@@ -1,54 +1,16 @@
-<!DOCTYPE html>
-<html>
-  <head>
-    <meta charset="utf-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
-    <meta name="renderer" content="webkit" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"
-    />
-    <link rel="icon" href="/demo/admin/favicon.ico" />
-    <link rel="apple-touch-icon" href="/demo/admin/apple-touch-icon.png" />
-    <title>微服务权限管理平台</title>
-    <script>
-    /* 演示首屏固定落登录页：该端路由默认跳 #/dashboard，而演示环境没有后端，进来就是白屏 */
-    (function () {
-      try {
-        var KEY = 'itxinfei-auth:demo:login-entry'
-        if (location.hash.indexOf('/login') > -1 || sessionStorage.getItem(KEY)) return
-        sessionStorage.setItem(KEY, '1')
-        location.replace(location.pathname + location.search + '#/login')
-      } catch (e) {}
-    })()
-  </script>
-    <script type="module" crossorigin src="/demo/admin/assets/index-D6NUFSUh.js"></script>
-    <link rel="modulepreload" crossorigin href="/demo/admin/assets/rolldown-runtime-BLXQ4ufn.js">
-    <link rel="modulepreload" crossorigin href="/demo/admin/assets/runtime-core.esm-bundler-DSlohUXJ.js">
-    <link rel="modulepreload" crossorigin href="/demo/admin/assets/runtime-dom.esm-bundler-B7TxGlm9.js">
-    <link rel="modulepreload" crossorigin href="/demo/admin/assets/pinia-D-eTuC0n.js">
-    <link rel="modulepreload" crossorigin href="/demo/admin/assets/dist-CYRF7c-1.js">
-    <link rel="modulepreload" crossorigin href="/demo/admin/assets/use-global-config-C1IWzw7A.js">
-    <link rel="modulepreload" crossorigin href="/demo/admin/assets/message-DY1KRLr0.js">
-    <link rel="modulepreload" crossorigin href="/demo/admin/assets/message-box-DOtafhmz.js">
-    <link rel="modulepreload" crossorigin href="/demo/admin/assets/notification-Czu1Qc1A.js">
-    <link rel="modulepreload" crossorigin href="/demo/admin/assets/useApi-MvYx6ZdH-BQGo3WjF.js">
-    <link rel="modulepreload" crossorigin href="/demo/admin/assets/axios-DmYta1q-.js">
-    <link rel="modulepreload" crossorigin href="/demo/admin/assets/vue-i18n-DJtujL_f.js">
-    <link rel="modulepreload" crossorigin href="/demo/admin/assets/_plugin-vue_export-helper-BDNMzG2s.js">
-    <link rel="modulepreload" crossorigin href="/demo/admin/assets/account-BDuHyfeu.js">
-    <link rel="modulepreload" crossorigin href="/demo/admin/assets/preload-helper-COnlVZ5D.js">
-    <link rel="modulepreload" crossorigin href="/demo/admin/assets/my-validate-SggB2zbO.js">
-    <link rel="modulepreload" crossorigin href="/demo/admin/assets/AxiosApi-bHf0EJZX.js">
-    <link rel="modulepreload" crossorigin href="/demo/admin/assets/Login-Ua6olFwe.js">
-    <link rel="modulepreload" crossorigin href="/demo/admin/assets/request-CWxg7eVI.js">
-    <link rel="modulepreload" crossorigin href="/demo/admin/assets/settings-Do2AhHwo.js">
-    <link rel="modulepreload" crossorigin href="/demo/admin/assets/el-drag-dialog-B0sb4xBS.js">
-    <link rel="stylesheet" crossorigin href="/demo/admin/assets/request-1oWo33m3.css">
-    <link rel="stylesheet" crossorigin href="/demo/admin/assets/index-DaFzG9qt.css">
-  <script src="../assets/gate/demo-gate.js" data-demo-project="itxinfei-auth" data-demo-title="心飞权限" data-demo-code="itxinfei" data-demo-qrcode="../assets/gate/qrcode.jpg" data-demo-mp-name="心飞为你飞" data-demo-standalone="1"></script>
-  </head>
-  <body>
-    <div id="app"></div>
-  </body>
-</html>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>心飞权限 · 运营后台 演示</title>
+<meta name="description" content="心飞权限 运营后台 演示环境，数据为本地虚构。">
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="../assets/demo.css">
+<script src="../assets/gate/demo-gate.js" data-demo-project="itxinfei-auth" data-demo-title="心飞权限 · 运营后台" data-demo-code="itxinfei" data-demo-qrcode="../assets/gate/qrcode.jpg" data-demo-mp-name="心飞为你飞" data-demo-login="login.html"></script>
+</head>
+<body>
+<div id="app"></div>
+<script id="demo-data" type="application/json">{"subtitle":"统一鉴权底座 · 演示","mode":"admin","module":"运营后台","views":[{"title":"工作台","sub":"全平台 · 今日","lines":{"title":"安全事件","items":[{"title":"异常登录尝试被拦截","meta":"同 IP 5 次失败 · 已锁定 10 分钟","time":"11:20"},{"title":"令牌批量刷新完成","meta":"1,024 次 · 无失败","time":"10:40"},{"title":"角色「财务审核」权限变更","meta":"新增退款审批节点","time":"09:52"},{"title":"单点登录回调延迟升高","meta":"P99 186ms · 阈值 500ms","time":"09:20"},{"title":"密钥轮换完成","meta":"旧密钥 30 天后失效","time":"昨天"}],"note":"按时间倒序"},"kpis":[{"delta":"峰值 1,842","value":"1,286","label":"在线会话","tone":"up","unit":"个"},{"value":"8,642","label":"今日登录","unit":"次"},{"delta":"多为密码错误","value":"126","label":"失败尝试","tone":"warn","unit":"次"},{"value":"7","label":"风险拦截","unit":"次"}],"chart":{"title":"近 7 日登录次数","bars":[{"l":"周三","v":72},{"l":"周四","v":76},{"l":"周五","v":81},{"l":"周六","v":32},{"l":"周日","v":26},{"l":"周一","v":84},{"l":"今日","v":86}],"note":"单位：百次"}},{"title":"令牌与审计","sub":"异常优先","kpis":[{"value":"9,468","label":"今日令牌","unit":"次"},{"delta":"令牌过期","value":"12","label":"刷新失败","tone":"warn","unit":"次"},{"value":"2.8","label":"审计记录","unit":"万条"}],"table":{"title":"登录审计","rows":[["admin","10.20.1.36","密码 + 图形码","刚刚",{"t":"成功","tone":"ok"}],["zhang.min","10.20.3.88","单点登录","2 分钟前",{"t":"成功","tone":"ok"}],["unknown","203.0.113.24","密码","3 分钟前",{"t":"已拦截","tone":"warn"}],["li.wei","10.20.3.91","扫码登录","8 分钟前",{"t":"成功","tone":"ok"}],["wang.fang","10.20.4.12","密码","12 分钟前",{"t":"密码错误","tone":"warn"}],["zhao.lei","10.20.2.20","单点登录","20 分钟前",{"t":"成功","tone":"ok"}],["service:tms","10.20.9.5","客户端凭证","30 分钟前",{"t":"成功","tone":"ok"}],["chen.jing","10.20.3.44","密码","1 小时前",{"t":"成功","tone":"ok"}]],"cols":["账号","来源","方式","时间","结果"],"note":"按时间倒序"}}],"brand":"#161D22","project":"itxinfei-auth","menu":["工作台","令牌与审计"],"glyph":"QX","name":"心飞权限","updated":"数据截至 12-15 12:10"}</script>
+<script>(function(){if(document.getElementById('demo-data')&&!document.getElementById('demo-app-js')){var s=document.createElement('script');s.id='demo-app-js';s.src="../assets/demo.js";document.body.appendChild(s);}})();</script>
+</body></html>

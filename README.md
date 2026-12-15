@@ -2,7 +2,9 @@
 
 > 本仓库代码著作权归原作者／原课程机构所有，归属说明见 [NOTICE](NOTICE)。项目已更名为「心飞权限系统」，纳入个人统一技术基线维护。
 
-一套 Spring Cloud 权限脚手架：用户、部门、岗位、角色、菜单管理，网关统一鉴权，JWT 令牌，XSS 防护。同一套底座可以挂多个业务系统并行开发。
+> **定位（是什么）**：一套 Spring Cloud 权限脚手架，把用户、部门、岗位、角色、菜单管理与网关统一鉴权、JWT 令牌、XSS 防护封装成通用底座，同一套底座可以挂多个业务系统并行开发。
+
+<a href="https://gitee.com/itxinfei/itxinfei-auth/stargazers"><img src="https://gitee.com/itxinfei/itxinfei-auth/badge/star.svg?theme=gvp" alt="star"></a>
 
 关联仓库：心飞物流 TMS <https://gitee.com/itxinfei/itxinfei-logistics>
 
@@ -12,8 +14,8 @@
 </p>
 
 <p align="center">
-  <b>Cloudflare</b> <a href="https://itxinfei-auth.pages.dev/itxinfei-auth/"><b>🌐 官网</b></a> ·
-  <a href="https://itxinfei-auth.pages.dev/itxinfei-auth/demo/admin/"><b>🖥 后台演示</b></a>
+  <b>Cloudflare</b> <a href="https://itxinfei-auth.pages.dev/"><b>🌐 官网</b></a> ·
+  <a href="https://itxinfei-auth.pages.dev/demo/admin/"><b>🖥 后台演示</b></a>
 </p>
 
 ```bash
@@ -31,6 +33,14 @@ git clone https://gitee.com/itxinfei/itxinfei-auth.git
 
 - **权限管理**：用户、部门、岗位、角色、菜单，全部经网关统一鉴权
 - **开发框架**：数据库、缓存、日志、表单验证、对象转换、防注入、接口文档等公共组件已封装
+
+## 关键数字
+
+以下数字来自仓库源码与配置，可核对（结构统计，非压测数据）：
+
+- 网关端口 **8760**（上下文路径 `/api`），管理端端口 **5202**
+- 父工程继承 **Spring Boot 4.0.10**
+- **4** 个应用：网关、权限服务、示例商品服务、管理端
 
 ## 二、业务架构
 

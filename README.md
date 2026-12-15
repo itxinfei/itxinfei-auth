@@ -188,6 +188,34 @@ itxinfei-auth                       # 聚合工程（仓库 itxinfei-auth，历�
 - 账号：`itxinfei-auth`（超级管理员）· `test` · `manong`
 - 初始密码：`xfqx123`（库中为加盐哈希，未在本次核实中实测登录）
 
+## 界面截图
+
+> 以下为仓库自带在线演示站（`docs/demo/`，静态演示数据，不对接真实后端）的真实运行截图，2026-12-15 用 Chrome 实拍，未做修饰。
+
+<div align="center">
+<img src="docs/screenshots/demo-admin-01.png" alt="管理后台 · 工作台" width="100%">
+</div>
+
+<p align="center"><sub>管理后台 · 工作台</sub></p>
+
+<div align="center">
+<img src="docs/screenshots/demo-admin-02.png" alt="用户中心 · 用户管理" width="100%">
+</div>
+
+<p align="center"><sub>用户中心 · 用户管理</sub></p>
+
+<div align="center">
+<img src="docs/screenshots/demo-admin-03.png" alt="权限管理 · 角色管理" width="100%">
+</div>
+
+<p align="center"><sub>权限管理 · 角色管理</sub></p>
+
+<div align="center">
+<img src="docs/screenshots/demo-admin-04.png" alt="开发者工具 · 操作日志" width="100%">
+</div>
+
+<p align="center"><sub>开发者工具 · 操作日志</sub></p>
+
 ## 十、许可
 
 本仓库代码著作权归原作者／原课程机构，**不授予任何许可**，请勿用于商业用途。原始代码归属声明见 [NOTICE](NOTICE)。

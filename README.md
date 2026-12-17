@@ -1,22 +1,57 @@
-# 心飞权限系统（itxinfei-auth）
+<p align="center"><img src="docs/brand/banner.png" alt="心飞权限 · ITXINFEI AUTHORITY" width="100%"/></p>
+
+<h1 align="center">心飞权限</h1>
+
+<p align="center">
+  <b>Spring Cloud 统一权限底座：用户 / 部门 / 岗位 / 角色 / 菜单 + 网关统一鉴权、JWT 令牌、XSS 防护，权限中台与微服务脚手架两用</b><br/>
+  12 张数据表、250 个 Java 文件、66 个前端页面、11 个公共组件，Spring Boot 4.0.10 + Spring Cloud 2025.1.5 + Spring Cloud Alibaba 2025.1.0.0
+</p>
+
+<p align="center">
+  <b>GitHub Pages</b>　
+  <a href="https://itxinfei.github.io/itxinfei-auth/"><b>🌐 官网</b></a> ·
+  <a href="https://itxinfei.github.io/itxinfei-auth/demo/admin/"><b>🖥 运营后台演示</b></a> ·
+  <a href="https://itxinfei.github.io/itxinfei-auth/demo/tenant/"><b>🏢 租户控制台演示</b></a> ·
+  <a href="https://itxinfei.github.io/itxinfei-auth/demo/apps/"><b>🔌 应用接入演示</b></a>
+</p>
+
+<p align="center">
+  <b>Cloudflare</b>　
+  <a href="https://itxinfei-auth.pages.dev/"><b>🌐 官网</b></a> ·
+  <a href="https://itxinfei-auth.pages.dev/demo/admin/"><b>🖥 运营后台演示</b></a> ·
+  <a href="https://itxinfei-auth.pages.dev/demo/tenant/"><b>🏢 租户控制台演示</b></a> ·
+  <a href="https://itxinfei-auth.pages.dev/demo/apps/"><b>🔌 应用接入演示</b></a>
+</p>
+
+<p align="center">
+  <a href="https://gitee.com/itxinfei/itxinfei-auth" target="_blank">Gitee</a> ·
+  <a href="https://github.com/itxinfei/itxinfei-auth" target="_blank">GitHub</a> ·
+  <a href="https://gitee.com/itxinfei/itxinfei-auth/releases">版本发布</a>
+</p>
+
+<p align="center">
+  <a href="https://gitee.com/itxinfei/itxinfei-auth/stargazers"><img src="https://gitee.com/itxinfei/itxinfei-auth/badge/star.svg?theme=gvp" alt="star"></a>
+  <a href="https://gitee.com/itxinfei/itxinfei-auth/members"><img src="https://gitee.com/itxinfei/itxinfei-auth/badge/fork.svg?theme=gvp" alt="fork"></a>
+</p>
+
+<p align="center">
+  <img src="docs/badges/jdk.svg" alt="Java 25"/>
+  <img src="docs/badges/spring-boot.svg" alt="Spring Boot 4.0.10"/>
+  <img src="docs/badges/spring-cloud.svg" alt="Spring Cloud 2025.1.5"/>
+  <img src="docs/badges/spring-cloud-alibaba.svg" alt="Spring Cloud Alibaba 2025.1.0.0"/>
+</p>
+
+<p align="center"><b>简体中文</b> · <a href="README.en.md">English</a></p>
+
+<p align="center"><sub>演示站为静态 mock 数据，不对接真实后端；入口访问码 <code>itxinfei</code>（Cloudflare 与 GitHub Pages 一致），演示账号 <code>admin / 123456</code> 已预填，各端登录页直接点「登录」即可。完整后端需按「六、快速开始」本地部署。GitHub Pages 为备用镜像。</sub></p>
+
+---
 
 > 本仓库代码著作权归原作者／原课程机构所有，归属说明见 [NOTICE](NOTICE)。项目已更名为「心飞权限系统」，纳入个人统一技术基线维护。
 
 > **定位（是什么）**：一套 Spring Cloud 权限脚手架，把用户、部门、岗位、角色、菜单管理与网关统一鉴权、JWT 令牌、XSS 防护封装成通用底座，同一套底座可以挂多个业务系统并行开发。
 
-<a href="https://gitee.com/itxinfei/itxinfei-auth/stargazers"><img src="https://gitee.com/itxinfei/itxinfei-auth/badge/star.svg?theme=gvp" alt="star"></a>
-
 关联仓库：心飞物流 TMS <https://gitee.com/itxinfei/itxinfei-logistics>
-
-<p align="center">
-  <b>GitHub Pages</b> <a href="https://itxinfei.github.io/itxinfei-auth/"><b>🌐 官网</b></a> ·
-  <a href="https://itxinfei.github.io/itxinfei-auth/demo/admin/"><b>🖥 后台演示</b></a>
-</p>
-
-<p align="center">
-  <b>Cloudflare</b> <a href="https://itxinfei-auth.pages.dev/"><b>🌐 官网</b></a> ·
-  <a href="https://itxinfei-auth.pages.dev/demo/admin/"><b>🖥 后台演示</b></a>
-</p>
 
 ```bash
 git clone https://gitee.com/itxinfei/itxinfei-auth.git

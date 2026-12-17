@@ -7,6 +7,7 @@ import com.itxinfei.auth.auth.utils.Token;
  *
  */
 public class JwtHelperTest {
+private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(JwtHelperTest.class);
 
     /**
      * 验证自己生成的 公钥私钥能否 成功生成token 解析token
@@ -20,11 +21,11 @@ public class JwtHelperTest {
 
         //生成Token  注意： 确保该模块 itxinfei-auth-tools-jwt-starter/src/main/resources 目录下已经有了私钥
         Token token = JwtHelper.generateUserToken(jwtInfo, "pri.key", expire);
-        System.out.println(token);
+        log.info("{}", token);
 
         //解析Token  注意： 确保该模块 itxinfei-auth-tools-jwt-starter/src/main/resources 目录下已经有了公钥
         JwtUserInfo jwtFromToken = JwtHelper.getJwtFromToken(token.getToken(), "pub.key");
-        System.out.println(jwtFromToken);
+        log.info("{}", jwtFromToken);
 
     }
 

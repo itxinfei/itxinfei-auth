@@ -118,7 +118,7 @@ public class SpringRedisGenericCache implements Level2Cache {
         try {
             k = (this.region + ":" + key).getBytes("utf-8");
         } catch (UnsupportedEncodingException e) {
-            e.printStackTrace();
+            log.error("redis二级缓存key编码失败", e);
             k = (this.region + ":" + key).getBytes();
         }
         return k;

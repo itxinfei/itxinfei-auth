@@ -28,7 +28,7 @@ import java.util.List;
  * <p>服务地址经服务发现（DiscoveryClient）从 Nacos 解析，每次调用前重新解析，
  * 避免长时缓存的实例地址在服务重启后失效。</p>
  *
- * @author Administrator
+ * @author itxinfei
  */
 @Component
 public class ResourceApi {

@@ -16,7 +16,7 @@ import java.util.List;
  * Knife4j 文档配置（基于 springdoc 3.x + knife4j 4.5.0，直接依赖 starter 自动装配，
  * 本配置只负责文档信息与 itxinfei-auth.swagger.enabled 开关下的分组声明）。
  *
- * @author 心飞为你飞
+ * @author itxinfei
  */
 @Configuration
 @ConditionalOnProperty(name = "itxinfei-auth.swagger.enabled", havingValue = "true",

@@ -20,7 +20,7 @@ import java.nio.charset.StandardCharsets;
  * WebFlux 栈上不可用，这里改为基于 {@link ServerWebExchange} 的公共能力基类，
  * 由各 GlobalFilter 复用。</p>
  *
- * @author Administrator
+ * @author itxinfei
  */
 public abstract class BaseFilter {
 

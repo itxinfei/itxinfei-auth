@@ -27,7 +27,7 @@ import com.baomidou.mybatisplus.core.toolkit.ArrayUtils;
  * http://antisqlfilter.sourceforge.net/
  * </p>
  *
- * @author rbellia
+ * @author itxinfei
  * @version 0.1
  */
 public class AntiSqlFilter {

@@ -26,7 +26,7 @@ import java.util.stream.Collectors;
 /**
  * 鉴权处理过滤器（Spring Cloud Gateway / WebFlux）。
  *
- * @author Administrator
+ * @author itxinfei
  */
 @Component
 public class AccessFilter extends BaseFilter implements GlobalFilter, Ordered {

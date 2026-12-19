@@ -13,7 +13,7 @@ import java.util.List;
  * springdoc OpenAPI 分组配置（替代 springfox Docket）。
  * springdoc 3.x 自动扫描 @RestController，此配置仅负责文档信息与分组。
  *
- * @author 心飞为你飞
+ * @author itxinfei
  */
 @Configuration
 public class SwaggerAutoConfiguration {

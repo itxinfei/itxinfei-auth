@@ -21,7 +21,7 @@ import reactor.core.publisher.Mono;
  * 解析请求头中的 jwt 令牌，并把解析出的用户信息写回下游请求头。
  * <p>Spring Cloud 2025 起网关为 WebFlux 栈，原 ZuulFilter 改写为 GlobalFilter。</p>
  *
- * @author Administrator
+ * @author itxinfei
  */
 @Component
 public class TokenContextFilter extends BaseFilter implements GlobalFilter, Ordered {

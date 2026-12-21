@@ -18,7 +18,7 @@
 
     <groupId>com.itxinfei</groupId>
     <artifactId>itxinfei-auth-parent</artifactId>
-    <version>1.0-SNAPSHOT</version>
+    <version>1.0</version>
     <packaging>pom</packaging>
     <name>${project.artifactId}</name>
     <description>心飞权限（itxinfei-auth）依赖管理：Spring Boot 4.0.10 / JDK 25</description>

@@ -2,10 +2,10 @@
   <div class="login-container">
     <section class="login-brand">
       <div class="brand-line">
-        <span class="brand-glyph">QX</span>
+        <span class="brand-glyph">权</span>
         <span class="brand-text">
           <b>心飞权限</b>
-          <i>XFQX ACCESS</i>
+          <i>ITXINFEI AUTH</i>
         </span>
       </div>
       <h1>用户、角色、菜单、数据范围，一套底座</h1>

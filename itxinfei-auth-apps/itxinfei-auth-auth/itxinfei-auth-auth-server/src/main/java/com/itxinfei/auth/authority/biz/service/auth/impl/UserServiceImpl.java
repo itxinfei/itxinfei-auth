@@ -91,8 +91,8 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
     @Override
     public boolean reset(List<Long> ids) {
         LocalDateTime passwordExpireTime = null;
-        // 默认密码：xfqx123 的 BCrypt 哈希值（每次部署可不同，此处为固定值方便运维重置）
-        String defPassword = PasswordUtils.encode("xfqx123");
+        // 默认密码：itxinfei123 的 BCrypt 哈希值（每次部署可不同，此处为固定值方便运维重置）
+        String defPassword = PasswordUtils.encode("itxinfei123");
         super.update(Wraps.<User>lbU()
                 .set(User::getPassword, defPassword)
                 .set(User::getPasswordErrorNum, 0L)

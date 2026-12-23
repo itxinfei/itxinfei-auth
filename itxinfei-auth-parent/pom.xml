@@ -123,7 +123,7 @@
         <jjwt.version>0.13.0</jjwt.version>
         <commons-io.version>2.22.0</commons-io.version>
         <commons-lang.version>2.6</commons-lang.version>
-        <commons-lang3.version>3.19.0</commons-lang3.version>
+        <commons-lang3.version>3.21.0</commons-lang3.version>
         <okhttp.version>4.12.1</okhttp.version>
         <antisamy.version>1.5.7</antisamy.version>
         <ip2region.version>1.7.2</ip2region.version>

@@ -69,7 +69,7 @@ def main():
         sys.exit(1)
 
     # 3. 登录
-    payload = json.dumps({'key': key, 'code': code, 'account': 'xfqx', 'password': '123456'}).encode()
+    payload = json.dumps({'key': key, 'code': code, 'account': 'itxinfei-auth', 'password': '123456'}).encode()
     st, body = http('POST', GATEWAY + '/api/authority/anno/login', payload,
                     {'Content-Type': 'application/json'})
     body = json.loads(body.decode())

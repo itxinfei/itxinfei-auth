@@ -103,6 +103,9 @@ tmp-verify/
 shots/
 dist-demo/
 
+# 站点发布产物由 _ref/site-tools/publish-site.ps1 生成，不入库
+.site-publish/
+
 # 站点根 robots.txt 必须入库（Actions 从 git 取产物，未入库会线上 404）
 !/docs/robots.txt
 

@@ -1,1 +1,0 @@
-var e=`/demo/admin/assets/jZUIxmJycoymBprLOUbT-Cv-kCNhL.png`;export{e as default};

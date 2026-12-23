@@ -1,1 +1,0 @@
-var e=`/demo/admin/assets/qq-COT5pIID.png`;export{e as default};

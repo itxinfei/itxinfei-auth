@@ -1,1 +1,0 @@
-export{t as default}from"./UserCard-B4XULKre.js";

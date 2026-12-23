@@ -1,1 +1,0 @@
-var e=`/demo/admin/assets/c7c4ee7be3eb4e73a19887dc713505145-_21_ZGBb.jpg`;export{e as default};

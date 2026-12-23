@@ -69,7 +69,7 @@ const router = createRouter({
         },
         {
           path: '/sms/manage/edit',
-          component: () => import('@/views/itxinfei-auth/sms/manage/Edit.vue'),
+          component: () => import('@/views/auth/sms/manage/Edit.vue'),
           name: 'smsEdit',
           meta: {
             title: '发送短信',

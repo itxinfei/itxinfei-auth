@@ -1,1 +1,0 @@
-export{t as default}from"./Dictionary-O4MjGzAy.js";

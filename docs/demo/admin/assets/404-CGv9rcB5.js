@@ -1,1 +1,0 @@
-var e=`/demo/admin/assets/404-N4aRkdWY.png`;export{e as t};

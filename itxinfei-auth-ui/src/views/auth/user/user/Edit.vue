@@ -113,14 +113,14 @@
  * 主页：https://gitee.com/itxinfei
  * 仓库：https://gitee.com/itxinfei/itxinfei-auth
  * 描述：用户新增/编辑弹窗（迁移自 Vue 2 UserEdit；头像上传、组织树降级、账号查重）
- * 注：imgUpload 组件（src/components/itxinfei-auth/imgUpload.vue）仍为 Vue 2 存量，本批不改，import 保留
+ * 注：imgUpload 组件位于 src/components/auth/imgUpload.vue
  */
 import { ref, reactive, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { ElMessage } from 'element-plus'
 import { Plus } from '@element-plus/icons-vue'
 import { useI18n } from 'vue-i18n'
 import { validMobile } from '@/utils/my-validate'
-import imgUpload from '@/components/itxinfei-auth/imgUpload.vue'
+import imgUpload from '@/components/auth/imgUpload.vue'
 import userApi from '@/api/User.js'
 import stationApi from '@/api/Station.js'
 import orgApi from '@/api/Org.js'

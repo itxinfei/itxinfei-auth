@@ -1,1 +1,0 @@
-var e=`/demo/admin/assets/github-Czo6_vu9.png`;export{e as default};

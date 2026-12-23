@@ -51,13 +51,13 @@
  * 主页：https://gitee.com/itxinfei
  * 仓库：https://gitee.com/itxinfei/itxinfei-auth
  * 描述：头像更换弹窗（迁移自 Vue 2 Avatar；require 改 import.meta.glob，dialog 可见性改 v-model）
- * 注：imgUpload 组件（src/components/itxinfei-auth/imgUpload.vue）仍为 Vue 2 存量，本批不改，import 保留
+ * 注：imgUpload 组件位于 src/components/auth/imgUpload.vue
  */
 import { ref, computed, onMounted, nextTick } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessage } from 'element-plus'
 import { Plus } from '@element-plus/icons-vue'
-import imgUpload from '@/components/itxinfei-auth/imgUpload.vue'
+import imgUpload from '@/components/auth/imgUpload.vue'
 import userApi from '@/api/User'
 import { useUserStore } from '@/store/modules/account'
 

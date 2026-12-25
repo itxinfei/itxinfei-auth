@@ -9,10 +9,10 @@
 
 <p align="center">
   <b>GitHub Pages</b>　
-  <a href="https://itxinfei.github.io/itxinfei-auth/"><b>🌐 官网</b></a> ·
-  <a href="https://itxinfei.github.io/itxinfei-auth/demo/admin/"><b>🖥 运营后台演示</b></a> ·
-  <a href="https://itxinfei.github.io/itxinfei-auth/demo/tenant/"><b>🏢 租户控制台演示</b></a> ·
-  <a href="https://itxinfei.github.io/itxinfei-auth/demo/apps/"><b>🔌 应用接入演示</b></a>
+  <a href="https://itxinfei-auth.pages.dev/"><b>🌐 官网</b></a> ·
+  <a href="https://itxinfei-auth.pages.dev/demo/admin/"><b>🖥 运营后台演示</b></a> ·
+  <a href="https://itxinfei-auth.pages.dev/demo/tenant/"><b>🏢 租户控制台演示</b></a> ·
+  <a href="https://itxinfei-auth.pages.dev/demo/apps/"><b>🔌 应用接入演示</b></a>
 </p>
 
 <p align="center">

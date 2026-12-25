@@ -12,3 +12,32 @@
 2026-07-24 | 权限服务(pd-auth-server) | 修正 login() 错误透传的泛型类型不匹配(R<User> 误作 R<LoginDTO> 返回)，改为 R.fail(code,msg) 透传禁用/锁定/凭证错误的具体原因 | 心飞为你飞
 2026-07-24 | 权限服务(pd-auth-server) | 修复菜单删除不级联子菜单导致孤儿数据：removeByIds 递归收集自身及全部子孙菜单 id 一并删除，并级联清理其关联资源(同步失效网关资源缓存) | 心飞为你飞
 2026-12-01 | 全仓 | 项目整体更名为心飞权限（itxinfei-auth）：Java 包由原课程包名迁移为 com.itxinfei.auth、模块目录与 artifactId pd-*→itxinfei-auth-*、groupId 统一为 com.itxinfei.auth、前端工程 pd-authority-ui→itxinfei-auth-ui（含 views/components 下 pinda 目录）、库名与演示账号 itxinfei-auth/xfqx123、SQL 文件名 itxinfei-auth_auth.sql/itxinfei-auth_goods_info.sql；NOTICE、本变更记录与原历史讲义保留原作者溯源 | 心飞为你飞
+
+## v1.0.1（2026-12-25）
+
+### 修复
+
+- fix: commons-lang3对齐3.21.0
+- fix: 修正组件引用断链并清理旧代号 xfqx 产物
+- fix: 站点演示账号与关联链接、logback 配置名去旧代号 xfqx
+- fix: 默认密码常量去旧代号 xfqx
+- fix: 清理旧代号，登录页与官网文案统一 itxinfei-auth
+
+### 文档与维护
+
+- docs: 官网与演示链接切换到 Cloudflare Pages
+- chore: 补齐开源协作基建（CODEOWNERS / dependabot / 行为准则）
+- docs(readme): 开头点明克隆后跑不起来是正常的，避免重复提问
+- chore: 移除 goods 聚合 pom 的 maven.compiler 8 声明，随父 POM 按 JDK25 编译
+- style: 字体栈统一 Noto Sans SC 优先，清理商业字体声明
+- style: 全站字体改用免费可商用的思源黑体（Noto Sans SC），清除商业字体声明
+- chore(auth): 迁入文档站数据生成脚本，路径改为相对脚本推导
+- docs(auth): 重新生成文档站数据包，接口清单与根 README 同步
+- chore: 删除前端源码内误留的旧 vue-cli 构建产物目录
+- refactor: commons-lang 2.6 依赖切换为 commons-lang3
+- chore: 忽略 publish-site.ps1 生成的 .site-publish 产物
+- docs: 同步官网最新构建产物
+- docs: 清理旧代号，栈说明与 LICENSE 版权行统一现名
+- chore: 前端依赖去 ^/~，钉精确版本
+- chore: 去除整仓 -SNAPSHOT，版本转正式（规范禁止 SNAPSHOT）
+
